@@ -1,0 +1,42 @@
+{
+  "repositorio_origen": "https://github.com/Criss190/AsistenteCrianza",
+  "tag": "avance-3-final",
+  "commit": "e6554b65d7d563e5a99b836a1af81c60e19c40f4",
+  "copiado": "2026-11-27",
+  "juez_ragas": "gemini-3.5-flash-lite",
+  "llm": "groq/openai/gpt-oss-120b",
+  "embeddings": "sentence-transformers/all-MiniLM-L6-v2",
+  "golden_set": "evaluation/golden_set/preguntas_avance3.json",
+  "archivos": [
+    {
+      "archivo": "pipeline_fijo_500_50_3.json",
+      "origen": "scripts_ragas/results/ragas_baseline.json",
+      "sha256": "ea38ef91bf6ea16fa2d11c83af1fba4ffaf2e9054fb91968ca450478a163131e",
+      "nota": "Pipeline fijo del Avance 2 con la configuración inicial (chunk 500, overlap 50, top-k 3). Corrida real completa."
+    },
+    {
+      "archivo": "pipeline_fijo_900_120_4.json",
+      "origen": "scripts_ragas/results/ragas_900_120_4.json",
+      "sha256": "fe7df12f73a47ef2ea1f014954b1516466734a8f09871636dac9135d085ac1ba",
+      "nota": "Pipeline fijo con la configuración mejorada y en uso (900/120/4). Corrida real completa. Es la referencia principal."
+    },
+    {
+      "archivo": "costo_pipeline_fijo.json",
+      "origen": "scripts_ragas/results/costo_pipeline_fijo.json",
+      "sha256": "8bb11c1b17899a17b56983e0bb8ce03f0897df3e07176862b9b8d7e7840a4846",
+      "nota": "Llamadas al LLM, tokens y latencia del pipeline fijo por pregunta (sin métricas Ragas)."
+    },
+    {
+      "archivo": "agente_corrida_1_completa.json",
+      "origen": "scripts_ragas/results/backup_pre_rerun_20261109/ragas_agent_buggy_run.json",
+      "sha256": "8352d0c1defcf65cfedbdcb3a1bf110714c54a7253467805b4a101e84fb1e886",
+      "nota": "Agente: corrida real completa con juez. Antes de corregir el bug de abstención fuera de dominio (0/3)."
+    },
+    {
+      "archivo": "agente_corrida_2_sin_juez.json",
+      "origen": "scripts_ragas/results/ragas_agent.json",
+      "sha256": "ce66aaf981999bf814e84c289d219dc2f6bba19fca0f1c8abdc4ffb94065fbff",
+      "nota": "Agente con el bug corregido: abstención 3/3 y costo medidos; el juez Ragas no devolvió métricas (null) porque se agotó la cuota."
+    }
+  ]
+}
