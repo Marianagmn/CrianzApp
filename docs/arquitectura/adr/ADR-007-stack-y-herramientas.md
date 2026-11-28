@@ -1,6 +1,6 @@
 # ADR-007 — Stack técnico y herramientas de calidad
 
-- **Estado:** Propuesta (aceptar en la semana 1)
+- **Estado:** Aceptada en la semana 1 (30 nov – 4 dic de 2026). Se registra con la aprobación de ambos en el PR que hace este cambio.
 - **Fecha:** 2026-11-27
 - **Decisores:** Mariana Gordillo, Julián Cristancho; tutor informado
 - **Requisitos/ADR relacionadas:** ADR-001 (monolito Flask), ADR-002 (Jinja), ADR-003 (PostgreSQL + Chroma), RNF-SEC-01..03, RNF-MAINT-01
