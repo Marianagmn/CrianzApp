@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 860" width="840" height="860" font-family="Atkinson Hyperlegible, system-ui, sans-serif" role="img" aria-labelledby="t d"><title id="t">Wireframe: onboarding y caracterización</title><desc id="d">Bienvenida y un paso del formulario de caracterización mínima del cuidador.</desc><!-- Generado por `python -m design.wireframes`. No editar a mano. --><rect width="840" height="860" fill="#F5F5F5"/>
+<text x="40" y="50" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">1a · Bienvenida</text>
+<rect x="40" y="64" width="360" height="760" rx="20" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1.5"/>
+<rect x="40" y="64" width="360" height="56" rx="20" fill="#E4E4E4"/>
+<rect x="40" y="100" width="360" height="20" rx="0" fill="#E4E4E4"/>
+<text x="220.0" y="98" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="middle">CrianzApp</text>
+<circle cx="372" cy="93" r="12" fill="#BDBDBD"/>
+<rect x="64" y="144" width="312" height="160" rx="6" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/>
+<path d="M64 144 L376 304 M376 144 L64 304" stroke="#BDBDBD" stroke-width="1"/>
+<text x="64" y="344" font-size="22" font-weight="700" fill="#2E2E2E" text-anchor="start">Te damos la bienvenida</text>
+<rect x="64" y="364" width="312" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="64" y="380" width="312" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="64" y="396" width="187" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="64" y="424" width="312" height="96" rx="8" fill="#F5F5F5" stroke="#BDBDBD" stroke-width="1"/>
+<text x="80" y="450" font-size="14" font-weight="700" fill="#2E2E2E" text-anchor="start">Antes de empezar</text>
+<circle cx="86" cy="470" r="4" fill="#BDBDBD"/>
+<text x="98" y="474" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="start">Toma unos 3 minutos</text>
+<circle cx="86" cy="488" r="4" fill="#BDBDBD"/>
+<text x="98" y="492" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="start">No pedimos el nombre del niño o niña</text>
+<circle cx="86" cy="506" r="4" fill="#BDBDBD"/>
+<text x="98" y="510" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="start">Puedes cambiar tus respuestas</text>
+<circle cx="384" cy="436" r="11" fill="#2457C5"/><text x="384" y="440.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<rect x="64" y="704" width="312" height="44" rx="8" fill="#4A4A4A"/>
+<text x="220.0" y="731.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Empezar</text>
+<text x="220" y="776" font-size="13" font-weight="700" fill="#4A4A4A" text-anchor="middle">¿Por qué preguntamos esto?</text>
+<circle cx="340" cy="772" r="11" fill="#2457C5"/><text x="340" y="776.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="440" y="50" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">1b · Paso de caracterización</text>
+<rect x="440" y="64" width="360" height="760" rx="20" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1.5"/>
+<rect x="440" y="64" width="360" height="56" rx="20" fill="#E4E4E4"/>
+<rect x="440" y="100" width="360" height="20" rx="0" fill="#E4E4E4"/>
+<text x="456" y="98" font-size="14" font-weight="700" fill="#4A4A4A" text-anchor="start">‹ Atrás</text>
+<text x="620.0" y="98" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="middle">CrianzApp</text>
+<circle cx="772" cy="93" r="12" fill="#BDBDBD"/>
+<text x="464" y="152" font-size="13" font-weight="700" fill="#6B6B6B" text-anchor="start">Paso 2 de 4 · Sobre tu familia</text>
+<rect x="464" y="162" width="312" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="464" y="162" width="156" height="8" rx="4" fill="#4A4A4A"/>
+<circle cx="784" cy="166" r="11" fill="#2457C5"/><text x="784" y="170.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="464" y="210" font-size="18" font-weight="700" fill="#2E2E2E" text-anchor="start">¿Qué edad tiene el niño o niña</text>
+<text x="464" y="234" font-size="18" font-weight="700" fill="#2E2E2E" text-anchor="start">que cuidas?</text>
+<text x="464" y="258" font-size="13" font-weight="400" fill="#6B6B6B" text-anchor="start">Si cuidas a varios, piensa en el menor.</text>
+<rect x="464" y="280" width="312" height="48" rx="8" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<circle cx="488" cy="304" r="9" fill="#E4E4E4"/>
+<text x="508" y="309" font-size="15" font-weight="400" fill="#2E2E2E" text-anchor="start">Menos de 1 año</text>
+<rect x="464" y="336" width="312" height="48" rx="8" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<circle cx="488" cy="360" r="9" fill="#E4E4E4"/>
+<text x="508" y="365" font-size="15" font-weight="400" fill="#2E2E2E" text-anchor="start">1 a 2 años</text>
+<rect x="464" y="392" width="312" height="48" rx="8" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="2"/>
+<circle cx="488" cy="416" r="9" fill="#4A4A4A"/>
+<text x="508" y="421" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">3 a 4 años</text>
+<rect x="464" y="448" width="312" height="48" rx="8" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<circle cx="488" cy="472" r="9" fill="#E4E4E4"/>
+<text x="508" y="477" font-size="15" font-weight="400" fill="#2E2E2E" text-anchor="start">5 a 6 años</text>
+<rect x="464" y="504" width="312" height="48" rx="8" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<circle cx="488" cy="528" r="9" fill="#E4E4E4"/>
+<text x="508" y="533" font-size="15" font-weight="400" fill="#2E2E2E" text-anchor="start">Prefiero no decirlo</text>
+<circle cx="784" cy="560" r="11" fill="#2457C5"/><text x="784" y="564.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<rect x="464" y="584" width="312" height="56" rx="8" fill="#F5F5F5"/>
+<text x="476" y="608" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="start">Usamos rangos, no fechas exactas,</text>
+<text x="476" y="626" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="start">para no identificar al niño o niña.</text>
+<rect x="464" y="704" width="148" height="44" rx="8" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1.5"/>
+<text x="538.0" y="731.0" font-size="14" font-weight="700" fill="#4A4A4A" text-anchor="middle">Atrás</text>
+<rect x="628" y="704" width="148" height="44" rx="8" fill="#4A4A4A"/>
+<text x="702.0" y="731.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Siguiente</text>
+<circle cx="784" cy="726" r="11" fill="#2457C5"/><text x="784" y="730.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+</svg>
