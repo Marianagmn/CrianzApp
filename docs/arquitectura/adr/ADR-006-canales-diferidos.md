@@ -1,6 +1,6 @@
 # ADR-006-canales-diferidos — WhatsApp, SMS, foro y avatar fuera del MVP
 
-- **Estado:** Aceptada como estrategia de alcance propuesta.
+- **Estado:** Sustituida parcialmente por [ADR-008](ADR-008-alcance-ampliado-por-cliente.md) (semana 1): WhatsApp, muro y role-play entran en la fase 4 detrás de banderas. Siguen fuera SMS y el avatar como canal.
 - **Fecha:** 2026-10-17
 - **Decisores:** equipo de tesis + tutor; validación institucional cuando aplique
 

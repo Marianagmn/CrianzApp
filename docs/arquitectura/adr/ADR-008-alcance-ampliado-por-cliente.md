@@ -1,6 +1,6 @@
 # ADR-008 — Incluir muro, role-play, gamificación y WhatsApp por solicitud de la investigadora
 
-- **Estado:** Propuesta (aceptar en la semana 1)
+- **Estado:** Aceptada en la semana 1 (30 nov – 4 dic de 2026). Se registra con la aprobación de ambos en el PR que hace este cambio.
 - **Fecha:** 2026-11-27
 - **Decisores:** Mariana Gordillo, Julián Cristancho; investigadora informada en el acta de la semana 3
 - **Sustituye parcialmente:** ADR-006 (canales diferidos) y la exclusión de RF-22, RF-23 y RF-24 en `00-diseno-base-v1.md` §3
