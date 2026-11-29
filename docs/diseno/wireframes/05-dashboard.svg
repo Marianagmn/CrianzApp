@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 900" width="1360" height="900" font-family="Atkinson Hyperlegible, system-ui, sans-serif" role="img" aria-labelledby="t d"><title id="t">Wireframe: dashboard del equipo facilitador</title><desc id="d">Indicadores de adherencia de una cohorte, gráficas con tabla alternativa y lista de participantes asignados.</desc><!-- Generado por `python -m design.wireframes`. No editar a mano. --><rect width="1360" height="900" fill="#F5F5F5"/>
+<text x="40" y="50" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">5 · Dashboard del facilitador (escritorio)</text>
+<rect x="40" y="64" width="1280" height="800" rx="12" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1.5"/>
+<rect x="40" y="64" width="220" height="800" rx="12" fill="#E4E4E4"/>
+<text x="64" y="104" font-size="17" font-weight="700" fill="#2E2E2E" text-anchor="start">CrianzApp</text>
+<rect x="52" y="144" width="196" height="40" rx="8" fill="#BDBDBD"/>
+<circle cx="76" cy="164" r="8" fill="#4A4A4A"/>
+<text x="94" y="169" font-size="14" font-weight="700" fill="#2E2E2E" text-anchor="start">Resumen</text>
+<circle cx="76" cy="212" r="8" fill="#4A4A4A"/>
+<text x="94" y="217" font-size="14" font-weight="400" fill="#2E2E2E" text-anchor="start">Participantes</text>
+<circle cx="76" cy="260" r="8" fill="#4A4A4A"/>
+<text x="94" y="265" font-size="14" font-weight="400" fill="#2E2E2E" text-anchor="start">Alertas (2)</text>
+<circle cx="76" cy="308" r="8" fill="#4A4A4A"/>
+<text x="94" y="313" font-size="14" font-weight="400" fill="#2E2E2E" text-anchor="start">Sesiones</text>
+<circle cx="76" cy="356" r="8" fill="#4A4A4A"/>
+<text x="94" y="361" font-size="14" font-weight="400" fill="#2E2E2E" text-anchor="start">Exportar</text>
+<circle cx="240" cy="284" r="11" fill="#2457C5"/><text x="240" y="288.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="292" y="108" font-size="22" font-weight="700" fill="#2E2E2E" text-anchor="start">Cohorte A · Semana 6 de 12</text>
+<rect x="712" y="84" width="120" height="40" rx="8" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="728" y="109" font-size="13" font-weight="700" fill="#2E2E2E" text-anchor="start">Cohorte A ▾</text>
+<rect x="844" y="84" width="184" height="40" rx="8" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="860" y="109" font-size="13" font-weight="700" fill="#2E2E2E" text-anchor="start">Últimas 4 semanas ▾</text>
+<circle cx="1048" cy="104" r="11" fill="#2457C5"/><text x="1048" y="108.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="292" y="148" width="236" height="112" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="308" y="176" font-size="13" font-weight="700" fill="#6B6B6B" text-anchor="start">Respuesta a check-ins</text>
+<text x="308" y="220" font-size="32" font-weight="700" fill="#2E2E2E" text-anchor="start">72 %</text>
+<text x="308" y="246" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">RC-19.1 · ▲ 4 pts vs. semana anterior</text>
+<rect x="544" y="148" width="236" height="112" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="560" y="176" font-size="13" font-weight="700" fill="#6B6B6B" text-anchor="start">Días activos / semana</text>
+<text x="560" y="220" font-size="32" font-weight="700" fill="#2E2E2E" text-anchor="start">3,1</text>
+<text x="560" y="246" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">RC-19.2 · ▲ 4 pts vs. semana anterior</text>
+<rect x="796" y="148" width="236" height="112" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="812" y="176" font-size="13" font-weight="700" fill="#6B6B6B" text-anchor="start">Completitud de la ruta</text>
+<text x="812" y="220" font-size="32" font-weight="700" fill="#2E2E2E" text-anchor="start">48 %</text>
+<text x="812" y="246" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">RC-19.3 · ▲ 4 pts vs. semana anterior</text>
+<rect x="1048" y="148" width="236" height="112" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="1064" y="176" font-size="13" font-weight="700" fill="#6B6B6B" text-anchor="start">Clic en recordatorios</text>
+<text x="1064" y="220" font-size="32" font-weight="700" fill="#2E2E2E" text-anchor="start">35 %</text>
+<text x="1064" y="246" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">RC-19.4 · ▲ 4 pts vs. semana anterior</text>
+<circle cx="1292" cy="160" r="11" fill="#2457C5"/><text x="1292" y="164.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="292" y="284" width="500" height="260" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="308" y="312" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">Adherencia semanal</text>
+<text x="672" y="312" font-size="12" font-weight="700" fill="#4A4A4A" text-anchor="start">Ver como tabla</text>
+<rect x="332" y="354" width="440" height="1" rx="0" fill="#E4E4E4"/>
+<rect x="332" y="398" width="440" height="1" rx="0" fill="#E4E4E4"/>
+<rect x="332" y="442" width="440" height="1" rx="0" fill="#E4E4E4"/>
+<rect x="332" y="486" width="440" height="1" rx="0" fill="#E4E4E4"/>
+<path d="M340 464 L424 444 L508 452 L592 428 L676 420 L760 414" fill="none" stroke="#4A4A4A" stroke-width="3"/>
+<path d="M340 504 L424 484 L508 492 L592 468 L676 460 L760 454" fill="none" stroke="#BDBDBD" stroke-width="3" stroke-dasharray="6 5"/>
+<rect x="308" y="328" width="24" height="3" rx="0" fill="#4A4A4A"/>
+<text x="338" y="334" font-size="11" font-weight="700" fill="#4A4A4A" text-anchor="start">Check-ins</text>
+<rect x="408" y="328" width="24" height="3" rx="0" fill="#BDBDBD"/>
+<text x="438" y="334" font-size="11" font-weight="700" fill="#6B6B6B" text-anchor="start">Días activos</text>
+<text x="340" y="530" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="middle">S1</text>
+<text x="424" y="530" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="middle">S2</text>
+<text x="508" y="530" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="middle">S3</text>
+<text x="592" y="530" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="middle">S4</text>
+<text x="676" y="530" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="middle">S5</text>
+<text x="760" y="530" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="middle">S6</text>
+<circle cx="780" cy="340" r="11" fill="#2457C5"/><text x="780" y="344.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<rect x="816" y="284" width="484" height="260" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="832" y="312" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">Actividad por participante y día</text>
+<text x="832" y="350" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">P-101</text>
+<rect x="880" y="336" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="908" y="336" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="936" y="336" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="964" y="336" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="992" y="336" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1020" y="336" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1048" y="336" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1076" y="336" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="1104" y="336" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="1132" y="336" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1160" y="336" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1188" y="336" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1216" y="336" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1244" y="336" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<text x="832" y="380" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">P-102</text>
+<rect x="880" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="908" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="936" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="964" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="992" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1020" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1048" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1076" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1104" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1132" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1160" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1188" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1216" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1244" y="366" width="24" height="24" rx="3" fill="#707070"/>
+<text x="832" y="410" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">P-103</text>
+<rect x="880" y="396" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="908" y="396" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="936" y="396" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="964" y="396" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="992" y="396" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="1020" y="396" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1048" y="396" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1076" y="396" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1104" y="396" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1132" y="396" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1160" y="396" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="1188" y="396" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="1216" y="396" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1244" y="396" width="24" height="24" rx="3" fill="#707070"/>
+<text x="832" y="440" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">P-104</text>
+<rect x="880" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="908" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="936" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="964" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="992" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="1020" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="1048" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="1076" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="1104" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="1132" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="1160" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="1188" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="1216" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<rect x="1244" y="426" width="24" height="24" rx="3" fill="#F0F0F0"/>
+<text x="832" y="470" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">P-105</text>
+<rect x="880" y="456" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="908" y="456" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="936" y="456" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="964" y="456" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="992" y="456" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1020" y="456" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="1048" y="456" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1076" y="456" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="1104" y="456" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1132" y="456" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="1160" y="456" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1188" y="456" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1216" y="456" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1244" y="456" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<text x="832" y="500" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">P-106</text>
+<rect x="880" y="486" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="908" y="486" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="936" y="486" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="964" y="486" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="992" y="486" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1020" y="486" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="1048" y="486" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1076" y="486" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1104" y="486" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1132" y="486" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1160" y="486" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<rect x="1188" y="486" width="24" height="24" rx="3" fill="#D0D0D0"/>
+<rect x="1216" y="486" width="24" height="24" rx="3" fill="#707070"/>
+<rect x="1244" y="486" width="24" height="24" rx="3" fill="#A8A8A8"/>
+<text x="832" y="530" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">Seudónimos · grupos menores a 5 se ocultan</text>
+<circle cx="1288" cy="340" r="11" fill="#2457C5"/><text x="1288" y="344.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<rect x="292" y="568" width="1008" height="216" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<text x="308" y="596" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">Mis participantes asignados</text>
+<text x="308" y="628" font-size="12" font-weight="700" fill="#6B6B6B" text-anchor="start">Participante</text>
+<text x="474" y="628" font-size="12" font-weight="700" fill="#6B6B6B" text-anchor="start">Último acceso</text>
+<text x="640" y="628" font-size="12" font-weight="700" fill="#6B6B6B" text-anchor="start">Check-ins</text>
+<text x="806" y="628" font-size="12" font-weight="700" fill="#6B6B6B" text-anchor="start">Módulos</text>
+<text x="972" y="628" font-size="12" font-weight="700" fill="#6B6B6B" text-anchor="start">Estrés (prom.)</text>
+<text x="1138" y="628" font-size="12" font-weight="700" fill="#6B6B6B" text-anchor="start">Estado</text>
+<text x="308" y="667" font-size="13" font-weight="700" fill="#2E2E2E" text-anchor="start">P-101</text>
+<text x="474" y="667" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">hoy</text>
+<text x="640" y="667" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">5/5</text>
+<text x="806" y="667" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">6/12</text>
+<text x="972" y="667" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">2,0</text>
+<text x="1138" y="667" font-size="13" font-weight="700" fill="#2E2E2E" text-anchor="start">Al día</text>
+<rect x="300" y="684" width="992" height="36" rx="6" fill="#E4E4E4"/>
+<text x="308" y="707" font-size="13" font-weight="700" fill="#2E2E2E" text-anchor="start">P-104</text>
+<text x="474" y="707" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">hace 9 días</text>
+<text x="640" y="707" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">1/5</text>
+<text x="806" y="707" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">2/12</text>
+<text x="972" y="707" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">4,5</text>
+<text x="1138" y="707" font-size="13" font-weight="700" fill="#2E2E2E" text-anchor="start">⚠ Revisar</text>
+<text x="308" y="747" font-size="13" font-weight="700" fill="#2E2E2E" text-anchor="start">P-107</text>
+<text x="474" y="747" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">ayer</text>
+<text x="640" y="747" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">4/5</text>
+<text x="806" y="747" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">5/12</text>
+<text x="972" y="747" font-size="13" font-weight="400" fill="#2E2E2E" text-anchor="start">3,0</text>
+<text x="1138" y="747" font-size="13" font-weight="700" fill="#2E2E2E" text-anchor="start">Al día</text>
+<circle cx="1288" cy="596" r="11" fill="#2457C5"/><text x="1288" y="600.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+</svg>
