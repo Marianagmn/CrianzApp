@@ -1,0 +1,24 @@
+# Configuración de herramientas. Todavía no es un paquete instalable: la
+# aplicación (create_app, dependencias de runtime) llega en la semana 2.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+# E/W pycodestyle · F pyflakes · I orden de imports · UP sintaxis moderna
+# B bugbear · S reglas de bandit · RUF reglas propias de ruff
+select = ["E", "F", "W", "I", "UP", "B", "S", "RUF"]
+# Tipografía española intencional en textos y docstrings (raya, comillas
+# angulares). No son caracteres confundibles en código.
+allowed-confusables = ["–", "‹", "›"]
+
+[tool.ruff.lint.per-file-ignores]
+# assert es la forma normal de verificar en pytest.
+"tests/**" = ["S101"]
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
