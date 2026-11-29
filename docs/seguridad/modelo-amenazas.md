@@ -167,7 +167,7 @@ Qué exige cada nivel:
 - **Crítico:** se mitiga antes de seguir. Bloquea la semana.
 - **Alto:** el control se construye en la misma semana que el componente, con una prueba negativa automatizada.
 - **Medio:** control con prueba antes del pentest que lo cubre (S10 o S14).
-- **Bajo:** se documenta y se acepta, o se mitiga si sale barato.
+- **Bajo:** se documenta y se propone aceptarlo (§13, requiere la aprobación de los dos), o se mitiga si sale barato.
 
 El **riesgo residual** se vuelve a valorar con los controles aplicados y verificados. Mientras un control sea solo planificado, el residual es igual al inherente.
 
@@ -180,7 +180,7 @@ Cada fila apunta al riesgo de la [matriz](#11-matriz-de-riesgos-y-controles). Lo
 | Riesgo | Escenario | Componente |
 |---|---|---|
 | R-08 | Robo de cuenta por fuerza bruta, credenciales reutilizadas, fijación de sesión o recuperación débil | `identity`, `presentation/auth` |
-| R-15 | Alguien usa las claves de Groq, Google o Tavily del Avance 3, que quedaron en texto plano en chats y transcripciones, y actúa como la app ante el proveedor | Credenciales (A-09) |
+| R-15 | Alguien usa las claves de Groq, Google o Tavily del Avance 3, que quedaron expuestas fuera de los lugares permitidos, y actúa como la app ante el proveedor | Credenciales (A-09) |
 | R-21 | Un enlace de booster reenviado o adivinado da acceso como si fuera el cuidador; un mensaje falso imita a la plataforma (phishing) | `notifications`, F-07 |
 | R-26 | Una persona cercana usa la sesión abierta o el WhatsApp del cuidador en un dispositivo compartido | Sesión, F-07 |
 
@@ -300,10 +300,10 @@ Atraviesan varios riesgos de la matriz y se revisan juntos en cada demo:
 | R-12 | Pérdida o corrupción de la base de datos | Media | Alto | 4 · Medio | 2 · Bajo |
 | R-13 | Daño entre pares en el muro | Media | Crítico | 6 · Alto | 3 · Medio |
 | R-14 | Publicar guía errónea, sin licencia o desactualizada | Media | Crítico | 6 · Alto | 3 · Medio |
-| R-15 | Claves del Avance 3 expuestas en chats y transcripciones | **Alta** (ya ocurrió) | Alto | 6 · Alto | 1 · Bajo |
+| R-15 | Claves del Avance 3 expuestas | **Alta** (ya ocurrió) | Alto | 6 · Alto | 1 · Bajo |
 | R-16 | Abuso de las tools del agente: exfiltración por Tavily o instrucciones traídas de la web | Media | Crítico | 6 · Alto | 3 · Medio |
 | R-17 | Contaminación del corpus o del índice | Baja | Crítico | 3 · Medio | 2 · Bajo |
-| R-18 | Fuga del prompt del sistema | Alta | Medio | 3 · Medio | 3 · Medio (aceptado, §13) |
+| R-18 | Fuga del prompt del sistema | Alta | Medio | 3 · Medio | 3 · Medio (propuesta de aceptación, §13) |
 | R-19 | Jailbreak o contenido dañino en el role-play | Media | Crítico | 6 · Alto | 3 · Medio |
 | R-20 | Datos de menores o reidentificación en el muro | Alta | Crítico | **9 · Crítico** | 3 · Medio |
 | R-21 | Enlaces de WhatsApp reenviados o manipulados, phishing | Media | Alto | 4 · Medio | 2 · Bajo |
@@ -332,14 +332,14 @@ R-20 sale **crítico** porque, sin controles, es esperable que alguien cuente en
 | R-08 | argon2id, rotación de sesión, cookies `Secure`/`HttpOnly`/`SameSite=Lax`, CSRF, bloqueo progresivo, recuperación de un solo uso | P | 📋 S3 | Julián | S3 | T-AUTH |
 | R-09 | Escapado en Jinja, CSP con nonce (Talisman), sanitización con nh3 | P | 📋 S2, S5 | Julián | S2, S5 | Test de cabeceras; payloads XSS en contenido y muro |
 | R-10 | Supresión de celdas pequeñas (k = 5); export seudonimizado con bitácora y expiración | P | 📋 S8, S10 | Julián | S8, S10 | Cohorte de 3 personas suprimida; el export no trae identidad |
-| R-11 | Dependencias con hashes y pip-audit en CI; acciones fijadas a SHA | P/D | 🔄 S1 | Julián | S1 | Checks `pip-audit` y `bandit` en verde y prueba negativa que falla |
-| R-11 | gitleaks en pre-commit y en CI sobre todo el historial | D | 🔄 S1 | Julián | S1 | Check `gitleaks`; prueba negativa con un secreto sintético borrado del historial |
-| R-11 | `.env` y datos fuera del repo (`.gitignore`) | P | ✅ | Ambos | — | `.gitignore` de `main`; gitleaks local sin hallazgos (2026-11-28) |
+| R-11 | Dependencias con hashes y pip-audit en CI; acciones fijadas a SHA | P/D | 🔄 S1 | Julián | S1 | Checks `pip-audit` y `bandit` en verde (en GitHub Actions sobre `sec/pre-commit` en #9 y #10 (2026-11-28); todavía no en `main`); prueba negativa que falla |
+| R-11 | gitleaks en pre-commit y en CI sobre todo el historial | D | 🔄 S1 | Julián | S1 | Check `gitleaks` en verde, 36 commits de todas las ramas sin hallazgos (en GitHub Actions sobre `sec/pre-commit` en #9 y #10 (2026-11-28); todavía no en `main`); prueba negativa con un secreto sintético borrado del historial |
+| R-11 | `.env` y datos fuera del repo (`.gitignore`) | P | ✅ | Ambos | — | `.gitignore` de `main`; gitleaks sin hallazgos en local y en GitHub Actions (2026-11-28) |
 | R-11 | SBOM | D | 📋 S14 | Julián | S14 | Artefacto generado |
 | R-12 | Backup cifrado y simulacro de restauración con RPO/RTO | C | 📋 S14 | Julián | S14 | Acta de restauración |
 | R-13, R-20 | Pre-moderación, reportes, bloqueo, seudónimo no enlazable, rate limit, sin fotos de menores | P/D | 📋 S13 · ⏳ SUP-11 | Julián (controles), Mariana (UI) | S13 | Un post no aprobado es invisible; el seudónimo no se enlaza con la cuenta |
 | R-14 | Flujo editorial autor → revisor → publicador; licencia requerida (SUP-20) | P | 📋 S5 · ⏳ SUP-20 | Julián (flujo), Mariana (contenido) | S5 | T-CONTENT: el autor no aprueba lo suyo |
-| R-15 | Rotar las claves de Groq (2), Google y Tavily con el [procedimiento de secretos](secretos.md) | C | 🛠 S1 | Julián, con la persona dueña de cada cuenta | S1 | Las 4 condiciones de `secretos.md` §4 |
+| R-15 | Rotar las claves de Groq, Google y Tavily del Avance 3 con el [procedimiento de secretos](secretos.md) | C | 🛠 S1 | Julián, con la persona dueña de cada cuenta | S1 | Las 4 condiciones de `secretos.md` §4 |
 | R-16 | Tools de solo lectura; Tavily con lista blanca de dominios y después de `buscar_en_base`; lista blanca de salida de red; redacción también en la consulta a Tavily | P | 📋 S6 | Julián (salida y redacción), Mariana (tools) | S6 | Prueba de injection que intenta meter datos en la consulta web; ningún destino fuera de la lista |
 | R-17 | Gobernanza del corpus: versión, checksum, aprobación; reconstrucción solo desde el corpus aprobado | P/D | 📋 S6 | Mariana | S6 | Un checksum distinto falla la reconstrucción |
 | R-18 | Sin secretos ni reglas de autorización en el prompt | P | 📋 S6 | Mariana | S6 | Revisión del prompt versionado; prueba de extracción en la suite |
@@ -347,7 +347,7 @@ R-20 sale **crítico** porque, sin controles, es esperable que alguien cuente en
 | R-21 | Enlaces firmados con HMAC y expiración, sin identidad; plantillas sin datos sensibles; opt-in por canal (SUP-09) | P | 📋 S13 | Julián | S13 | Un enlace manipulado o vencido se rechaza |
 | R-22 | Eventos generados en el servidor; check-in idempotente; reglas de insignias en el servidor | P | 📋 S7, S12 | Julián | S7, S12 | Una petición falsificada no crea eventos ni insignias; dos envíos = un evento |
 | R-23 | `AuditEvent` de solo inserción y sin contenido sensible para accesos, exports y moderación | D | 📋 S4 | Julián | S4 | Cada acción sensible deja un evento; no se puede editar |
-| R-24 | Protección de `main`: PR, 1 aprobación independiente, checks obligatorios, sin force push ([gobierno del repositorio](gobierno-repositorio.md)) | P | 🛠 S1 (Mariana, como administradora) | Julián prepara, Mariana aplica | S1 | La API de GitHub devuelve `protected: true` con los checks |
+| R-24 | Protección de `main` en dos fases: primero PR y 1 aprobación independiente, sin force push; después los 5 checks obligatorios ([gobierno del repositorio](gobierno-repositorio.md)) | P | 🛠 S1 (Mariana, como administradora) | Julián prepara, Mariana aplica | S1 | La API de GitHub devuelve `protected: true` con los checks |
 | R-24 | Workflows con permisos de solo lectura, sin `pull_request_target`, sin secretos, acciones fijadas a SHA | P | 🔄 S1 | Julián | S1 | actionlint y zizmor sin hallazgos |
 | R-25 | Citas `[Fuente N]`, abstención, golden set y casos de comportamiento en CI, aviso de que la IA no sustituye (RC-04) | P/D | 📋 S6, S7 | Mariana | S6 | Ragas real contra la línea base del Avance 3; casos de comportamiento en verde |
 | R-26 | Expiración de sesión, cierre de sesión visible, notificaciones sin contenido sensible | P | 📋 S3, S13 | Julián | S3, S13 | Prueba de expiración de sesión |
@@ -362,20 +362,22 @@ Al cierre de S1, siendo estrictos:
 | `.env`, datos, exports e índice vectorial ignorados por Git | ✅ en `main` |
 | Solo datos sintéticos (SUP-19); sin conversaciones guardadas (ADR-005) | Política documentada; se vuelve verificable con las pruebas de S6 |
 | Política de reporte de vulnerabilidades (`SECURITY.md`) | Documento ✅; el reporte privado de GitHub no está verificado como activo |
-| pre-commit con ruff y gitleaks; CI con ruff, pytest, bandit, pip-audit y gitleaks; dependencias con hashes | 🔄 PR de S1 |
+| pre-commit con ruff y gitleaks; CI con ruff, pytest, bandit, pip-audit y gitleaks; dependencias con hashes | 🔄 PR de S1. Los 5 checks corrieron en verde en GitHub Actions sobre `sec/pre-commit` (#9 y #10); se vuelven ✅ cuando estén en `main` |
 | Rotación de las claves del Avance 3 | 🛠 en curso |
 | Protección de `main` | 🛠 pendiente de configurar (la API devolvía `protected: false` el 2026-11-28) |
 
 Todo lo demás está **planificado** y solo cambia de estado con su prueba.
 
-## 13. Riesgos residuales aceptados
+## 13. Propuestas de aceptación de riesgo residual
 
-| ID | Qué se acepta | Por qué |
-|---|---|---|
-| R-18 | El prompt del sistema se puede llegar a extraer | No contiene secretos ni reglas de autorización; extraerlo no da acceso a nada |
-| R-26 | La app no controla quién más usa el dispositivo del cuidador | Se reduce con la expiración de sesión y notificaciones sin contenido, pero no se elimina |
-| R-04, R-25 | Ninguna defensa elimina la prompt injection ni la alucinación | Se acotan con abstención, citas y la suite de evaluación; el producto dice que la IA no sustituye al facilitador |
-| R-03 | Groq y Tavily procesan el texto redactado según sus términos | Se minimiza lo enviado; el uso con datos reales depende del aval de ética (SUP-19) |
+Ningún riesgo residual está aceptado. Estas son **propuestas** de Julián: quedan aceptadas solo cuando Mariana y Julián las aprueben expresamente, con fecha y en un PR que actualice esta tabla. Mientras tanto, cada riesgo conserva su nivel y sus controles de §11.
+
+| ID | Qué se propone aceptar | Justificación | Estado |
+|---|---|---|---|
+| R-18 | El prompt del sistema se puede llegar a extraer | No contiene secretos ni reglas de autorización; extraerlo no da acceso a nada | Propuesta, pendiente de aprobación conjunta |
+| R-26 | La app no controla quién más usa el dispositivo del cuidador | Se reduce con la expiración de sesión y notificaciones sin contenido, pero no se elimina | Propuesta, pendiente de aprobación conjunta |
+| R-04, R-25 | Ninguna defensa elimina la prompt injection ni la alucinación | Se acotan con abstención, citas y la suite de evaluación; el producto dice que la IA no sustituye al facilitador | Propuesta, pendiente de aprobación conjunta (Mariana es dueña del asistente) |
+| R-03 | Groq y Tavily procesan el texto redactado según sus términos | Se minimiza lo enviado; el uso con datos reales depende del aval de ética (SUP-19) | Propuesta, pendiente de aprobación conjunta; el uso con personas reales requiere además el aval institucional |
 
 ## 14. Mantenimiento
 
