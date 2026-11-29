@@ -38,16 +38,21 @@ Probabilidad: Media · Impacto: Alto. Hoy la API de GitHub devuelve `protected: 
 
 ### Control propuesto
 
-Ruleset en `main` con: PR obligatorio, 1 aprobación de alguien distinto del autor del último push, descartar aprobaciones obsoletas, conversaciones resueltas, checks `ruff`, `pytest`, `bandit`, `pip-audit` y `gitleaks` obligatorios, sin force push ni borrado, y solo squash. Sin exigir *code owner review* (bloquearía en un equipo de dos). Lo aplica Mariana como administradora con la guía de [`gobierno-repositorio.md`](gobierno-repositorio.md).
+Ruleset en `main` aplicado en dos fases ([`gobierno-repositorio.md`](gobierno-repositorio.md) §3–§4), por Mariana como administradora:
 
-- **Given** la protección aplicada · **When** alguien intenta hacer push directo a `main` o fusionar un PR sin aprobación o con la CI en rojo · **Then** GitHub lo rechaza.
+- **Fase 1, ya:** PR obligatorio, 1 aprobación de alguien distinto del autor del último push, descartar aprobaciones obsoletas, conversaciones resueltas, sin force push ni borrado, y solo squash. Sin exigir *code owner review* (bloquearía en un equipo de dos).
+- **Fase 2, con #9 y #10 en `main` y sus checks en verde sobre `main`:** los checks `ruff`, `pytest`, `bandit`, `pip-audit` y `gitleaks` pasan a ser obligatorios.
+
+- **Given** la fase 1 aplicada · **When** alguien intenta hacer push directo a `main` o fusionar un PR sin la aprobación del otro integrante · **Then** GitHub lo rechaza.
+- **Given** la fase 2 aplicada · **When** un PR tiene un check en rojo · **Then** no se puede fusionar.
 
 ### Cómo se verifica
 
-- [ ] `GET /repos/Marianagmn/CrianzApp/rules/branches/main` muestra las reglas
+- [ ] Fase 1: `GET /repos/Marianagmn/CrianzApp/rules/branches/main` muestra `pull_request`, `non_fast_forward` y `deletion`
+- [ ] Fase 2: además `required_status_checks` con los 5 checks
 - [ ] Evidencia en `docs/seguridad/gobierno-repositorio.md`
 
-**Depende de:** CTRL-S1-03 y CTRL-S1-04 (los checks deben haber corrido una vez); permiso de administración de Mariana.
+**Depende de:** permiso de administración de Mariana (fase 1); CTRL-S1-03 y CTRL-S1-04 integrados en `main` (fase 2).
 
 ## CTRL-S1-02 · pre-commit con ruff y gitleaks
 
@@ -68,8 +73,9 @@ Probabilidad: Media · Impacto: Alto. Un secreto que llega a un commit de un rep
 
 ### Cómo se verifica
 
-- [ ] `pre-commit run --all-files` en verde
-- [ ] Prueba negativa en un repo temporal con un secreto sintético → código 1
+- [x] `pre-commit run --all-files` en verde (local, 2026-11-28)
+- [x] Prueba negativa en un repo temporal con un secreto sintético → código 1 (local)
+- [ ] Integrado en `main` (#8)
 
 ## CTRL-S1-03 · CI de calidad
 
@@ -90,8 +96,9 @@ Workflow «CI» con los jobs `ruff` y `pytest` en Python 3.12, permisos de solo 
 
 ### Cómo se verifica
 
-- [ ] Una ejecución real en verde en GitHub Actions
-- [ ] actionlint y zizmor sin hallazgos
+- [x] Ejecución real en verde en GitHub Actions sobre `sec/pre-commit`: [run 46220467800](https://github.com/Marianagmn/CrianzApp/actions/runs/46220467800), `ruff` y `pytest` (162 pruebas), PR #9
+- [x] actionlint y zizmor sin hallazgos (local)
+- [ ] En verde sobre `main` después de integrar #8 y #9
 
 ## CTRL-S1-04 · CI de seguridad
 
@@ -112,8 +119,9 @@ Workflow «Seguridad» con `bandit` (SAST de scripts, design y src), `pip-audit`
 
 ### Cómo se verifica
 
-- [ ] Una ejecución real en verde en GitHub Actions
-- [ ] Pruebas negativas (shell=True, urllib3 1.24.1, secreto sintético borrado del historial) → código 1
+- [x] Ejecución real en verde en GitHub Actions sobre `sec/pre-commit`: [run 46220477982](https://github.com/Marianagmn/CrianzApp/actions/runs/46220477982), `bandit`, `pip-audit` y `gitleaks` (36 commits de todas las ramas, sin hallazgos), PR #10
+- [x] Pruebas negativas (shell=True, urllib3 1.24.1, secreto sintético borrado del historial) → código 1 (local, en directorios temporales)
+- [ ] En verde sobre `main` después de integrar #8 y #10
 
 ## CTRL-S1-05 · Rotar las claves del Avance 3
 
