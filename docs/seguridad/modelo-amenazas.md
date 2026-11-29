@@ -143,3 +143,94 @@ flowchart LR
 | Insignias y retos | Cuidador | S12 |
 | Muro (posts, comentarios, reportes) y enlaces de WhatsApp | Cuidador | S13 |
 | Repositorio, CI, dependencias y secretos | Equipo, terceros | Hoy (S1) |
+
+## 8. Criterios de clasificación
+
+Misma escala que el registro de `04` §6 y que la plantilla [`control-seguridad`](../../.github/ISSUE_TEMPLATE/control-seguridad.md), valorada **antes** de aplicar controles (riesgo inherente).
+
+| Probabilidad | Significa | | Impacto | Significa |
+|---|---|---|---|---|
+| Baja (1) | Requiere conocimiento interno o varias fallas a la vez | | Medio (1) | Molestia o costo acotado; sin datos personales expuestos |
+| Media (2) | Posible para un usuario autenticado curioso o un atacante con herramientas comunes | | Alto (2) | Datos personales de una persona, costo relevante o datos del estudio alterados |
+| Alta (3) | Esperable: superficie pública, ataques automatizados o un hecho que ya ocurrió | | Crítico (3) | Datos de menores o de muchas personas, daño a alguien en riesgo, pérdida del estudio |
+
+**Nivel = Probabilidad × Impacto**
+
+| | Medio (1) | Alto (2) | Crítico (3) |
+|---|---|---|---|
+| **Alta (3)** | 3 · Medio | 6 · Alto | 9 · **Crítico** |
+| **Media (2)** | 2 · Bajo | 4 · Medio | 6 · Alto |
+| **Baja (1)** | 1 · Bajo | 2 · Bajo | 3 · Medio |
+
+Qué exige cada nivel:
+
+- **Crítico:** se mitiga antes de seguir. Bloquea la semana.
+- **Alto:** el control se construye en la misma semana que el componente, con una prueba negativa automatizada.
+- **Medio:** control con prueba antes del pentest que lo cubre (S10 o S14).
+- **Bajo:** se documenta y se acepta, o se mitiga si sale barato.
+
+El **riesgo residual** se vuelve a valorar con los controles aplicados y verificados. Mientras un control sea solo planificado, el residual es igual al inherente.
+
+## 9. Amenazas por STRIDE
+
+Cada fila apunta al riesgo de la [matriz](#11-matriz-de-riesgos-y-controles). Los ID R-01..R-14 vienen de `04` §6; R-15 en adelante son nuevos de esta versión.
+
+### S · Suplantación de identidad
+
+| Riesgo | Escenario | Componente |
+|---|---|---|
+| R-08 | Robo de cuenta por fuerza bruta, credenciales reutilizadas, fijación de sesión o recuperación débil | `identity`, `presentation/auth` |
+| R-15 | Alguien usa las claves de Groq, Google o Tavily del Avance 3, que quedaron en texto plano en chats y transcripciones, y actúa como la app ante el proveedor | Credenciales (A-09) |
+| R-21 | Un enlace de booster reenviado o adivinado da acceso como si fuera el cuidador; un mensaje falso imita a la plataforma (phishing) | `notifications`, F-07 |
+| R-26 | Una persona cercana usa la sesión abierta o el WhatsApp del cuidador en un dispositivo compartido | Sesión, F-07 |
+
+### T · Manipulación
+
+| Riesgo | Escenario | Componente |
+|---|---|---|
+| R-17 | Se introduce un documento alterado, o con instrucciones incrustadas, en el corpus o en el índice | `knowledge`, A-07 |
+| R-22 | El cliente falsifica eventos de adherencia, check-ins, retos o insignias y altera los datos del estudio | `activity`, gamificación |
+| R-09 | XSS persistente en contenido, posts o respuestas del asistente | Vistas Jinja, muro |
+| R-14 | Se publica un micro-módulo erróneo, sin licencia o sin revisión | `editorial` |
+| R-24 | Se cambia código o un workflow sin revisión: `main` sin proteger, una acción comprometida o un PR malicioso en la CI | Repo y CI (A-12) |
+
+### R · Repudio
+
+| Riesgo | Escenario | Componente |
+|---|---|---|
+| R-23 | Un facilitador ve un participante, un moderador borra un post o alguien genera un export, y no queda rastro de quién fue | `audit`, A-10 |
+
+### I · Divulgación de información
+
+| Riesgo | Escenario | Componente |
+|---|---|---|
+| R-01 | La cuenta A lee datos de B cambiando un ID en la URL o en la API (BOLA/IDOR) | Toda la API |
+| R-03 | Texto con datos del cuidador o del niño llega al LLM, a Tavily o a los logs | Asistente, logs |
+| R-10 | Una cohorte pequeña o un export permite reidentificar a una persona | Dashboard, exports |
+| R-16 | Por instrucciones inyectadas, el agente pone datos de la conversación en la consulta a Tavily, o trae y obedece instrucciones de una página web | Tools del agente, F-05 |
+| R-18 | El usuario obtiene las instrucciones del sistema, o los nombres y detalles de las tools | Asistente, simulador |
+| R-20 | Un cuidador publica en el muro datos o fotos que identifican a su hijo, o el seudónimo se puede enlazar con la cuenta | Muro (A-13) |
+
+### D · Denegación de servicio
+
+| Riesgo | Escenario | Componente |
+|---|---|---|
+| R-07 | Ráfagas al chat o al login agotan la cuota diaria de Groq (200 000 tokens por organización) o tumban la app | Asistente, auth |
+| R-12 | Se pierde o corrompe la base de datos, o un despliegue efímero borra los datos | PostgreSQL, Railway |
+
+### E · Elevación de privilegios
+
+| Riesgo | Escenario | Componente |
+|---|---|---|
+| R-02 | Un rol obtiene permisos de otro: un editor aprueba lo suyo, el admin técnico lee respuestas individuales | `identity`, `editorial` |
+| R-01 | Escalada horizontal entre cuidadores o cohortes | `application` |
+
+### Riesgos humanos y de daño (fuera de STRIDE)
+
+| Riesgo | Escenario |
+|---|---|
+| R-06 | El detector de riesgo no ve una frase de riesgo real (falso negativo) o alarma sin motivo |
+| R-13 | Acoso, juicio o daño entre pares en el muro |
+| R-19 | El simulador sale del personaje o genera contenido dañino o sexualizado sobre el niño simulado (jailbreak) |
+| R-25 | El asistente da un consejo de crianza que no está en el corpus o que justifica el castigo físico (desinformación) |
+| R-05 | El RAG recupera una fuente retirada, obsoleta o fuera de alcance |
