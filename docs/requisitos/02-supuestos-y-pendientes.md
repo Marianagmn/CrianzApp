@@ -36,6 +36,7 @@ Para que cambiar un valor sea barato, todo lo de esta tabla vive en **configurac
 | SUP-17 | A | Textos de consentimiento y política de datos | No los entregó | Plantilla por capas con finalidades separadas (servicio, investigación, contacto, WhatsApp), marcada BORRADOR | RC-03 | Pendiente |
 | SUP-18 | A | Protocolo de escalamiento | No define responsables, horarios ni líneas | Borrador en `docs/seguridad/protocolo-escalamiento.md` (S9): quién atiende, horario, qué ve el cuidador fuera de horario, líneas 141/123/106 a verificar | RC-15 | Pendiente |
 | SUP-19 | A | Datos reales | — | **Solo datos sintéticos** hasta tener aval de ética institucional | Todo | Vigente |
+| SUP-20 | A | Derechos de uso del corpus | No dice si los libros de trabajo TBRI (Karyn Purvis Institute) se pueden mostrar y citar dentro de la plataforma | Se indexan para el asistente y se citan por documento y página, sin publicar los PDF ni fragmentos largos (máx. 600 caracteres por cita). Confirmar con ella el permiso o la licencia | RC-05, RC-07 | Pendiente |
 
 ## Preguntas para la próxima reunión
 
@@ -46,3 +47,4 @@ Para no hacerle perder tiempo, se le llevan **decisiones tomadas** para que conf
 3. «Necesitamos los textos de consentimiento y el protocolo de escalamiento firmados antes de cualquier prueba con personas.» (SUP-17, SUP-18)
 4. «¿Nos envía 3 micro-módulos reales, uno por principio, para la semana 5?» (RC-05)
 5. «¿La escala de usabilidad del chatbot es la BUS o la uMARS?» (SUP-10)
+6. «¿Tenemos permiso para usar y citar los libros de trabajo TBRI dentro de la plataforma?» (SUP-20)
