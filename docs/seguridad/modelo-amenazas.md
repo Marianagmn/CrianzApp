@@ -234,3 +234,36 @@ Cada fila apunta al riesgo de la [matriz](#11-matriz-de-riesgos-y-controles). Lo
 | R-19 | El simulador sale del personaje o genera contenido dañino o sexualizado sobre el niño simulado (jailbreak) |
 | R-25 | El asistente da un consejo de crianza que no está en el corpus o que justifica el castigo físico (desinformación) |
 | R-05 | El RAG recupera una fuente retirada, obsoleta o fuera de alcance |
+
+## 10. Riesgos de IA · OWASP Top 10 for LLM Applications 2025
+
+**Qué componente se modela.** El asistente es el agente del Avance 3: RAG híbrido (BM25 + Chroma) y un LLM de Groq con **tool calling**. Usa las tools `buscar_en_base`, `generar_referencia_apa` y `buscar_en_web` (Tavily, limitada a 6 dominios), y suma `recomendar_modulo` en S7 ([migración](../plan/migracion-chatbot.md)). El simulador de role-play (S11) reutiliza el cliente LLM y `safety` con su propio prompt.
+
+**Discrepancia documental.** `04` §5 recomendaba «sin herramientas… sin navegación web». ADR-007 y el plan de migración, que son posteriores, adoptaron tool calling y la búsqueda web controlada. Este modelo **no reabre esa decisión**: trata las tools como superficie de ataque (LLM06, R-16) y les asigna controles.
+
+| OWASP LLM 2025 | Cómo aplica al asistente | Cómo aplica al simulador | Riesgo | Controles clave |
+|---|---|---|---|---|
+| **LLM01** Prompt injection | Directa, en la pregunta; indirecta, en fragmentos del corpus o en resultados de Tavily | Instrucciones del cuidador para salir del escenario | R-04, R-16, R-19 | Separar instrucciones de datos (pregunta, historial y fragmentos son no confiables); las tools no actúan con permisos del usuario; suite de prompt injection v1 en S6 y red-team del simulador en S11 |
+| **LLM02** Divulgación de información sensible | Datos del cuidador o del niño enviados a Groq o Tavily, o devueltos a otro usuario | Detalles reales de la familia dentro de la simulación | R-03 | Redacción de teléfonos, correos y documentos antes del LLM; historial en servidor con TTL; sin conversaciones en BD ni logs (ADR-005); test que falla si el texto aparece en los logs |
+| **LLM03** Cadena de suministro | Modelo de Groq, dependencias de RAG, modelo de embeddings | Igual | R-11, R-24 | Dependencias fijadas con hashes y pip-audit (S1); modelo fijado por nombre en la configuración; revisar los términos de retención del proveedor |
+| **LLM04** Envenenamiento de datos y del modelo | Documento alterado en el corpus o reindexado sin revisión | Escenarios o rúbricas alterados | R-17 | Versión, checksum y aprobación por documento; `flask corpus rebuild` solo desde el corpus aprobado (S6); escenarios en YAML versionado y revisado (S11) |
+| **LLM05** Manejo inadecuado de la salida | Respuesta con HTML o *markdown* activo (XSS); citas a módulos inexistentes | Igual | R-09, R-25 | Salida escapada (Jinja y `textContent`); validar el esquema de la respuesta y que cada cita resuelva a un módulo publicado (S7) |
+| **LLM06** Agencia excesiva | `buscar_en_web` abre una salida a internet; `recomendar_modulo` consulta el catálogo | No debe tener tools | R-16 | Tools de solo lectura; Tavily solo después de `buscar_en_base` y con lista blanca en código; la tool de catálogo ve solo lo que el usuario puede ver (RC-08); lista blanca de salida de red (S6) |
+| **LLM07** Fuga del prompt del sistema | El usuario pide «repite tus instrucciones» | Igual | R-18 | Ningún secreto ni regla de autorización vive en el prompt (la autorización está en el backend), así que una fuga no da acceso; prueba en la suite de injection |
+| **LLM08** Debilidades de vectores y embeddings | Recuperar fragmentos de otra cohorte o versión; inversión de embeddings | — | R-05, R-17 | El índice solo contiene corpus público aprobado, nunca datos de participantes; filtros por versión y vigencia |
+| **LLM09** Desinformación | Consejo fuera del corpus, inventado o contrario a TBRI | Feedback que valida una conducta dañina | R-25, R-14 | Abstención sin evidencia; citas `[Fuente N]` (corrige la regresión de *faithfulness* 0,07 del Avance 3, S6); golden set y 7 casos de comportamiento en CI; aviso de que la IA no sustituye al facilitador (RC-04) |
+| **LLM10** Consumo sin límites | Ráfagas que agotan la cuota de Groq o el saldo de Tavily | Simulaciones de muchos turnos | R-07 | Rate limit y cuota por cuenta, longitud máxima, timeouts y *circuit breaker* (S6); límite de turnos y tokens del simulador (S11) |
+
+### Riesgos para cuidadores y menores
+
+Atraviesan varios riesgos de la matriz y se revisan juntos en cada demo:
+
+| Situación | Riesgo | Control |
+|---|---|---|
+| El cuidador escribe el nombre, el diagnóstico o la escuela de su hijo en el chat o en el muro | R-03, R-20 | Redacción antes del LLM; pre-moderación del muro (SUP-11); aviso visible de no escribir datos del niño |
+| Un cuidador en crisis escribe en el chat o en el simulador | R-06, R-19 | `safety` en cada turno; el simulador se interrumpe y lleva al flujo de seguridad; líneas 141, 123 y 106 verificadas (SUP-18) |
+| El sistema parece diagnosticar o juzgar al cuidador | R-25 | Lenguaje no diagnóstico; las señales solo priorizan una revisión humana |
+| El muro expone historias familiares o permite reconocer a alguien | R-20, R-13 | Seudónimo no enlazable, sin fotos de menores, pre-moderación, reportes y bloqueo |
+| El WhatsApp muestra datos sensibles en la pantalla bloqueada | R-21 | Plantillas sin datos sensibles; el enlace no lleva identidad |
+| Una cohorte pequeña deja reconocer a una familia en el dashboard | R-10 | Supresión con k = 5 |
+| Se usan datos reales antes del aval de ética | — | Solo datos sintéticos (SUP-19); los tipo A se quedan en BORRADOR hasta su firma |
