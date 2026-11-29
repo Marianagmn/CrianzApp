@@ -1,0 +1,245 @@
+{
+  "descripcion": "Un issue por requisito de la investigadora. Mariana carga RC-01 a RC-12 y Julián RC-13 a RC-23 y los de seguridad (plan de trabajo, S1). La fuente de cada RC es docs/requisitos/01-requisitos-cliente.md.",
+  "requisitos": [
+    {
+      "id": "RC-01",
+      "titulo": "Página pública del servicio y del marco TBRI con video",
+      "rf": "RF-06",
+      "semana": 2,
+      "lidera": "mariana",
+      "prioridad": "P1",
+      "estado": "ready",
+      "modulo": "content",
+      "historia": "Como cuidador que llega por primera vez, quiero entender qué es el servicio y qué es TBRI para decidir si me inscribo.",
+      "given": "una persona sin cuenta",
+      "when": "abre la página de inicio o la de marco TBRI",
+      "then": "ve en qué consiste el programa, los tres principios y un video con subtítulos (o su lugar reservado si aún no llega)",
+      "capas": {
+        "mariana": "Plantillas con el sistema de diseño, contenido y espacio del video",
+        "julian": "CSP que solo permita el dominio del video aprobado"
+      },
+      "depende": ["SUP-08 (video lo entrega la investigadora; mientras tanto, placeholder)", "Esqueleto de la app (S2)"],
+      "pruebas": ["axe-core sin violaciones serias", "Video con subtítulos y transcripción", "Cabeceras CSP"]
+    },
+    {
+      "id": "RC-02",
+      "titulo": "Registro y caracterización mínima del cuidador y del niño",
+      "rf": "RF-01, RF-04",
+      "semana": 4,
+      "lidera": "mariana",
+      "prioridad": "P0",
+      "estado": "needs-client",
+      "modulo": "participants",
+      "historia": "Como cuidador recién registrado, quiero responder solo lo necesario sobre mí y el niño o niña para empezar el programa sin exponer a mi familia.",
+      "given": "un cuidador autenticado que aún no completó el onboarding",
+      "when": "responde el formulario multipaso",
+      "then": "se guardan solo los campos del YAML aprobado, por rangos y sin datos que identifiquen al niño, y puede corregirlos",
+      "capas": {
+        "mariana": "Formulario multipaso accesible y preguntas en YAML versionado",
+        "julian": "Separación identidad / participant_id seudónimo y validación en servidor"
+      },
+      "depende": ["SUP-05 (lista final de campos, tipo A)", "Registro y login (S3)", "Roles (S4)"],
+      "pruebas": ["T-PRIV: no se guardan campos fuera del YAML", "Navegación por teclado y lector de pantalla", "E2E registro → onboarding"]
+    },
+    {
+      "id": "RC-03",
+      "titulo": "Consentimiento informado digital por finalidad",
+      "rf": "RF-03",
+      "semana": 3,
+      "lidera": "julian",
+      "prioridad": "P0",
+      "estado": "needs-client",
+      "modulo": "privacy",
+      "historia": "Como participante, quiero aceptar por separado el uso del servicio, la investigación, el contacto y WhatsApp para decidir qué autorizo.",
+      "given": "un cuidador que no ha dado consentimiento de investigación",
+      "when": "usa la plataforma",
+      "then": "no se registra nada para el estudio, y si retira un consentimiento, las funciones asociadas se bloquean",
+      "capas": {
+        "mariana": "Aviso por capas y elecciones separadas, textos marcados BORRADOR",
+        "julian": "ConsentRecord inmutable por finalidad y versión, aceptar y retirar"
+      },
+      "depende": ["SUP-17 (textos de consentimiento, tipo A)", "Registro y login (S3)"],
+      "pruebas": ["T-CONSENT", "Retirar bloquea", "Accesibilidad del aviso"]
+    },
+    {
+      "id": "RC-04",
+      "titulo": "Transparencia: la IA complementa, no sustituye, la facilitación humana",
+      "rf": "RF-08",
+      "semana": 2,
+      "lidera": "mariana",
+      "prioridad": "P0",
+      "estado": "ready",
+      "modulo": "assistant",
+      "historia": "Como cuidador, quiero saber qué hace y qué no hace la IA para confiar en ella sin reemplazar a mi facilitador.",
+      "given": "cualquier persona",
+      "when": "abre la página de transparencia o el chat",
+      "then": "ve qué modelo se usa, de dónde salen las respuestas, qué no hace (diagnosticar) y, en el chat, un aviso fijo",
+      "capas": {
+        "mariana": "Página de transparencia y aviso fijo en el chat",
+        "julian": "Revisión de que el texto refleje los controles reales (datos que salen, retención)"
+      },
+      "depende": ["Esqueleto de la app (S2)", "Chat integrado (S6) para el aviso"],
+      "pruebas": ["El aviso está presente en toda respuesta del chat", "axe-core"]
+    },
+    {
+      "id": "RC-05",
+      "titulo": "Biblioteca de micro-módulos de 10 a 15 minutos por principio TBRI",
+      "rf": "RF-06, RF-07",
+      "semana": 5,
+      "lidera": "mariana",
+      "prioridad": "P1",
+      "estado": "ready",
+      "modulo": "content",
+      "historia": "Como cuidador, quiero encontrar micro-módulos cortos de Empoderamiento, Conexión y Corrección para aprender en el tiempo que tengo.",
+      "given": "un cuidador con sesión",
+      "when": "filtra la biblioteca por principio",
+      "then": "ve solo módulos publicados de ese principio, con duración y formatos, y puede marcarlos como completados",
+      "capas": {
+        "mariana": "ContentItem y ContentVersion, vistas por principio y marcar como completado",
+        "julian": "Flujo editorial autor → revisor → publicador y retiro"
+      },
+      "depende": ["3 micro-módulos reales de la investigadora (si no llegan, 3 de ejemplo del corpus)", "Roles de editor (S4)"],
+      "pruebas": ["T-CONTENT: un borrador da 404", "Un autor no aprueba lo suyo", "Estados vacío y error accesibles"]
+    },
+    {
+      "id": "RC-06",
+      "titulo": "Formatos de contenido: texto estructurado, infografía, video, resumen y descargable",
+      "rf": "RF-06",
+      "semana": 5,
+      "lidera": "mariana",
+      "prioridad": "P1",
+      "estado": "ready",
+      "modulo": "content",
+      "historia": "Como cuidador, quiero leer primero un texto claro y tener además infografías, videos y resúmenes para aprender como me resulte más fácil.",
+      "given": "un micro-módulo publicado con varios formatos",
+      "when": "el cuidador lo abre",
+      "then": "ve el texto estructurado primero y puede cambiar de formato; cada infografía tiene texto alternativo aprobado por una persona",
+      "capas": {
+        "mariana": "Formatos y alt-text propuesto por visión con revisión humana",
+        "julian": "Subida segura (tipo real, tamaño, nombre aleatorio) y sanitización con nh3"
+      },
+      "depende": ["RC-05", "Taller multimodal del Avance 3 (visión)"],
+      "pruebas": ["Ninguna infografía se publica sin alt-text aprobado", "Archivo disfrazado rechazado", "XSS en contenido enriquecido"]
+    },
+    {
+      "id": "RC-07",
+      "titulo": "Chat integrado en lenguaje natural (migración del agente del Avance 3)",
+      "rf": "RF-08",
+      "semana": 6,
+      "lidera": "mariana",
+      "prioridad": "P0",
+      "estado": "ready",
+      "modulo": "assistant",
+      "historia": "Como cuidador, quiero preguntar en mis palabras sobre situaciones cotidianas y recibir una respuesta con fuentes de la guía.",
+      "given": "un cuidador con sesión",
+      "when": "hace una pregunta sobre crianza",
+      "then": "recibe una respuesta con citas numeradas al corpus aprobado, o una abstención si no hay evidencia, y no queda texto de la conversación en BD ni en logs",
+      "capas": {
+        "mariana": "Migración M1 y M2, historial en servidor con TTL, corrección de citas y nueva medición con Ragas",
+        "julian": "Rate limit y cuota, redacción de datos personales, lista blanca de salida, suite de prompt injection"
+      },
+      "depende": ["Migración M1 (S3)", "SUP-20 (derechos de uso del corpus TBRI)", "Línea base docs/ia/linea-base-avance3.md"],
+      "pruebas": ["Golden set y 7 casos de comportamiento en CI con LLM simulado", "Ragas real ≥ metas de S6", "Ni la pregunta ni la respuesta aparecen en BD ni en logs"]
+    },
+    {
+      "id": "RC-08",
+      "titulo": "IA acotada que reformula y recomienda lecturas y ejercicios de la biblioteca",
+      "rf": "RF-08",
+      "semana": 7,
+      "lidera": "mariana",
+      "prioridad": "P1",
+      "estado": "ready",
+      "modulo": "assistant",
+      "historia": "Como cuidador, quiero que el asistente me sugiera el micro-módulo que corresponde a mi duda para seguir aprendiendo.",
+      "given": "una pregunta cubierta por un módulo publicado",
+      "when": "el agente responde",
+      "then": "recomienda ese módulo con la tool recomendar_modulo y nunca sugiere un módulo que no exista o no esté publicado",
+      "capas": {
+        "mariana": "Tool recomendar_modulo por embeddings sobre el catálogo publicado",
+        "julian": "La tool solo ve el catálogo que el usuario puede ver"
+      },
+      "depende": ["RC-05", "RC-07"],
+      "pruebas": ["Recomienda solo módulos publicados", "Un módulo retirado deja de recomendarse"]
+    },
+    {
+      "id": "RC-09",
+      "titulo": "Citas que enrutan al micro-módulo correspondiente",
+      "rf": "RF-08",
+      "semana": 7,
+      "lidera": "mariana",
+      "prioridad": "P1",
+      "estado": "ready",
+      "modulo": "assistant",
+      "historia": "Como cuidador, quiero que cada cita del asistente me lleve al módulo de donde sale para profundizar.",
+      "given": "una respuesta con citas",
+      "when": "el cuidador abre una cita",
+      "then": "llega a /biblioteca/<modulo> en la sección correspondiente",
+      "capas": {
+        "mariana": "Mapeo cita → módulo y clasificador de principio por turno (RC-22.1)",
+        "julian": "Enlaces internos sin parámetros que expongan identidad"
+      },
+      "depende": ["RC-07", "RC-08"],
+      "pruebas": ["Toda cita resuelve a un módulo publicado", "Clasificador de principio con macro-F1 reportado"]
+    },
+    {
+      "id": "RC-10",
+      "titulo": "Micro-consultas periódicas de 1 a 3 minutos",
+      "rf": "RF-11",
+      "semana": 7,
+      "lidera": "julian",
+      "prioridad": "P1",
+      "estado": "ready",
+      "modulo": "activity",
+      "historia": "Como facilitador, quiero que los cuidadores respondan consultas breves al iniciar sesión o al terminar un taller para seguir su proceso.",
+      "given": "un cuidador que inicia sesión o termina un módulo",
+      "when": "corresponde una micro-consulta según la frecuencia configurada",
+      "then": "se le muestra, puede omitirla y ambas acciones quedan registradas",
+      "capas": {
+        "mariana": "UI de la micro-consulta al terminar un módulo",
+        "julian": "API, reglas de frecuencia y validación de ventana"
+      },
+      "depende": ["SUP-02 (frecuencia, tipo E)", "RC-05"],
+      "pruebas": ["Frecuencia máxima respetada", "Omitir queda registrado", "E2E"]
+    },
+    {
+      "id": "RC-11",
+      "titulo": "Escala de 1 clic de ánimo y estrés",
+      "rf": "RF-11",
+      "semana": 7,
+      "lidera": "julian",
+      "prioridad": "P1",
+      "estado": "ready",
+      "modulo": "activity",
+      "historia": "Como cuidador, quiero marcar cómo me siento con un solo toque para no perder tiempo.",
+      "given": "un cuidador con sesión",
+      "when": "toca un valor de la escala 1 a 5",
+      "then": "se guarda un check-in idempotente y, si se cumple el umbral de SUP-03, se genera una señal para el facilitador",
+      "capas": {
+        "mariana": "Componente de escala accesible (números y extremos rotulados)",
+        "julian": "Endpoint idempotente con Idempotency-Key"
+      },
+      "depende": ["SUP-03 (umbral de estrés, tipo E)"],
+      "pruebas": ["T-ACTIVITY: dos envíos = un evento", "Escala operable con teclado"]
+    },
+    {
+      "id": "RC-12",
+      "titulo": "Registro de práctica en el hogar",
+      "rf": "RF-11, RF-12",
+      "semana": 7,
+      "lidera": "julian",
+      "prioridad": "P2",
+      "estado": "ready",
+      "modulo": "activity",
+      "historia": "Como cuidador, quiero marcar los ejercicios de la semana que hice en casa para ver mi avance.",
+      "given": "un cuidador con ejercicios asignados en la semana",
+      "when": "marca un ejercicio como hecho",
+      "then": "queda un evento en el servidor y su progreso semanal se actualiza, sin compararlo con otros",
+      "capas": {
+        "mariana": "Lista de ejercicios y vista de progreso",
+        "julian": "Eventos generados en servidor; el cliente no puede inventarlos"
+      },
+      "depende": ["RC-05"],
+      "pruebas": ["Una petición falsificada no marca el ejercicio", "Sin ranking entre participantes"]
+    }
+  ]
+}

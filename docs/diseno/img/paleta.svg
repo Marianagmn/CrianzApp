@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 880" width="1360" height="880" font-family="Atkinson Hyperlegible, system-ui, sans-serif" role="img" aria-labelledby="titulo desc">
+<title id="titulo">Muestrario del sistema de diseño CrianzApp v0.1.0</title>
+<desc id="desc">Colores base, colores de los principios TBRI en tema claro y oscuro, y cómo se ven con tres tipos de daltonismo simulado.</desc>
+<!-- Archivo generado por `python -m design.generar` desde design/tokens.json. No editar a mano. -->
+<rect width="1360" height="880" fill="#FBF8F4"/>
+<text x="32" y="48" font-size="24" font-weight="700" fill="#2B2622">CrianzApp · sistema de diseño v0.1.0</text>
+<text x="32" y="96" font-size="15" font-weight="700" fill="#2B2622">Colores base (tema claro)</text>
+<rect x="32" y="112" width="120" height="64" rx="8" fill="#1F6F78" stroke="#00000022"/><text x="32" y="194" font-size="12" fill="#2B2622">primario</text><text x="32" y="210" font-size="11" fill="#2B2622" opacity="0.75">#1F6F78</text>
+<rect x="164" y="112" width="120" height="64" rx="8" fill="#B84A32" stroke="#00000022"/><text x="164" y="194" font-size="12" fill="#2B2622">acento</text><text x="164" y="210" font-size="11" fill="#2B2622" opacity="0.75">#B84A32</text>
+<rect x="296" y="112" width="120" height="64" rx="8" fill="#2B2622" stroke="#00000022"/><text x="296" y="194" font-size="12" fill="#2B2622">texto</text><text x="296" y="210" font-size="11" fill="#2B2622" opacity="0.75">#2B2622</text>
+<rect x="428" y="112" width="120" height="64" rx="8" fill="#5E564F" stroke="#00000022"/><text x="428" y="194" font-size="12" fill="#2B2622">texto-suave</text><text x="428" y="210" font-size="11" fill="#2B2622" opacity="0.75">#5E564F</text>
+<rect x="560" y="112" width="120" height="64" rx="8" fill="#8A7F74" stroke="#00000022"/><text x="560" y="194" font-size="12" fill="#2B2622">borde-fuerte</text><text x="560" y="210" font-size="11" fill="#2B2622" opacity="0.75">#8A7F74</text>
+<rect x="692" y="112" width="120" height="64" rx="8" fill="#2457C5" stroke="#00000022"/><text x="692" y="194" font-size="12" fill="#2B2622">foco</text><text x="692" y="210" font-size="11" fill="#2B2622" opacity="0.75">#2457C5</text>
+<rect x="824" y="112" width="120" height="64" rx="8" fill="#276B43" stroke="#00000022"/><text x="824" y="194" font-size="12" fill="#2B2622">exito</text><text x="824" y="210" font-size="11" fill="#2B2622" opacity="0.75">#276B43</text>
+<rect x="956" y="112" width="120" height="64" rx="8" fill="#8A5A00" stroke="#00000022"/><text x="956" y="194" font-size="12" fill="#2B2622">aviso</text><text x="956" y="210" font-size="11" fill="#2B2622" opacity="0.75">#8A5A00</text>
+<rect x="1088" y="112" width="120" height="64" rx="8" fill="#B3261E" stroke="#00000022"/><text x="1088" y="194" font-size="12" fill="#2B2622">peligro</text><text x="1088" y="210" font-size="11" fill="#2B2622" opacity="0.75">#B3261E</text>
+<rect x="1220" y="112" width="120" height="64" rx="8" fill="#1F5FA8" stroke="#00000022"/><text x="1220" y="194" font-size="12" fill="#2B2622">info</text><text x="1220" y="210" font-size="11" fill="#2B2622" opacity="0.75">#1F5FA8</text>
+<text x="32" y="272" font-size="15" font-weight="700" fill="#2B2622">Principios TBRI: claro y oscuro</text>
+<text x="32" y="300" font-size="13" font-weight="700" fill="#2B2622">Empoderamiento</text>
+<rect x="32" y="312" width="120" height="64" rx="8" fill="#B86200" stroke="#00000022"/><text x="32" y="394" font-size="12" fill="#2B2622">claro</text><text x="32" y="410" font-size="11" fill="#2B2622" opacity="0.75">#B86200</text>
+<rect x="164" y="312" width="120" height="64" rx="8" fill="#211D1A"/><rect x="180" y="328" width="88" height="32" rx="6" fill="#F0A040"/><text x="164" y="394" font-size="12" fill="#2B2622">oscuro</text><text x="164" y="410" font-size="11" fill="#2B2622" opacity="0.75">#F0A040</text>
+<text x="336" y="300" font-size="13" font-weight="700" fill="#2B2622">Conexión</text>
+<rect x="336" y="312" width="120" height="64" rx="8" fill="#1F6FB5" stroke="#00000022"/><text x="336" y="394" font-size="12" fill="#2B2622">claro</text><text x="336" y="410" font-size="11" fill="#2B2622" opacity="0.75">#1F6FB5</text>
+<rect x="468" y="312" width="120" height="64" rx="8" fill="#211D1A"/><rect x="484" y="328" width="88" height="32" rx="6" fill="#79B0F0"/><text x="468" y="394" font-size="12" fill="#2B2622">oscuro</text><text x="468" y="410" font-size="11" fill="#2B2622" opacity="0.75">#79B0F0</text>
+<text x="640" y="300" font-size="13" font-weight="700" fill="#2B2622">Corrección</text>
+<rect x="640" y="312" width="120" height="64" rx="8" fill="#A2427F" stroke="#00000022"/><text x="640" y="394" font-size="12" fill="#2B2622">claro</text><text x="640" y="410" font-size="11" fill="#2B2622" opacity="0.75">#A2427F</text>
+<rect x="772" y="312" width="120" height="64" rx="8" fill="#211D1A"/><rect x="788" y="328" width="88" height="32" rx="6" fill="#C96FAE"/><text x="772" y="394" font-size="12" fill="#2B2622">oscuro</text><text x="772" y="410" font-size="11" fill="#2B2622" opacity="0.75">#C96FAE</text>
+<text x="32" y="472" font-size="15" font-weight="700" fill="#2B2622">Principios con daltonismo simulado (Machado et al., 2009)</text>
+<text x="32" y="534" font-size="13" fill="#2B2622">Visión típica</text>
+<rect x="200" y="496" width="212" height="64" rx="8" fill="#B86200"/><text x="212" y="536" font-size="19" font-weight="700" fill="#FFFFFF">Empoderamiento</text>
+<rect x="432" y="496" width="212" height="64" rx="8" fill="#1F6FB5"/><text x="444" y="536" font-size="19" font-weight="700" fill="#FFFFFF">Conexión</text>
+<rect x="664" y="496" width="212" height="64" rx="8" fill="#A2427F"/><text x="676" y="536" font-size="19" font-weight="700" fill="#FFFFFF">Corrección</text>
+<text x="920" y="534" font-size="13" fill="#2B2622">ΔE2000 mínimo: 36.7</text>
+<text x="32" y="622" font-size="13" fill="#2B2622">Protanopía</text>
+<rect x="200" y="584" width="212" height="64" rx="8" fill="#7C6C00"/><text x="212" y="624" font-size="19" font-weight="700" fill="#FFFFFF">Empoderamiento</text>
+<rect x="432" y="584" width="212" height="64" rx="8" fill="#4D73B8"/><text x="444" y="624" font-size="19" font-weight="700" fill="#FFFFFF">Conexión</text>
+<rect x="664" y="584" width="212" height="64" rx="8" fill="#4A5B81"/><text x="676" y="624" font-size="19" font-weight="700" fill="#FFFFFF">Corrección</text>
+<text x="920" y="622" font-size="13" fill="#2B2622">ΔE2000 mínimo: 11.4</text>
+<text x="32" y="710" font-size="13" fill="#2B2622">Deuteranopía</text>
+<rect x="200" y="672" width="212" height="64" rx="8" fill="#918000"/><text x="212" y="712" font-size="19" font-weight="700" fill="#FFFFFF">Empoderamiento</text>
+<rect x="432" y="672" width="212" height="64" rx="8" fill="#3666B4"/><text x="444" y="712" font-size="19" font-weight="700" fill="#FFFFFF">Conexión</text>
+<rect x="664" y="672" width="212" height="64" rx="8" fill="#656B7D"/><text x="676" y="712" font-size="19" font-weight="700" fill="#FFFFFF">Corrección</text>
+<text x="920" y="710" font-size="13" fill="#2B2622">ΔE2000 mínimo: 15.2</text>
+<text x="32" y="798" font-size="13" fill="#2B2622">Tritanopía</text>
+<rect x="200" y="760" width="212" height="64" rx="8" fill="#CA4E53"/><text x="212" y="800" font-size="19" font-weight="700" fill="#FFFFFF">Empoderamiento</text>
+<rect x="432" y="760" width="212" height="64" rx="8" fill="#008089"/><text x="444" y="800" font-size="19" font-weight="700" fill="#FFFFFF">Conexión</text>
+<rect x="664" y="760" width="212" height="64" rx="8" fill="#AC425B"/><text x="676" y="800" font-size="19" font-weight="700" fill="#FFFFFF">Corrección</text>
+<text x="920" y="798" font-size="13" fill="#2B2622">ΔE2000 mínimo: 10.3</text>
+</svg>

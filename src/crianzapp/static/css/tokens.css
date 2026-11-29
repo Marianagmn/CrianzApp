@@ -1,0 +1,153 @@
+/* Archivo generado por `python -m design.generar` desde design/tokens.json. No editar a mano. */
+/* Sistema de diseño CrianzApp v0.1.0 */
+
+:root {
+  color-scheme: light dark;
+  --fuente-familia-base: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-familia-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --fuente-tamano-xs: 0.8rem;
+  --fuente-tamano-sm: 0.875rem;
+  --fuente-tamano-base: 1rem;
+  --fuente-tamano-lg: 1.25rem;
+  --fuente-tamano-xl: 1.5625rem;
+  --fuente-tamano-2xl: 1.953rem;
+  --fuente-tamano-3xl: 2.441rem;
+  --fuente-interlineado-ajustado: 1.25;
+  --fuente-interlineado-base: 1.5;
+  --fuente-interlineado-holgado: 1.7;
+  --fuente-peso-normal: 400;
+  --fuente-peso-fuerte: 700;
+  --fuente-medida-maxima: 68ch;
+  --espacio-0: 0;
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.5rem;
+  --espacio-6: 2rem;
+  --espacio-7: 3rem;
+  --espacio-8: 4rem;
+  --radio-sm: 4px;
+  --radio-md: 8px;
+  --radio-lg: 16px;
+  --radio-pildora: 999px;
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.08);
+  --sombra-2: 0 4px 12px rgb(0 0 0 / 0.10);
+  --movimiento-rapido: 120ms;
+  --movimiento-base: 200ms;
+  --movimiento-curva: cubic-bezier(0.2, 0, 0, 1);
+  --interaccion-objetivo-tactil: 44px;
+  --interaccion-foco-grosor: 3px;
+  --interaccion-foco-separacion: 2px;
+  --color-fondo: #FBF8F4;
+  --color-superficie: #FFFFFF;
+  --color-superficie-hundida: #F3EEE7;
+  --color-texto: #2B2622;
+  --color-texto-suave: #5E564F;
+  --color-borde: #DDD5CB;
+  --color-borde-fuerte: #8A7F74;
+  --color-primario: #1F6F78;
+  --color-primario-hover: #185A62;
+  --color-sobre-primario: #FFFFFF;
+  --color-primario-suave: #E3F1F2;
+  --color-enlace: #1B636B;
+  --color-foco: #2457C5;
+  --color-acento: #B84A32;
+  --color-sobre-acento: #FFFFFF;
+  --color-exito: #276B43;
+  --color-exito-suave: #E5F3EA;
+  --color-aviso: #8A5A00;
+  --color-aviso-suave: #FBF0D9;
+  --color-peligro: #B3261E;
+  --color-peligro-suave: #FBE7E5;
+  --color-info: #1F5FA8;
+  --color-info-suave: #E5EEF9;
+  --color-principio-empoderamiento: #B86200;
+  --color-principio-empoderamiento-texto: #8A4A00;
+  --color-principio-empoderamiento-suave: #FBEBD9;
+  --color-principio-conexion: #1F6FB5;
+  --color-principio-conexion-texto: #1A5A93;
+  --color-principio-conexion-suave: #E4EEF8;
+  --color-principio-correccion: #A2427F;
+  --color-principio-correccion-texto: #863568;
+  --color-principio-correccion-suave: #F6E6F0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="claro"]) {
+    --color-fondo: #171412;
+    --color-superficie: #211D1A;
+    --color-superficie-hundida: #2B2622;
+    --color-texto: #F3EEE7;
+    --color-texto-suave: #B9AFA5;
+    --color-borde: #3A342F;
+    --color-borde-fuerte: #8C8176;
+    --color-primario: #6FC3CB;
+    --color-primario-hover: #8FD3D9;
+    --color-sobre-primario: #0E2A2D;
+    --color-primario-suave: #1C3436;
+    --color-enlace: #7DCAD1;
+    --color-foco: #8FB0FF;
+    --color-acento: #F08A6E;
+    --color-sobre-acento: #2B0F08;
+    --color-exito: #6FCF97;
+    --color-exito-suave: #173323;
+    --color-aviso: #E8B04B;
+    --color-aviso-suave: #33280F;
+    --color-peligro: #FF8A80;
+    --color-peligro-suave: #3A1A18;
+    --color-info: #8AB4F8;
+    --color-info-suave: #172739;
+    --color-principio-empoderamiento: #F0A040;
+    --color-principio-empoderamiento-texto: #F5B96A;
+    --color-principio-empoderamiento-suave: #33240F;
+    --color-principio-conexion: #79B0F0;
+    --color-principio-conexion-texto: #9CC3F0;
+    --color-principio-conexion-suave: #16263A;
+    --color-principio-correccion: #C96FAE;
+    --color-principio-correccion-texto: #EBAAD2;
+    --color-principio-correccion-suave: #36192B;
+  }
+}
+
+:root[data-theme="oscuro"] {
+  --color-fondo: #171412;
+  --color-superficie: #211D1A;
+  --color-superficie-hundida: #2B2622;
+  --color-texto: #F3EEE7;
+  --color-texto-suave: #B9AFA5;
+  --color-borde: #3A342F;
+  --color-borde-fuerte: #8C8176;
+  --color-primario: #6FC3CB;
+  --color-primario-hover: #8FD3D9;
+  --color-sobre-primario: #0E2A2D;
+  --color-primario-suave: #1C3436;
+  --color-enlace: #7DCAD1;
+  --color-foco: #8FB0FF;
+  --color-acento: #F08A6E;
+  --color-sobre-acento: #2B0F08;
+  --color-exito: #6FCF97;
+  --color-exito-suave: #173323;
+  --color-aviso: #E8B04B;
+  --color-aviso-suave: #33280F;
+  --color-peligro: #FF8A80;
+  --color-peligro-suave: #3A1A18;
+  --color-info: #8AB4F8;
+  --color-info-suave: #172739;
+  --color-principio-empoderamiento: #F0A040;
+  --color-principio-empoderamiento-texto: #F5B96A;
+  --color-principio-empoderamiento-suave: #33240F;
+  --color-principio-conexion: #79B0F0;
+  --color-principio-conexion-texto: #9CC3F0;
+  --color-principio-conexion-suave: #16263A;
+  --color-principio-correccion: #C96FAE;
+  --color-principio-correccion-texto: #EBAAD2;
+  --color-principio-correccion-suave: #36192B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --movimiento-rapido: 0ms;
+    --movimiento-base: 0ms;
+  }
+}

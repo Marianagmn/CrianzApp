@@ -1,0 +1,179 @@
+{
+  "etiquetas": [
+    {
+      "nombre": "type:requirement",
+      "color": "1F6F78",
+      "descripcion": "Funcionalidad que pidió la investigadora (RC) o que exige la especificación (RF)"
+    },
+    {
+      "nombre": "type:bug",
+      "color": "1F6F78",
+      "descripcion": "Algo que no funciona como debería"
+    },
+    {
+      "nombre": "type:security",
+      "color": "1F6F78",
+      "descripcion": "Control de seguridad o hallazgo"
+    },
+    {
+      "nombre": "type:documentation",
+      "color": "1F6F78",
+      "descripcion": "Solo documentación"
+    },
+    {
+      "nombre": "type:research",
+      "color": "1F6F78",
+      "descripcion": "Investigación o evaluación"
+    },
+    {
+      "nombre": "type:decision",
+      "color": "1F6F78",
+      "descripcion": "Decisión pendiente (ADR o supuesto)"
+    },
+    {
+      "nombre": "priority:P0",
+      "color": "B3261E",
+      "descripcion": "Bloquea la entrega o la seguridad"
+    },
+    {
+      "nombre": "priority:P1",
+      "color": "B84A32",
+      "descripcion": "Necesario para la versión 1.0"
+    },
+    {
+      "nombre": "priority:P2",
+      "color": "8A5A00",
+      "descripcion": "Deseable"
+    },
+    {
+      "nombre": "priority:P3",
+      "color": "8A7F74",
+      "descripcion": "Si sobra tiempo"
+    },
+    {
+      "nombre": "status:needs-triage",
+      "color": "DDD5CB",
+      "descripcion": "Sin clasificar"
+    },
+    {
+      "nombre": "status:needs-client",
+      "color": "A2427F",
+      "descripcion": "Espera algo de la investigadora; no puede estar ready"
+    },
+    {
+      "nombre": "status:needs-research",
+      "color": "1F5FA8",
+      "descripcion": "Falta investigar antes de construir"
+    },
+    {
+      "nombre": "status:ready",
+      "color": "276B43",
+      "descripcion": "Listo para empezar"
+    },
+    {
+      "nombre": "status:in-progress",
+      "color": "2457C5",
+      "descripcion": "En curso"
+    },
+    {
+      "nombre": "status:blocked",
+      "color": "B3261E",
+      "descripcion": "Bloqueado por otra tarea"
+    },
+    {
+      "nombre": "status:done",
+      "color": "5E564F",
+      "descripcion": "Terminado"
+    },
+    {
+      "nombre": "module:identity",
+      "color": "E3F1F2",
+      "descripcion": "Módulo identity"
+    },
+    {
+      "nombre": "module:privacy",
+      "color": "E3F1F2",
+      "descripcion": "Módulo privacy"
+    },
+    {
+      "nombre": "module:participants",
+      "color": "E3F1F2",
+      "descripcion": "Módulo participants"
+    },
+    {
+      "nombre": "module:content",
+      "color": "E3F1F2",
+      "descripcion": "Módulo content"
+    },
+    {
+      "nombre": "module:assistant",
+      "color": "E3F1F2",
+      "descripcion": "Módulo assistant"
+    },
+    {
+      "nombre": "module:activity",
+      "color": "E3F1F2",
+      "descripcion": "Módulo activity"
+    },
+    {
+      "nombre": "module:safety",
+      "color": "E3F1F2",
+      "descripcion": "Módulo safety"
+    },
+    {
+      "nombre": "module:analytics",
+      "color": "E3F1F2",
+      "descripcion": "Módulo analytics"
+    },
+    {
+      "nombre": "module:notifications",
+      "color": "E3F1F2",
+      "descripcion": "Módulo notifications"
+    },
+    {
+      "nombre": "module:community",
+      "color": "E3F1F2",
+      "descripcion": "Módulo community"
+    },
+    {
+      "nombre": "module:design",
+      "color": "E3F1F2",
+      "descripcion": "Módulo design"
+    },
+    {
+      "nombre": "module:evaluation",
+      "color": "E3F1F2",
+      "descripcion": "Módulo evaluation"
+    },
+    {
+      "nombre": "module:infra",
+      "color": "E3F1F2",
+      "descripcion": "Módulo infra"
+    },
+    {
+      "nombre": "owner:mariana",
+      "color": "FBEBD9",
+      "descripcion": "Lidera Mariana (IA, visual computing, UI)"
+    },
+    {
+      "nombre": "owner:julian",
+      "color": "E4EEF8",
+      "descripcion": "Lidera Julián (ciberseguridad)"
+    },
+    {
+      "nombre": "owner:ambos",
+      "color": "F3EEE7",
+      "descripcion": "Carga compartida por partes iguales"
+    },
+    {
+      "nombre": "cambio-cliente",
+      "color": "B86200",
+      "descripcion": "Pedido nuevo de la investigadora después de una demo (plan §6)"
+    },
+    {
+      "nombre": "fase:4",
+      "color": "C96FAE",
+      "descripcion": "Detrás de feature flag (ADR-008)"
+    }
+  ]
+}
