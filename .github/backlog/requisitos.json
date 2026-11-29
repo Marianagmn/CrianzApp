@@ -324,7 +324,7 @@
     {
       "id": "RC-17",
       "titulo": "Gimnasio relacional: retos diarios, juegos de repaso e insignias",
-      "rf": "RF-12, RF-25",
+      "rf": "RF-12",
       "semana": 12,
       "lidera": "julian",
       "prioridad": "P2",
@@ -338,7 +338,7 @@
         "mariana": "Desafíos con banco de ítems versionado, insignias en SVG y vista de progreso",
         "julian": "Motor de reglas de insignias y retos en el servidor, sin otorgar dos veces ni aceptar progreso del cliente"
       },
-      "depende": ["SUP-14 (criterios de insignias, tipo E)", "ADR-008 (fase 4, detrás de bandera apagada)", "RC-12"],
+      "depende": ["SUP-14 (criterios de insignias, tipo E)", "ADR-008 (fase 4, detrás de bandera apagada)", "RC-12", "RF-25 (nuevo según 01-requisitos-cliente.md; falta definirlo en la especificación funcional)"],
       "pruebas": ["Una insignia no se otorga dos veces", "Una petición falsificada no completa un reto", "Sin ranking entre participantes"]
     },
     {
