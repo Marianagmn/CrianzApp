@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 860" width="840" height="860" font-family="Atkinson Hyperlegible, system-ui, sans-serif" role="img" aria-labelledby="t d"><title id="t">Wireframe: biblioteca de micro-módulos</title><desc id="d">Lista de micro-módulos filtrada por principio TBRI y detalle de un módulo.</desc><!-- Generado por `python -m design.wireframes`. No editar a mano. --><rect width="840" height="860" fill="#F5F5F5"/>
+<text x="40" y="50" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">2a · Biblioteca</text>
+<rect x="40" y="64" width="360" height="760" rx="20" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1.5"/>
+<rect x="40" y="64" width="360" height="56" rx="20" fill="#E4E4E4"/>
+<rect x="40" y="100" width="360" height="20" rx="0" fill="#E4E4E4"/>
+<text x="220.0" y="98" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="middle">CrianzApp</text>
+<circle cx="372" cy="93" r="12" fill="#BDBDBD"/>
+<rect x="40" y="760" width="360" height="1" rx="0" fill="#BDBDBD"/>
+<circle cx="85" cy="782" r="10" fill="#BDBDBD"/>
+<text x="85" y="810" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="middle">Inicio</text>
+<circle cx="175" cy="782" r="10" fill="#4A4A4A"/>
+<text x="175" y="810" font-size="12" font-weight="700" fill="#2E2E2E" text-anchor="middle">Biblioteca</text>
+<circle cx="265" cy="782" r="10" fill="#BDBDBD"/>
+<text x="265" y="810" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="middle">Chat</text>
+<circle cx="355" cy="782" r="10" fill="#BDBDBD"/>
+<text x="355" y="810" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="middle">Progreso</text>
+<rect x="56" y="136" width="328" height="44" rx="22" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<circle cx="80" cy="158" r="8" fill="#BDBDBD"/>
+<text x="96" y="163" font-size="14" font-weight="400" fill="#6B6B6B" text-anchor="start">Buscar en la biblioteca</text>
+<rect x="56" y="192" width="49" height="32" rx="16" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="80.5" y="213" font-size="12" font-weight="700" fill="#4A4A4A" text-anchor="middle">Todos</text>
+<rect x="111" y="192" width="108" height="32" rx="16" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="165.0" y="213" font-size="12" font-weight="700" fill="#4A4A4A" text-anchor="middle">Empoderamiento</text>
+<rect x="225" y="192" width="69" height="32" rx="16" fill="#4A4A4A" stroke="#4A4A4A" stroke-width="1"/>
+<text x="259.5" y="213" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">Conexión</text>
+<rect x="300" y="192" width="82" height="32" rx="16" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="341.0" y="213" font-size="12" font-weight="700" fill="#4A4A4A" text-anchor="middle">Corrección</text>
+<circle cx="370" cy="256" r="11" fill="#2457C5"/><text x="370" y="260.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="56" y="260" font-size="13" font-weight="700" fill="#6B6B6B" text-anchor="start">Conexión · 4 módulos · 2 completados</text>
+<rect x="56" y="276" width="328" height="128" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="68" y="288" width="88" height="104" rx="6" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/>
+<path d="M68 288 L156 392 M156 288 L68 392" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="168" y="290" width="71" height="22" rx="11" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/>
+<text x="203.5" y="305" font-size="11" font-weight="700" fill="#2E2E2E" text-anchor="middle">Conexión</text>
+<text x="168" y="334" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">Jugar para conectar</text>
+<rect x="168" y="344" width="196" height="7" rx="4" fill="#E4E4E4"/>
+<rect x="168" y="357" width="118" height="7" rx="4" fill="#E4E4E4"/>
+<text x="168" y="388" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="start">12 min · texto · infografía</text>
+<circle cx="364" cy="300" r="9" fill="#4A4A4A"/>
+<text x="364" y="304.5" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
+<rect x="56" y="416" width="328" height="128" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="68" y="428" width="88" height="104" rx="6" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/>
+<path d="M68 428 L156 532 M156 428 L68 532" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="168" y="430" width="71" height="22" rx="11" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/>
+<text x="203.5" y="445" font-size="11" font-weight="700" fill="#2E2E2E" text-anchor="middle">Conexión</text>
+<text x="168" y="474" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">Contacto visual y voz</text>
+<rect x="168" y="484" width="196" height="7" rx="4" fill="#E4E4E4"/>
+<rect x="168" y="497" width="118" height="7" rx="4" fill="#E4E4E4"/>
+<text x="168" y="528" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="start">10 min · texto · infografía</text>
+<circle cx="364" cy="440" r="9" fill="#4A4A4A"/>
+<text x="364" y="444.5" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">✓</text>
+<rect x="56" y="556" width="328" height="128" rx="10" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="68" y="568" width="88" height="104" rx="6" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/>
+<path d="M68 568 L156 672 M156 568 L68 672" stroke="#BDBDBD" stroke-width="1"/>
+<rect x="168" y="570" width="71" height="22" rx="11" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/>
+<text x="203.5" y="585" font-size="11" font-weight="700" fill="#2E2E2E" text-anchor="middle">Conexión</text>
+<text x="168" y="614" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">Compromiso consciente</text>
+<rect x="168" y="624" width="196" height="7" rx="4" fill="#E4E4E4"/>
+<rect x="168" y="637" width="118" height="7" rx="4" fill="#E4E4E4"/>
+<text x="168" y="668" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="start">15 min · texto · infografía</text>
+<circle cx="336" cy="300" r="11" fill="#2457C5"/><text x="336" y="304.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<circle cx="340" cy="380" r="11" fill="#2457C5"/><text x="340" y="384.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="440" y="50" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">2b · Micro-módulo</text>
+<rect x="440" y="64" width="360" height="760" rx="20" fill="#FFFFFF" stroke="#9E9E9E" stroke-width="1.5"/>
+<rect x="440" y="64" width="360" height="56" rx="20" fill="#E4E4E4"/>
+<rect x="440" y="100" width="360" height="20" rx="0" fill="#E4E4E4"/>
+<text x="456" y="98" font-size="14" font-weight="700" fill="#4A4A4A" text-anchor="start">‹ Atrás</text>
+<text x="620.0" y="98" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="middle">CrianzApp</text>
+<circle cx="772" cy="93" r="12" fill="#BDBDBD"/>
+<rect x="440" y="760" width="360" height="1" rx="0" fill="#BDBDBD"/>
+<circle cx="485" cy="782" r="10" fill="#BDBDBD"/>
+<text x="485" y="810" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="middle">Inicio</text>
+<circle cx="575" cy="782" r="10" fill="#4A4A4A"/>
+<text x="575" y="810" font-size="12" font-weight="700" fill="#2E2E2E" text-anchor="middle">Biblioteca</text>
+<circle cx="665" cy="782" r="10" fill="#BDBDBD"/>
+<text x="665" y="810" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="middle">Chat</text>
+<circle cx="755" cy="782" r="10" fill="#BDBDBD"/>
+<text x="755" y="810" font-size="12" font-weight="400" fill="#6B6B6B" text-anchor="middle">Progreso</text>
+<rect x="464" y="140" width="71" height="22" rx="11" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/>
+<text x="499.5" y="155" font-size="11" font-weight="700" fill="#2E2E2E" text-anchor="middle">Conexión</text>
+<text x="464" y="192" font-size="22" font-weight="700" fill="#2E2E2E" text-anchor="start">Compromiso consciente</text>
+<text x="464" y="216" font-size="13" font-weight="400" fill="#6B6B6B" text-anchor="start">15 min · Lectura con infografía</text>
+<rect x="464" y="232" width="49" height="32" rx="16" fill="#4A4A4A" stroke="#4A4A4A" stroke-width="1"/>
+<text x="488.5" y="253" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">Texto</text>
+<rect x="519" y="232" width="82" height="32" rx="16" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="560.0" y="253" font-size="12" font-weight="700" fill="#4A4A4A" text-anchor="middle">Infografía</text>
+<rect x="607" y="232" width="49" height="32" rx="16" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="631.5" y="253" font-size="12" font-weight="700" fill="#4A4A4A" text-anchor="middle">Video</text>
+<rect x="662" y="232" width="62" height="32" rx="16" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="1"/>
+<text x="693.0" y="253" font-size="12" font-weight="700" fill="#4A4A4A" text-anchor="middle">Resumen</text>
+<circle cx="784" cy="248" r="11" fill="#2457C5"/><text x="784" y="252.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="464" y="296" font-size="15" font-weight="700" fill="#2E2E2E" text-anchor="start">Qué vas a aprender</text>
+<rect x="464" y="310" width="312" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="464" y="326" width="312" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="464" y="342" width="312" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="464" y="358" width="187" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="464" y="382" width="312" height="150" rx="6" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/>
+<path d="M464 382 L776 532 M776 382 L464 532" stroke="#BDBDBD" stroke-width="1"/>
+<text x="464" y="554" font-size="11" font-weight="400" fill="#6B6B6B" text-anchor="start">Texto alternativo revisado por el equipo</text>
+<circle cx="764" cy="550" r="11" fill="#2457C5"/><text x="764" y="554.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<rect x="464" y="572" width="312" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="464" y="588" width="312" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="464" y="604" width="187" height="8" rx="4" fill="#E4E4E4"/>
+<rect x="464" y="680" width="312" height="44" rx="8" fill="#4A4A4A"/>
+<text x="620.0" y="707.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Marcar como completado</text>
+<circle cx="784" cy="702" r="11" fill="#2457C5"/><text x="784" y="706.5" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+</svg>

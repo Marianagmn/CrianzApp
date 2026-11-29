@@ -11,6 +11,10 @@
 /evaluation/                              @Marianagmn
 /tests/conversation/                      @Marianagmn
 /docs/ia/                                 @Marianagmn
+/design/                                  @Marianagmn
+/docs/diseno/                             @Marianagmn
+/tests/design/                            @Marianagmn
+/src/crianzapp/static/css/                @Marianagmn
 
 # Ciberseguridad — Julián
 /src/crianzapp/application/identity/      @Criss190
