@@ -1,5 +1,8 @@
 # Dueños por área (ver docs/plan/plan-de-trabajo.md §2).
-# Cada PR requiere la revisión del dueño del área que toca.
+# GitHub pide la revisión del dueño del área que toca cada PR.
+# Somos dos: la regla de main exige una aprobación de alguien distinto del
+# autor, no la del dueño del código. Si el autor es el dueño, aprueba el otro.
+# Detalle: docs/seguridad/gobierno-repositorio.md
 
 # Por defecto: ambos
 *                                         @Marianagmn @Criss190
