@@ -54,6 +54,57 @@ La versión completa está en [05-roadmap-validacion.md §5](docs/arquitectura/0
 | `tests/e2e/` | Recorridos con Playwright, responsive y accesibilidad | No |
 | `evaluation/` | Ragas y evaluaciones con LLM real | **Sí**: se corre a mano, no en CI |
 
+## Entorno local
+
+Requisitos: Git y [uv](https://docs.astral.sh/uv/). La versión de Python está en `.python-version` (3.12); no uses el Python del sistema si es otro (Ragas falla en 3.14, ADR-007).
+
+```bash
+uv python install 3.12                 # solo si no la tienes
+uv venv --seed --python 3.12 .venv     # entorno aislado, ignorado por Git
+source .venv/bin/activate
+pip install --require-hashes -r requirements-dev.txt
+pre-commit install                     # activa los hooks en este clon
+```
+
+### Qué revisan los hooks
+
+En cada `git commit`, sobre los archivos preparados:
+
+| Hook | Qué hace |
+|---|---|
+| `ruff check` | Lint con las reglas de `pyproject.toml`; corrige lo seguro y te pide volver a preparar |
+| `ruff format` | Formato de los `.py` (no toca Markdown) |
+| `gitleaks` | Bloquea el commit si hay un secreto; la salida muestra la regla, nunca el valor |
+
+La primera ejecución tarda un par de minutos: pre-commit prepara ruff y compila gitleaks (descarga Go si no lo tienes).
+
+### Ejecutar a mano y validar
+
+```bash
+pre-commit run --all-files    # los tres hooks deben decir Passed
+ruff check . && ruff format --check .
+python -m pytest
+```
+
+### Dependencias
+
+`requirements-dev.in` lista las directas; `requirements-dev.txt` es el archivo fijado con hashes que se instala. Para agregar o actualizar una:
+
+```bash
+pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url requirements-dev.in
+pip install --require-hashes -r requirements-dev.txt
+pip-audit -r requirements-dev.txt --require-hashes --disable-pip
+```
+
+Los dos archivos van en el mismo PR. Para actualizar las versiones de los hooks: `pre-commit autoupdate --freeze` y revisar el diff.
+
+### Si un hook falla
+
+- **ruff:** si corrigió solo, revisa el cambio y vuelve a hacer `git add`. Si no, `ruff check --fix .` o `ruff format .`. Una excepción (`noqa` o `per-file-ignores`) solo se acepta para una regla concreta y con el motivo escrito al lado.
+- **gitleaks:** saca el secreto del archivo y vuelve a preparar. **Si era un secreto real, ya cuenta como expuesto**: avisa a Julián y rótalo aunque el commit no haya salido ([SECURITY](SECURITY.md)). Si es un falso positivo, se agrega su *fingerprint* a `.gitleaksignore` en un PR que revisa Julián.
+- **`pre-commit` no encontrado:** activa el entorno (`source .venv/bin/activate`).
+- No uses `git commit --no-verify`: la CI corre los mismos controles y el PR no se fusiona en rojo.
+
 ## Decisiones
 
 Toda decisión con alternativas y consecuencias se registra como ADR en `docs/arquitectura/adr/` con la [plantilla](docs/arquitectura/adr/ADR-template.md). Una ADR aceptada no se edita: se crea otra que la sustituye.
