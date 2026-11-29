@@ -1,0 +1,62 @@
+# Controles de seguridad. Los nombres de los jobs son checks obligatorios de
+# `main` (docs/seguridad/gobierno-repositorio.md): no se renombran sin
+# actualizar la protección de la rama.
+name: Seguridad
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Cada lunes, para enterarse de CVE nuevos en dependencias que no cambiaron.
+  schedule:
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+
+# Solo lectura del código. Ningún job usa secretos.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bandit:
+    name: bandit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Instalar dependencias fijadas con hashes
+        run: python -m pip install --require-hashes -r requirements-dev.txt
+      # SAST sobre todo el código que se ejecuta: scripts, design y src. Todas las
+      # severidades fallan. tests/ lo cubren las reglas S de ruff (job ruff).
+      - name: SAST
+        run: bandit -r scripts design src
+
+  pip-audit:
+    name: pip-audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Instalar dependencias fijadas con hashes
+        run: python -m pip install --require-hashes -r requirements-dev.txt
+      # Hoy solo existen dependencias de desarrollo; las de runtime (S2) y las de
+      # evaluación se agregan aquí cuando existan sus archivos.
+      - name: Auditar dependencias
+        run: pip-audit --strict --progress-spinner off -r requirements-dev.txt --require-hashes --disable-pip
