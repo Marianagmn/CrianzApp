@@ -8,13 +8,15 @@
 
 Qué servicio usa cada variable y qué se rompe si falta está en el inventario de Mariana (§1). Esta tabla agrega lo que necesita la custodia:
 
-| Variable | Proveedor | Cuenta dueña | Entornos donde vive hoy | Quién depende | Mínimo privilegio |
+| Variable | Proveedor | Cuenta dueña | Dónde se usa | Quién depende | Mínimo privilegio |
 |---|---|---|---|---|---|
-| `GROQ_API_KEY` | Groq | **Por confirmar** | `.env` local de Mariana; copias locales del repo del Avance 3 en la máquina de Julián; Render | Agente (runtime) y taller multimodal; evaluación | Una clave por persona y por entorno. La cuota es por organización, así que separar claves no da más tokens pero sí permite revocar una sin tumbar las demás |
-| `GOOGLE_API_KEY` | Google AI Studio (Gemini) | **Por confirmar** | `.env` local de Mariana; copias locales del repo del Avance 3 en la máquina de Julián | Solo evaluación (juez de Ragas) | Restringida a la *Generative Language API*. No va a runtime ni a staging |
-| `TAVILY_API_KEY` | Tavily | **Por confirmar** | `.env` local de Mariana; Render | Tool `buscar_en_web` (runtime) | Una clave por persona y por entorno |
+| `GROQ_API_KEY` | Groq | **Por confirmar** | Desarrollo local y servicios desplegados del Avance 3 | Agente (runtime) y taller multimodal; evaluación | Una clave por persona y por entorno. La cuota es por organización, así que separar claves no da más tokens pero sí permite revocar una sin tumbar las demás |
+| `GOOGLE_API_KEY` | Google AI Studio (Gemini) | **Por confirmar** | Desarrollo local, solo para evaluar | Solo evaluación (juez de Ragas) | Restringida a la *Generative Language API*. No va a runtime ni a staging |
+| `TAVILY_API_KEY` | Tavily | **Por confirmar** | Desarrollo local y servicios desplegados del Avance 3 | Tool `buscar_en_web` (runtime) | Una clave por persona y por entorno |
 
-CrianzApp todavía no usa ninguna de las tres: la aplicación llega en S2, y la CI (`.github/workflows/`) corre sin secretos. Railway se revisa en la rotación: `railway.json` no declara variables, pero el panel puede tener alguna cargada.
+CrianzApp todavía no usa ninguna de las tres: la aplicación llega en S2, y la CI (`.github/workflows/`) corre sin secretos.
+
+**Qué no va aquí.** El repositorio es público y hay claves pendientes de rotar. En qué equipo, panel o servicio concreto hay una copia, y cuál clave es cuál, se lleva fuera del repositorio, por el canal privado del equipo.
 
 ## 2. Reglas
 
@@ -32,7 +34,7 @@ Para cada clave, en este orden. Lo hace la persona dueña de la cuenta del prove
 1. **Identificar** la clave expuesta en la consola: nombre, fecha de creación y último uso, si el proveedor lo muestra.
 2. **Revisar el uso** del período de exposición (consumo y solicitudes en el panel del proveedor). Si hay consumo que no reconoces, se registra como incidente (§5) antes de seguir.
 3. **Crear la clave nueva** con el nombre de la regla 3 y, en Google, con la restricción de API.
-4. **Cargarla** en los `.env` locales que la necesiten y, si siguen activos, en Render o Railway. Si un servicio del Avance 3 ya no se usa, se apaga en lugar de actualizarlo.
+4. **Cargarla** en los `.env` locales que la necesiten y en los servicios desplegados que sigan activos. Si un servicio del Avance 3 ya no se usa, se apaga en lugar de actualizarlo.
 5. **Revocar la vieja** en la consola (borrarla o desactivarla).
 6. **Verificar** las dos cosas, como dice [§4](#4-verificación): la nueva funciona y la vieja ya no.
 7. **Registrar** el resultado en [§6](#6-registro) en un PR: fecha, estado y quién lo hizo. Sin valores ni capturas.
@@ -99,19 +101,16 @@ Si una clave vieja da un código distinto del esperado, quita `-o /dev/null` par
 
 ## 6. Registro
 
-Estado de las claves del Avance 3, que quedaron en texto plano en chats y transcripciones de sesiones de trabajo (plan S1). Se actualiza en un PR con cada avance; una fila pasa a **Rotada** solo cuando se cumplen las cuatro condiciones del §4.
+Estado de las claves del Avance 3, que se consideran expuestas (plan S1). Se actualiza en un PR con cada avance; una fila pasa a **Rotada** solo cuando se cumplen las cuatro condiciones del §4. El detalle por clave y por entorno se lleva por el canal privado; aquí solo el estado.
 
 | Credencial | Cuenta dueña | Nueva creada y cargada | Vieja revocada (consola) | Vieja rechazada (§4) | Nueva e integración OK (§4) | Estado | Fecha | Quién |
 |---|---|---|---|---|---|---|---|---|
-| Groq, clave 1 expuesta | Por confirmar | — | — | — | — | **Pendiente** | — | — |
-| Groq, clave 2 expuesta | Por confirmar | — | — | — | — | **Pendiente** | — | — |
+| Groq (claves del Avance 3) | Por confirmar | — | — | — | — | **Pendiente** | — | — |
 | Google AI Studio | Por confirmar | — | — | — | — | **Pendiente** | — | — |
 | Tavily | Por confirmar | — | — | — | — | **Pendiente** | — | — |
 
 | Entorno | Qué hay que hacer | Estado |
 |---|---|---|
-| `.env` local de Mariana | Reemplazar por sus claves nuevas | Pendiente |
-| Copias locales del repo del Avance 3 (Julián) | Reemplazar o borrar el `.env` de cada copia | Pendiente |
-| Render (servicio del Avance 2/3) | Actualizar Groq y Tavily, o apagar el servicio | Pendiente |
-| Railway | Revisar qué variables tiene; actualizar o apagar | Pendiente |
-| CrianzApp (repo y CI) | No usa claves; gitleaks no encuentra secretos en el historial (local, 2026-11-28) | Verificado en local; falta la ejecución en CI |
+| Entornos de desarrollo del equipo | Reemplazar por las claves nuevas | Pendiente |
+| Servicios desplegados del Avance 3 | Actualizar o apagar | Pendiente |
+| CrianzApp (repo y CI) | No usa claves. gitleaks sin hallazgos en local y en GitHub Actions ([run 46220477982](https://github.com/Marianagmn/CrianzApp/actions/runs/46220477982), 36 commits de todas las ramas, 2026-11-28, PR #10) | Verificado en el PR; se repite cuando la CI esté en `main` |
