@@ -1,0 +1,84 @@
+{
+  "hitos": [
+    {
+      "titulo": "S1 · Fundaciones",
+      "vence": "2026-12-04",
+      "descripcion": "Semana 1 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S2 · Esqueleto de la aplicación",
+      "vence": "2026-12-11",
+      "descripcion": "Semana 2 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S3 · Cuentas y consentimiento · Demo 1",
+      "vence": "2026-12-18",
+      "descripcion": "Semana 3 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S4 · Roles, onboarding y auditoría",
+      "vence": "2027-01-15",
+      "descripcion": "Semana 4 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S5 · Biblioteca de micro-módulos",
+      "vence": "2027-01-22",
+      "descripcion": "Semana 5 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S6 · Chat integrado (M2 y M3)",
+      "vence": "2027-01-29",
+      "descripcion": "Semana 6 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S7 · Check-ins y recomendación · Demo 2",
+      "vence": "2027-02-05",
+      "descripcion": "Semana 7 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S8 · Dashboard del facilitador",
+      "vence": "2027-02-12",
+      "descripcion": "Semana 8 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S9 · Escalamiento humano",
+      "vence": "2027-02-19",
+      "descripcion": "Semana 9 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S10 · Encuestas y pentest 1 · Demo 3",
+      "vence": "2027-02-26",
+      "descripcion": "Semana 10 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S11 · Simulador de role-play",
+      "vence": "2027-03-05",
+      "descripcion": "Semana 11 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S12 · Gimnasio relacional",
+      "vence": "2027-03-12",
+      "descripcion": "Semana 12 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S13 · Muro y boosters · Demo 4",
+      "vence": "2027-03-19",
+      "descripcion": "Semana 13 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S14 · Endurecimiento",
+      "vence": "2027-03-24",
+      "descripcion": "Semana 14 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S15 · Staging y usabilidad",
+      "vence": "2027-04-02",
+      "descripcion": "Semana 15 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    },
+    {
+      "titulo": "S16 · Cierre v1.0",
+      "vence": "2027-04-09",
+      "descripcion": "Semana 16 del plan de trabajo (docs/plan/plan-de-trabajo.md §4)."
+    }
+  ]
+}
