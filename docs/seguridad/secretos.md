@@ -39,6 +39,54 @@ Para cada clave, en este orden. Lo hace la persona dueña de la cuenta del prove
 
 Groq borra las claves de inmediato y sin papelera, así que hay que tener la nueva cargada antes de revocar. Tavily permite tener la nueva y la vieja activas a la vez para cambiar sin cortes.
 
+## 4. Verificación
+
+Una rotación solo cuenta como hecha cuando se cumplen **las cuatro** condiciones. Un código HTTP por sí solo no basta: cada proveedor responde distinto, y un error puede venir de otra causa (cuota, restricción de API, red).
+
+| # | Condición | Cómo se comprueba |
+|---|---|---|
+| 1 | La clave vieja ya no figura como activa | Consola del proveedor |
+| 2 | La clave vieja es rechazada como **inválida** | Petición de solo lectura con la respuesta de clave inválida que documenta el proveedor (tabla siguiente) |
+| 3 | La clave nueva funciona | La misma petición responde 200 |
+| 4 | La integración funciona | El servicio que la usa responde con la clave nueva (chat local del Avance 3, o una corrida mínima de Ragas para Google) |
+
+| Proveedor | Petición de verificación | Clave inválida (revocada) | Lo que **no** prueba la revocación |
+|---|---|---|---|
+| Groq | `GET https://api.groq.com/openai/v1/models` con `Authorization: Bearer` | HTTP 401, error `invalid_api_key` | 429 (cuota de la organización agotada) |
+| Google AI Studio | `GET https://generativelanguage.googleapis.com/v1beta/models` con `x-goog-api-key` | HTTP 400, razón `API_KEY_INVALID` (Google no usa 401 para esto) | 403 (la clave existe pero la API está restringida o deshabilitada) |
+| Tavily | `POST https://api.tavily.com/search` con `Authorization: Bearer` y `{"query": "prueba", "max_results": 1}` (gasta 1 crédito) | HTTP 401 | 429 o 432 (límite de plan o de uso) |
+
+Si la clave vieja todavía responde 200 justo después de revocarla, espera unos minutos y repite. No se registra como revocada hasta que falle con la respuesta de la tabla.
+
+### Cómo hacer la petición sin exponer la clave
+
+En tu terminal, nunca en un chat. `read -s` no muestra lo que escribes ni lo guarda en el historial, y la cabecera se pasa por un descriptor en vez de por la línea de comandos, así que no aparece en `ps`:
+
+```bash
+read -rsp "Clave (no se muestra): " CLAVE; echo
+
+# Groq
+curl -sS -o /dev/null -w 'HTTP %{http_code}\n' \
+  -H @<(printf 'Authorization: Bearer %s\n' "$CLAVE") \
+  https://api.groq.com/openai/v1/models
+
+# Google AI Studio
+curl -sS -o /dev/null -w 'HTTP %{http_code}\n' \
+  -H @<(printf 'x-goog-api-key: %s\n' "$CLAVE") \
+  https://generativelanguage.googleapis.com/v1beta/models
+
+# Tavily
+curl -sS -o /dev/null -w 'HTTP %{http_code}\n' \
+  -H @<(printf 'Authorization: Bearer %s\n' "$CLAVE") \
+  -H 'Content-Type: application/json' \
+  -d '{"query": "prueba", "max_results": 1}' \
+  https://api.tavily.com/search
+
+unset CLAVE
+```
+
+Si una clave vieja da un código distinto del esperado, quita `-o /dev/null` para ver el motivo; los mensajes de error de los tres proveedores no repiten la clave. A Julián solo se le reporta el código y la fecha, nunca la salida completa de una petición con la clave válida.
+
 ## 5. Ante una exposición futura
 
 | Cuándo | Qué hacer | Quién |
@@ -48,3 +96,22 @@ Groq borra las claves de inmediato y sin papelera, así que hay que tener la nue
 | Si llegó a un commit | No reescribir el historial compartido sin acuerdo de los dos: la revocación es la corrección. Si además hay que limpiar el historial, se planifica en un issue privado (aviso de seguridad), porque obliga a los dos a volver a clonar | Julián y Mariana |
 | Si llegó a un issue, un PR o un comentario | Editar o borrar el texto en GitHub **además** de rotar: GitHub y los buscadores pueden haberlo guardado | Autor del texto |
 | Después | Registrar en §6 qué pasó, la causa y el control que faltó | Julián |
+
+## 6. Registro
+
+Estado de las claves del Avance 3, que quedaron en texto plano en chats y transcripciones de sesiones de trabajo (plan S1). Se actualiza en un PR con cada avance; una fila pasa a **Rotada** solo cuando se cumplen las cuatro condiciones del §4.
+
+| Credencial | Cuenta dueña | Nueva creada y cargada | Vieja revocada (consola) | Vieja rechazada (§4) | Nueva e integración OK (§4) | Estado | Fecha | Quién |
+|---|---|---|---|---|---|---|---|---|
+| Groq, clave 1 expuesta | Por confirmar | — | — | — | — | **Pendiente** | — | — |
+| Groq, clave 2 expuesta | Por confirmar | — | — | — | — | **Pendiente** | — | — |
+| Google AI Studio | Por confirmar | — | — | — | — | **Pendiente** | — | — |
+| Tavily | Por confirmar | — | — | — | — | **Pendiente** | — | — |
+
+| Entorno | Qué hay que hacer | Estado |
+|---|---|---|
+| `.env` local de Mariana | Reemplazar por sus claves nuevas | Pendiente |
+| Copias locales del repo del Avance 3 (Julián) | Reemplazar o borrar el `.env` de cada copia | Pendiente |
+| Render (servicio del Avance 2/3) | Actualizar Groq y Tavily, o apagar el servicio | Pendiente |
+| Railway | Revisar qué variables tiene; actualizar o apagar | Pendiente |
+| CrianzApp (repo y CI) | No usa claves; gitleaks no encuentra secretos en el historial (local, 2026-11-28) | Verificado en local; falta la ejecución en CI |
