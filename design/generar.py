@@ -18,7 +18,7 @@ import sys
 from html import escape
 from pathlib import Path
 
-from design.colorimetria import MATRICES_CVD, contraste, menor_diferencia, simular_cvd
+from design.colorimetria import contraste, menor_diferencia, simular_cvd
 
 RAIZ = Path(__file__).resolve().parents[1]
 TOKENS = RAIZ / "design" / "tokens.json"
@@ -167,8 +167,16 @@ def generar_svg(tokens: dict) -> str:
     oscuro = tokens["color"]["oscuro"]
     texto = claro["texto"]
     base = [
-        "primario", "acento", "texto", "texto-suave", "borde-fuerte", "foco",
-        "exito", "aviso", "peligro", "info",
+        "primario",
+        "acento",
+        "texto",
+        "texto-suave",
+        "borde-fuerte",
+        "foco",
+        "exito",
+        "aviso",
+        "peligro",
+        "info",
     ]
     principios = tokens["verificaciones"]["principios"]["colores"]
     simulaciones = tokens["verificaciones"]["principios"]["simulaciones"]
@@ -179,13 +187,15 @@ def generar_svg(tokens: dict) -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {ancho} {alto}" '
         f'width="{ancho}" height="{alto}" font-family="Atkinson Hyperlegible, system-ui, sans-serif" '
         'role="img" aria-labelledby="titulo desc">',
-        '<title id="titulo">Muestrario del sistema de diseño CrianzApp v'
-        f'{escape(tokens["version"])}</title>',
+        f'<title id="titulo">Muestrario del sistema de diseño CrianzApp v{escape(tokens["version"])}</title>',
         '<desc id="desc">Colores base, colores de los principios TBRI en tema claro y oscuro, '
         "y cómo se ven con tres tipos de daltonismo simulado.</desc>",
         f"<!-- {AVISO} -->",
         f'<rect width="{ancho}" height="{alto}" fill="{claro["fondo"]}"/>',
-        f'<text x="32" y="48" font-size="24" font-weight="700" fill="{texto}">CrianzApp · sistema de diseño v{escape(tokens["version"])}</text>',
+        (
+            f'<text x="32" y="48" font-size="24" font-weight="700" fill="{texto}">'
+            f"CrianzApp · sistema de diseño v{escape(tokens['version'])}</text>"
+        ),
         f'<text x="32" y="96" font-size="15" font-weight="700" fill="{texto}">Colores base (tema claro)</text>',
     ]
     for i, nombre in enumerate(base):
@@ -226,9 +236,7 @@ def generar_svg(tokens: dict) -> str:
             )
         lista = [claro[c] for c in principios]
         delta = menor_diferencia(lista, tipo)
-        piezas.append(
-            f'<text x="920" y="{y + 38}" font-size="13" fill="{texto}">ΔE2000 mínimo: {delta:.1f}</text>'
-        )
+        piezas.append(f'<text x="920" y="{y + 38}" font-size="13" fill="{texto}">ΔE2000 mínimo: {delta:.1f}</text>')
     piezas.append("</svg>")
     return "\n".join(piezas) + "\n"
 

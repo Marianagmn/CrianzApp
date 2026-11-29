@@ -16,6 +16,9 @@ allowed-confusables = ["–", "‹", "›"]
 [tool.ruff.lint.per-file-ignores]
 # assert es la forma normal de verificar en pytest.
 "tests/**" = ["S101"]
+# En el generador de wireframes `l` es el lienzo SVG (≈200 usos). Renombrarlo
+# no cambia nada funcional y haría ilegible el diff para su dueña.
+"design/wireframes.py" = ["E741"]
 
 [tool.pytest.ini_options]
 minversion = "9.0"

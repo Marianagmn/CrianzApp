@@ -13,7 +13,7 @@ los tres principios TBRI se distingan también con daltonismo.
 from __future__ import annotations
 
 import math
-from typing import Iterable
+from collections.abc import Iterable
 
 RGB = tuple[float, float, float]
 
@@ -82,7 +82,7 @@ def simular_cvd(color: str, tipo: str) -> str:
     """Cómo percibe `color` una persona con la deficiencia `tipo`."""
     matriz = MATRICES_CVD[tipo]
     lineal = [_a_lineal(c) for c in hex_a_rgb(color)]
-    simulado = tuple(_a_srgb(sum(m * c for m, c in zip(fila, lineal))) for fila in matriz)
+    simulado = tuple(_a_srgb(sum(m * c for m, c in zip(fila, lineal, strict=True))) for fila in matriz)
     return rgb_a_hex(simulado)  # type: ignore[arg-type]
 
 
@@ -95,7 +95,7 @@ def hex_a_lab(color: str) -> RGB:
     def f(t: float) -> float:
         return t ** (1 / 3) if t > (6 / 29) ** 3 else t / (3 * (6 / 29) ** 2) + 4 / 29
 
-    fx, fy, fz = (f(v / n) for v, n in zip((x, y, z), _BLANCO_D65))
+    fx, fy, fz = (f(v / n) for v, n in zip((x, y, z), _BLANCO_D65, strict=True))
     return (116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz))
 
 
@@ -148,12 +148,7 @@ def delta_e_2000(lab1: RGB, lab2: RGB) -> float:
     s_h = 1 + 0.015 * cp_media * t
     r_t = -math.sin(math.radians(2 * d_theta)) * r_c
 
-    return math.sqrt(
-        (dl / s_l) ** 2
-        + (dc / s_c) ** 2
-        + (d_h / s_h) ** 2
-        + r_t * (dc / s_c) * (d_h / s_h)
-    )
+    return math.sqrt((dl / s_l) ** 2 + (dc / s_c) ** 2 + (d_h / s_h) ** 2 + r_t * (dc / s_c) * (d_h / s_h))
 
 
 def diferencia(color1: str, color2: str) -> float:
@@ -164,6 +159,4 @@ def diferencia(color1: str, color2: str) -> float:
 def menor_diferencia(colores: Iterable[str], tipo: str | None = None) -> float:
     """Menor ΔE2000 entre todos los pares, opcionalmente bajo simulación CVD."""
     lista = [simular_cvd(c, tipo) if tipo else c for c in colores]
-    return min(
-        diferencia(lista[i], lista[j]) for i in range(len(lista)) for j in range(i + 1, len(lista))
-    )
+    return min(diferencia(lista[i], lista[j]) for i in range(len(lista)) for j in range(i + 1, len(lista)))
