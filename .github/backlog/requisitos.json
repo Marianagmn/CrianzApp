@@ -240,6 +240,226 @@
       },
       "depende": ["RC-05"],
       "pruebas": ["Una petición falsificada no marca el ejercicio", "Sin ranking entre participantes"]
+    },
+    {
+      "id": "RC-13",
+      "titulo": "Boosters por WhatsApp con enlaces firmados que devuelven al módulo",
+      "rf": "RF-18, RF-24",
+      "semana": 13,
+      "lidera": "mariana",
+      "prioridad": "P2",
+      "estado": "ready",
+      "modulo": "notifications",
+      "historia": "Como cuidador que aceptó recibir recordatorios por WhatsApp, quiero que el mensaje me lleve directo al módulo para retomar el programa sin buscarlo.",
+      "given": "un cuidador con opt-in de WhatsApp y un booster enviado por su facilitador",
+      "when": "abre el enlace del mensaje",
+      "then": "llega al módulo exacto, el clic queda contado para RC-19.4, y un enlace manipulado, vencido o sin sesión no da acceso a nada",
+      "capas": {
+        "mariana": "Página de aterrizaje del booster y medición de clics en el dashboard",
+        "julian": "Enlaces firmados con HMAC y expiración sin identidad en la URL, plantillas sin datos sensibles, opt-in por canal"
+      },
+      "depende": ["SUP-09 (modo de envío, tipo E)", "ADR-008 (fase 4, detrás de bandera apagada)", "RC-05", "Consentimiento de WhatsApp (RC-03)"],
+      "pruebas": ["Un enlace manipulado o vencido se rechaza", "La URL no contiene identidad", "El clic aparece en el dashboard", "Sin opt-in no se genera el booster"]
+    },
+    {
+      "id": "RC-14",
+      "titulo": "Panel de monitoreo del facilitador por cohorte y por participante asignado",
+      "rf": "RF-14, RF-15",
+      "semana": 8,
+      "lidera": "mariana",
+      "prioridad": "P0",
+      "estado": "ready",
+      "modulo": "analytics",
+      "historia": "Como facilitador, quiero ver el uso, la completitud, los check-ins y la adherencia de mi cohorte y de mis participantes asignados para acompañarlos a tiempo.",
+      "given": "un facilitador asignado a una cohorte",
+      "when": "abre el panel",
+      "then": "ve los indicadores de su cohorte y la vista individual solo de sus asignados; cada acceso individual queda auditado y los grupos menores a k=5 se suprimen",
+      "capas": {
+        "mariana": "Consultas de las métricas y visualizaciones con tabla alternativa",
+        "julian": "Autorización por cohorte, supresión de celdas pequeñas, auditoría de la vista individual y export protegido contra CSV injection"
+      },
+      "depende": ["SUP-13 (dashboard «en tiempo real», tipo E)", "Roles y cohortes (S4)", "RC-19", "Datos sintéticos (S4)"],
+      "pruebas": ["T-AGG: el admin técnico no obtiene filas individuales", "Un facilitador no ve participantes no asignados", "Cohorte de 3 personas suprimida", "CSV injection neutralizada"]
+    },
+    {
+      "id": "RC-15",
+      "titulo": "Escalamiento humano por riesgo, estrés elevado o inactividad prolongada",
+      "rf": "RF-10",
+      "semana": 9,
+      "lidera": "julian",
+      "prioridad": "P0",
+      "estado": "needs-client",
+      "modulo": "safety",
+      "historia": "Como facilitador, quiero recibir una alerta cuando un participante muestra riesgo, estrés elevado o deja de participar para contactarlo, sin que el sistema diagnostique.",
+      "given": "un participante sintético que dispara riesgo en el chat, estrés según SUP-03 o inactividad según SUP-04",
+      "when": "el sistema evalúa el disparador",
+      "then": "se crea una señal con solo la categoría, visible únicamente para su facilitador asignado, con estado, tiempo de atención y auditoría",
+      "capas": {
+        "mariana": "El agente crea la señal con la categoría y el detector de riesgo evaluado con prioridad en recall",
+        "julian": "SafetySignal, cola del facilitador, asignación, estados, tarea de inactividad idempotente y auditoría"
+      },
+      "depende": ["SUP-18 (protocolo de escalamiento, tipo A)", "SUP-03 (umbral de estrés, tipo E)", "SUP-04 (inactividad, tipo E)", "RC-11"],
+      "pruebas": ["T-SAFETY con todas las ramas", "Una señal no es visible para un facilitador no asignado", "La señal no guarda el texto del chat", "La tarea de inactividad no duplica señales"]
+    },
+    {
+      "id": "RC-16",
+      "titulo": "Simulador de role-play con retroalimentación basada en TBRI",
+      "rf": "RF-23",
+      "semana": 11,
+      "lidera": "mariana",
+      "prioridad": "P2",
+      "estado": "needs-client",
+      "modulo": "assistant",
+      "historia": "Como cuidador, quiero practicar una situación difícil con un niño simulado y recibir retroalimentación basada en TBRI para prepararme antes de vivirla.",
+      "given": "un cuidador con la bandera del simulador activa y un escenario curado",
+      "when": "responde al niño simulado",
+      "then": "recibe la reacción simulada y un feedback con la rúbrica TBRI, con aviso permanente de ficción; si revela un riesgo real, sale de la simulación al flujo de seguridad",
+      "capas": {
+        "mariana": "Escenarios en YAML, máquina de estados, prompts versionados y evaluación del feedback",
+        "julian": "Red-team del simulador, límites de turnos y tokens, filtro de salida y safety en cada respuesta"
+      },
+      "depende": ["SUP-12 (escenarios del role-play, tipo A)", "ADR-008 (fase 4, detrás de bandera apagada)", "RC-07", "RC-15"],
+      "pruebas": ["Escenarios dorados con la rúbrica esperada", "Suite de red-team sin fallas críticas", "Un riesgo real interrumpe la simulación"]
+    },
+    {
+      "id": "RC-17",
+      "titulo": "Gimnasio relacional: retos diarios, juegos de repaso e insignias",
+      "rf": "RF-12, RF-25",
+      "semana": 12,
+      "lidera": "julian",
+      "prioridad": "P2",
+      "estado": "ready",
+      "modulo": "activity",
+      "historia": "Como cuidador, quiero retos breves y juegos de repaso con insignias para mantener la práctica entre sesiones.",
+      "given": "un cuidador con la bandera de gamificación activa",
+      "when": "completa un reto diario o un juego",
+      "then": "el servidor valida la respuesta, registra el progreso y otorga la insignia una sola vez, sin ranking entre participantes",
+      "capas": {
+        "mariana": "Desafíos con banco de ítems versionado, insignias en SVG y vista de progreso",
+        "julian": "Motor de reglas de insignias y retos en el servidor, sin otorgar dos veces ni aceptar progreso del cliente"
+      },
+      "depende": ["SUP-14 (criterios de insignias, tipo E)", "ADR-008 (fase 4, detrás de bandera apagada)", "RC-12"],
+      "pruebas": ["Una insignia no se otorga dos veces", "Una petición falsificada no completa un reto", "Sin ranking entre participantes"]
+    },
+    {
+      "id": "RC-18",
+      "titulo": "Muro de conexión con anonimato opcional y moderación activa",
+      "rf": "RF-22",
+      "semana": 13,
+      "lidera": "julian",
+      "prioridad": "P2",
+      "estado": "needs-client",
+      "modulo": "community",
+      "historia": "Como cuidador, quiero compartir historias y victorias con otros cuidadores, con anonimato si lo prefiero, en un espacio moderado y seguro.",
+      "given": "un cuidador con la bandera del muro activa",
+      "when": "publica una historia o un comentario",
+      "then": "no es visible hasta que un facilitador lo aprueba; puede reportarse y bloquearse, y el seudónimo no se puede enlazar con su cuenta desde fuera",
+      "capas": {
+        "mariana": "Feed de historias, reacciones, preguntas semanales y avatares del modo anónimo",
+        "julian": "Pre-moderación, reportes y bloqueo, seudónimo no enlazable, rate limit y sanitización"
+      },
+      "depende": ["SUP-11 (moderación del muro, tipo A)", "SUP-16 (el facilitador modera, tipo E)", "ADR-008 (fase 4, detrás de bandera apagada)"],
+      "pruebas": ["Un post no aprobado es invisible", "XSS en posts y comentarios", "El rate limit frena el spam", "El seudónimo no revela la cuenta"]
+    },
+    {
+      "id": "RC-19",
+      "titulo": "Variables de adherencia digital directa (RC-19.1 a RC-19.4)",
+      "rf": "RF-11, RF-12, RF-14",
+      "semana": 7,
+      "lidera": "julian",
+      "prioridad": "P0",
+      "estado": "ready",
+      "modulo": "activity",
+      "historia": "Como investigadora, quiero medir la respuesta a check-ins, los días activos e inicios de sesión, la completitud de la ruta y la interacción con boosters para evaluar la adherencia digital.",
+      "given": "eventos de actividad generados en el servidor para participantes sintéticos",
+      "when": "se calculan las variables RC-19.1 a RC-19.4",
+      "then": "cada una sale con el numerador, el denominador y la ventana de docs/datos/metricas-adherencia.md, sin datos personales en los eventos",
+      "capas": {
+        "mariana": "Consultas y visualización de las variables en el dashboard",
+        "julian": "Telemetría pasiva en el servidor (el cliente no puede inventar eventos) y check-in idempotente"
+      },
+      "depende": ["SUP-02 (frecuencia de check-ins, tipo E)", "RC-10", "RC-11", "RC-13 para RC-19.4"],
+      "pruebas": ["T-ACTIVITY: dos envíos = un evento", "Los eventos no contienen datos personales", "Las variables se calculan con datos sintéticos"]
+    },
+    {
+      "id": "RC-20",
+      "titulo": "Adherencia al programa TBRI: asistencia sincrónica y retención",
+      "rf": "RF-05, RF-14",
+      "semana": 8,
+      "lidera": "mariana",
+      "prioridad": "P1",
+      "estado": "ready",
+      "modulo": "analytics",
+      "historia": "Como investigadora, quiero conocer la asistencia a los talleres sincrónicos y las semanas continuas de participación hasta el postest para medir la adherencia al programa.",
+      "given": "un facilitador que registra la asistencia de su cohorte",
+      "when": "marca la asistencia de una sesión",
+      "then": "se calcula la asistencia (sesiones asistidas ÷ total) y la retención longitudinal, y solo el facilitador asignado puede registrarla",
+      "capas": {
+        "mariana": "Consultas y visualización de asistencia y retención",
+        "julian": "Registro de asistencia por el facilitador y su autorización por cohorte"
+      },
+      "depende": ["SUP-07 (registro de asistencia, tipo E)", "Cohortes y sesiones (S4)", "RC-14"],
+      "pruebas": ["Un facilitador no asignado no registra asistencia", "Retención calculada con datos sintéticos"]
+    },
+    {
+      "id": "RC-21",
+      "titulo": "Escalas de aceptabilidad, usabilidad y alianza digital",
+      "rf": "RF-04, RF-19",
+      "semana": 10,
+      "lidera": "mariana",
+      "prioridad": "P1",
+      "estado": "needs-client",
+      "modulo": "analytics",
+      "historia": "Como investigadora, quiero aplicar SUS, la escala de usabilidad del chatbot, UES-SF, WAI-SR adaptado y NPS, y conocer el sentimiento del micro-feedback para evaluar la aceptabilidad.",
+      "given": "un participante con consentimiento de investigación en el momento pre, post o de seguimiento",
+      "when": "responde una escala",
+      "then": "se guarda el puntaje con la versión del instrumento y su licencia documentada; el sentimiento solo se muestra agregado",
+      "capas": {
+        "mariana": "UI, cálculo de puntajes y modelo de sentimiento evaluado",
+        "julian": "Programación pre/post/seguimiento y consentimiento por finalidad"
+      },
+      "depende": ["SUP-10 (instrumento exacto y puntos de corte, tipo A)", "RC-03", "Motor de cuestionarios de onboarding (S4)"],
+      "pruebas": ["Puntaje SUS contra un ejemplo publicado", "Sin consentimiento de investigación no se aplica", "Sentimiento solo agregado"]
+    },
+    {
+      "id": "RC-22",
+      "titulo": "Métricas de la IA como facilitadora sin guardar conversaciones",
+      "rf": "RF-19",
+      "semana": 9,
+      "lidera": "mariana",
+      "prioridad": "P1",
+      "estado": "ready",
+      "modulo": "assistant",
+      "historia": "Como investigadora, quiero conocer el volumen de consultas por principio TBRI, la tasa de escalamiento y la autonomía de la IA para analizar su papel en la adherencia.",
+      "given": "turnos del asistente registrados como AssistantTurn sin texto",
+      "when": "se calculan RC-22.1 a RC-22.3",
+      "then": "salen del principio clasificado, de las señales y del modo de cada turno, sin que exista el texto de ninguna conversación (ADR-005)",
+      "capas": {
+        "mariana": "Clasificador de principio TBRI y métricas de escalamiento y autonomía",
+        "julian": "Revisar que AssistantTurn cumpla ADR-005 y que las métricas no permitan reidentificar"
+      },
+      "depende": ["ADR-005 (sin transcripciones)", "RC-07", "RC-15"],
+      "pruebas": ["Clasificador con macro-F1 reportado", "Ni la pregunta ni la respuesta aparecen en BD ni en logs", "Métricas calculadas con datos sintéticos"]
+    },
+    {
+      "id": "RC-23",
+      "titulo": "Export seudonimizado que relaciona adherencia con resultados pre, post y seguimiento",
+      "rf": "RF-16",
+      "semana": 10,
+      "lidera": "mariana",
+      "prioridad": "P1",
+      "estado": "needs-client",
+      "modulo": "privacy",
+      "historia": "Como investigadora, quiero un export seudonimizado que una la adherencia con los instrumentos de prácticas disciplinarias, estrés parental y relación niño-cuidador para hacer el análisis del estudio.",
+      "given": "una investigadora autorizada y participantes sintéticos con adherencia e instrumentos",
+      "when": "genera un export",
+      "then": "recibe un archivo temporal con variables codificadas por seudónimo, sin correo ni identidad, con bitácora y expiración",
+      "capas": {
+        "mariana": "Motor de cuestionarios para los instrumentos de outcomes",
+        "julian": "Export seudonimizado con bitácora, expiración y autorización por protocolo"
+      },
+      "depende": ["SUP-01 (instrumentos de outcomes, tipo A)", "RC-19", "RC-20", "RC-21"],
+      "pruebas": ["El export no trae correo ni identidad", "El export expira", "Cada export queda en la bitácora"]
     }
   ]
 }
