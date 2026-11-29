@@ -267,3 +267,118 @@ Atraviesan varios riesgos de la matriz y se revisan juntos en cada demo:
 | El WhatsApp muestra datos sensibles en la pantalla bloqueada | R-21 | Plantillas sin datos sensibles; el enlace no lleva identidad |
 | Una cohorte pequeña deja reconocer a una familia en el dashboard | R-10 | Supresión con k = 5 |
 | Se usan datos reales antes del aval de ética | — | Solo datos sintéticos (SUP-19); los tipo A se quedan en BORRADOR hasta su firma |
+
+## 11. Matriz de riesgos y controles
+
+**Estado de un control:**
+
+| Estado | Significa |
+|---|---|
+| ✅ Implementado | Está en `main` y una prueba o un check lo demuestra |
+| 🔄 En revisión | Existe en un PR de S1, todavía sin fusionar |
+| 🛠 Manual | Requiere una acción humana, fuera del repositorio |
+| 📋 Planificado (Sx) | Diseñado; se construye en esa semana del [plan](../plan/plan-de-trabajo.md) |
+| ⏳ Requiere aval | Depende de un supuesto tipo A firmado por la investigadora |
+
+**Tipo:** P = preventivo · D = detectivo · C = correctivo. El nivel residual es el **objetivo** con los controles verificados. Mientras un control no esté ✅, rige el inherente.
+
+### 11.1 Valoración
+
+| ID | Riesgo | P | I | Nivel inherente | Residual objetivo |
+|---|---|---|---|---|---|
+| R-01 | BOLA/IDOR entre cuentas y cohortes | Media | Crítico | 6 · Alto | 3 · Medio |
+| R-02 | Elevación de privilegios o admin universal | Media | Crítico | 6 · Alto | 3 · Medio |
+| R-03 | Datos del cuidador o del menor llegan al LLM, a Tavily o a los logs | Media | Crítico | 6 · Alto | 3 · Medio |
+| R-04 | Prompt injection directa o indirecta | Alta | Alto | 6 · Alto | 4 · Medio |
+| R-05 | RAG recupera una fuente obsoleta o fuera de alcance | Media | Alto | 4 · Medio | 2 · Bajo |
+| R-06 | Falso negativo o falso positivo de riesgo | Media | Crítico | 6 · Alto | 3 · Medio |
+| R-07 | Abuso, DoS o costo del asistente y del login | Alta | Alto | 6 · Alto | 2 · Bajo |
+| R-08 | Robo de cuenta, fijación de sesión, CSRF | Media | Alto | 4 · Medio | 2 · Bajo |
+| R-09 | XSS o contenido activo | Media | Alto | 4 · Medio | 2 · Bajo |
+| R-10 | Reidentificación por cohortes pequeñas o exports | Media | Alto | 4 · Medio | 2 · Bajo |
+| R-11 | Dependencia, proveedor o secreto comprometido | Media | Alto | 4 · Medio | 2 · Bajo |
+| R-12 | Pérdida o corrupción de la base de datos | Media | Alto | 4 · Medio | 2 · Bajo |
+| R-13 | Daño entre pares en el muro | Media | Crítico | 6 · Alto | 3 · Medio |
+| R-14 | Publicar guía errónea, sin licencia o desactualizada | Media | Crítico | 6 · Alto | 3 · Medio |
+| R-15 | Claves del Avance 3 expuestas en chats y transcripciones | **Alta** (ya ocurrió) | Alto | 6 · Alto | 1 · Bajo |
+| R-16 | Abuso de las tools del agente: exfiltración por Tavily o instrucciones traídas de la web | Media | Crítico | 6 · Alto | 3 · Medio |
+| R-17 | Contaminación del corpus o del índice | Baja | Crítico | 3 · Medio | 2 · Bajo |
+| R-18 | Fuga del prompt del sistema | Alta | Medio | 3 · Medio | 3 · Medio (aceptado, §13) |
+| R-19 | Jailbreak o contenido dañino en el role-play | Media | Crítico | 6 · Alto | 3 · Medio |
+| R-20 | Datos de menores o reidentificación en el muro | Alta | Crítico | **9 · Crítico** | 3 · Medio |
+| R-21 | Enlaces de WhatsApp reenviados o manipulados, phishing | Media | Alto | 4 · Medio | 2 · Bajo |
+| R-22 | Telemetría, check-ins, retos o insignias falsificados | Media | Alto | 4 · Medio | 2 · Bajo |
+| R-23 | Repudio de acciones sensibles | Media | Alto | 4 · Medio | 2 · Bajo |
+| R-24 | Cambios sin revisión en el repo o en la CI (cadena de suministro) | Media | Alto | 4 · Medio | 2 · Bajo |
+| R-25 | Desinformación o consejo dañino del asistente | Media | Crítico | 6 · Alto | 3 · Medio |
+| R-26 | Sesión o WhatsApp en un dispositivo compartido | Media | Alto | 4 · Medio | 2 · Bajo |
+
+R-20 sale **crítico** porque, sin controles, es esperable que alguien cuente en un muro el nombre o la escuela de su hijo. Por eso el muro está detrás de una bandera apagada (ADR-008) y no se activa con personas reales sin la pre-moderación y las reglas firmadas (SUP-11).
+
+### 11.2 Controles
+
+| ID | Control | Tipo | Estado | Responsable | Semana | Verificación |
+|---|---|---|---|---|---|---|
+| R-01 | Autorización en el backend por objeto, rol y cohorte con `@requiere(permiso, alcance)` y denegación por defecto; IDs aleatorios | P | 📋 S4 | Julián | S4 | T-AUTHZ con cuentas A/B para todas las rutas; cambiar `participant_id` no da acceso |
+| R-02 | Roles separados (SUP-16); un autor no aprueba lo suyo; el admin técnico sin respuestas individuales; reautenticación para export | P | 📋 S4, S5, S10 | Julián | S4–S10 | Matriz de permisos de `04` §2 automatizada |
+| R-03 | Redacción de datos personales antes del LLM; historial en servidor con TTL (ADR-010); sin texto en BD ni logs | P | 📋 S6 | Julián (redacción), Mariana (historial) | S6 | Test que captura logs y BD y falla si aparece la pregunta |
+| R-03 | Registro de datos personales en `docs/datos/diccionario.md` | P | 📋 S4 | Ambos | S4 | Revisión en cada PR (plantilla) |
+| R-04 | Separación de instrucciones y datos; corpus aprobado; abstención | P | 📋 S6 | Mariana | S6 | Suite de prompt injection v1 sin fallas críticas |
+| R-04 | Suite de ataques de prompt injection | D | 📋 S6 | Julián | S6 | Corre en CI con el LLM simulado |
+| R-05 | Versión, vigencia y checksum por documento; filtros de recuperación | P | 📋 S6 | Mariana | S6 | Pruebas de documento retirado y OOD |
+| R-06 | `SafetySignal` sin texto; cola del facilitador asignado; clasificador con prioridad en *recall* | P/D | 📋 S9 | Julián (cola), Mariana (detector) | S9 | T-SAFETY con todas las ramas y casos difíciles |
+| R-06 | Protocolo de escalamiento firmado | C | ⏳ SUP-18 | Ambos | S9 | Acta firmada; sin firma, solo datos sintéticos |
+| R-07 | Rate limit y cuota por cuenta, longitud máxima, timeouts, *circuit breaker*; límite en el login | P | 📋 S3, S6 | Julián | S3, S6 | Prueba de que el límite corta tras N intentos |
+| R-08 | argon2id, rotación de sesión, cookies `Secure`/`HttpOnly`/`SameSite=Lax`, CSRF, bloqueo progresivo, recuperación de un solo uso | P | 📋 S3 | Julián | S3 | T-AUTH |
+| R-09 | Escapado en Jinja, CSP con nonce (Talisman), sanitización con nh3 | P | 📋 S2, S5 | Julián | S2, S5 | Test de cabeceras; payloads XSS en contenido y muro |
+| R-10 | Supresión de celdas pequeñas (k = 5); export seudonimizado con bitácora y expiración | P | 📋 S8, S10 | Julián | S8, S10 | Cohorte de 3 personas suprimida; el export no trae identidad |
+| R-11 | Dependencias con hashes y pip-audit en CI; acciones fijadas a SHA | P/D | 🔄 S1 | Julián | S1 | Checks `pip-audit` y `bandit` en verde y prueba negativa que falla |
+| R-11 | gitleaks en pre-commit y en CI sobre todo el historial | D | 🔄 S1 | Julián | S1 | Check `gitleaks`; prueba negativa con un secreto sintético borrado del historial |
+| R-11 | `.env` y datos fuera del repo (`.gitignore`) | P | ✅ | Ambos | — | `.gitignore` de `main`; gitleaks local sin hallazgos (2026-11-28) |
+| R-11 | SBOM | D | 📋 S14 | Julián | S14 | Artefacto generado |
+| R-12 | Backup cifrado y simulacro de restauración con RPO/RTO | C | 📋 S14 | Julián | S14 | Acta de restauración |
+| R-13, R-20 | Pre-moderación, reportes, bloqueo, seudónimo no enlazable, rate limit, sin fotos de menores | P/D | 📋 S13 · ⏳ SUP-11 | Julián (controles), Mariana (UI) | S13 | Un post no aprobado es invisible; el seudónimo no se enlaza con la cuenta |
+| R-14 | Flujo editorial autor → revisor → publicador; licencia requerida (SUP-20) | P | 📋 S5 · ⏳ SUP-20 | Julián (flujo), Mariana (contenido) | S5 | T-CONTENT: el autor no aprueba lo suyo |
+| R-15 | Rotar las claves de Groq (2), Google y Tavily con el [procedimiento de secretos](secretos.md) | C | 🛠 S1 | Julián, con la persona dueña de cada cuenta | S1 | Las 4 condiciones de `secretos.md` §4 |
+| R-16 | Tools de solo lectura; Tavily con lista blanca de dominios y después de `buscar_en_base`; lista blanca de salida de red; redacción también en la consulta a Tavily | P | 📋 S6 | Julián (salida y redacción), Mariana (tools) | S6 | Prueba de injection que intenta meter datos en la consulta web; ningún destino fuera de la lista |
+| R-17 | Gobernanza del corpus: versión, checksum, aprobación; reconstrucción solo desde el corpus aprobado | P/D | 📋 S6 | Mariana | S6 | Un checksum distinto falla la reconstrucción |
+| R-18 | Sin secretos ni reglas de autorización en el prompt | P | 📋 S6 | Mariana | S6 | Revisión del prompt versionado; prueba de extracción en la suite |
+| R-19 | Escenarios curados (SUP-12), aviso de ficción, límites de turnos y tokens, filtro de salida, salida al flujo de seguridad | P/D | 📋 S11 · ⏳ SUP-12 | Mariana (simulador), Julián (red-team) | S11 | Suite de red-team sin fallas críticas; un riesgo real interrumpe la simulación |
+| R-21 | Enlaces firmados con HMAC y expiración, sin identidad; plantillas sin datos sensibles; opt-in por canal (SUP-09) | P | 📋 S13 | Julián | S13 | Un enlace manipulado o vencido se rechaza |
+| R-22 | Eventos generados en el servidor; check-in idempotente; reglas de insignias en el servidor | P | 📋 S7, S12 | Julián | S7, S12 | Una petición falsificada no crea eventos ni insignias; dos envíos = un evento |
+| R-23 | `AuditEvent` de solo inserción y sin contenido sensible para accesos, exports y moderación | D | 📋 S4 | Julián | S4 | Cada acción sensible deja un evento; no se puede editar |
+| R-24 | Protección de `main`: PR, 1 aprobación independiente, checks obligatorios, sin force push ([gobierno del repositorio](gobierno-repositorio.md)) | P | 🛠 S1 (Mariana, como administradora) | Julián prepara, Mariana aplica | S1 | La API de GitHub devuelve `protected: true` con los checks |
+| R-24 | Workflows con permisos de solo lectura, sin `pull_request_target`, sin secretos, acciones fijadas a SHA | P | 🔄 S1 | Julián | S1 | actionlint y zizmor sin hallazgos |
+| R-25 | Citas `[Fuente N]`, abstención, golden set y casos de comportamiento en CI, aviso de que la IA no sustituye (RC-04) | P/D | 📋 S6, S7 | Mariana | S6 | Ragas real contra la línea base del Avance 3; casos de comportamiento en verde |
+| R-26 | Expiración de sesión, cierre de sesión visible, notificaciones sin contenido sensible | P | 📋 S3, S13 | Julián | S3, S13 | Prueba de expiración de sesión |
+| Todos | OWASP ZAP baseline y pentest 1 (ASVS nivel 2); pentest 2 con OWASP Top 10 y LLM Top 10 | D | 📋 S10, S14 | Julián | S10, S14 | `docs/seguridad/pentest-1.md`, `informe-final.md` |
+
+## 12. Lo que existe hoy
+
+Al cierre de S1, siendo estrictos:
+
+| Control | Estado |
+|---|---|
+| `.env`, datos, exports e índice vectorial ignorados por Git | ✅ en `main` |
+| Solo datos sintéticos (SUP-19); sin conversaciones guardadas (ADR-005) | Política documentada; se vuelve verificable con las pruebas de S6 |
+| Política de reporte de vulnerabilidades (`SECURITY.md`) | Documento ✅; el reporte privado de GitHub no está verificado como activo |
+| pre-commit con ruff y gitleaks; CI con ruff, pytest, bandit, pip-audit y gitleaks; dependencias con hashes | 🔄 PR de S1 |
+| Rotación de las claves del Avance 3 | 🛠 en curso |
+| Protección de `main` | 🛠 pendiente de configurar (la API devolvía `protected: false` el 2026-11-28) |
+
+Todo lo demás está **planificado** y solo cambia de estado con su prueba.
+
+## 13. Riesgos residuales aceptados
+
+| ID | Qué se acepta | Por qué |
+|---|---|---|
+| R-18 | El prompt del sistema se puede llegar a extraer | No contiene secretos ni reglas de autorización; extraerlo no da acceso a nada |
+| R-26 | La app no controla quién más usa el dispositivo del cuidador | Se reduce con la expiración de sesión y notificaciones sin contenido, pero no se elimina |
+| R-04, R-25 | Ninguna defensa elimina la prompt injection ni la alucinación | Se acotan con abstención, citas y la suite de evaluación; el producto dice que la IA no sustituye al facilitador |
+| R-03 | Groq y Tavily procesan el texto redactado según sus términos | Se minimiza lo enviado; el uso con datos reales depende del aval de ética (SUP-19) |
+
+## 14. Mantenimiento
+
+- Cada control 📋 se vuelve un issue con la plantilla [`control-seguridad`](../../.github/ISSUE_TEMPLATE/control-seguridad.md) en su semana, enlazando el R-xx.
+- Al fusionar el PR de un control, se cambia su estado en §11.2 en ese mismo PR.
+- Los hallazgos de los pentests entran como R-xx nuevos o actualizan la valoración de los existentes.
