@@ -15,7 +15,8 @@ def test_wireframes_estan_al_dia():
 
 @pytest.mark.parametrize("nombre", list(wireframes.PANTALLAS))
 def test_cada_wireframe_es_svg_valido_con_titulo(nombre):
-    raiz = ET.fromstring(wireframes.PANTALLAS[nombre]().svg())
+    # El SVG lo genera el propio repositorio en esta prueba; no es entrada externa.
+    raiz = ET.fromstring(wireframes.PANTALLAS[nombre]().svg())  # noqa: S314
 
     assert raiz.tag == f"{SVG}svg"
     assert raiz.get("role") == "img"

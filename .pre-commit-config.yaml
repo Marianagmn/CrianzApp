@@ -1,0 +1,29 @@
+# Hooks locales: los mismos controles que la CI, antes de que el cambio salga
+# de tu máquina. Instalación y uso: CONTRIBUTING.md § Entorno local.
+#
+# Las revisiones están fijadas al commit del tag (comentario `frozen`), no al
+# tag, para que nadie pueda mover lo que se ejecuta. Para actualizar:
+#   pre-commit autoupdate --freeze
+# y revisar el diff en un PR.
+
+minimum_pre_commit_version: "4.0.0"
+default_install_hook_types: [pre-commit]
+fail_fast: false
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+        # Solo Python: la documentación en Markdown no la reescribe el formateador.
+        types_or: [python, pyi]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # frozen: v8.30.1
+    hooks:
+      # Escanea lo que está en el área de preparación (staged), con los valores
+      # redactados en la salida. pre-commit descarga Go la primera vez si no
+      # está instalado.
+      - id: gitleaks

@@ -1,0 +1,22 @@
+# Herramientas de desarrollo, calidad y seguridad (ADR-007).
+# Fuente editable: aquí van solo las dependencias directas, sin versión exacta.
+# El archivo que se instala es requirements-dev.txt, generado con hashes:
+#
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url requirements-dev.in
+#
+# Las dependencias de runtime (S2) y las de evaluación con Ragas van en
+# archivos separados; no se mezclan con estas.
+
+# Pruebas
+pytest
+
+# Análisis estático y formato
+ruff
+
+# Seguridad: SAST y auditoría de dependencias
+bandit
+pip-audit
+
+# Hooks locales y reproducibilidad
+pre-commit
+pip-tools

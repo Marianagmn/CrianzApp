@@ -47,9 +47,7 @@ class Lienzo:
 
     def rect(self, x, y, w, h, relleno=GRIS["bloque"], borde=None, radio=6, grosor=1):
         trazo = f' stroke="{borde}" stroke-width="{grosor}"' if borde else ""
-        self.piezas.append(
-            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radio}" fill="{relleno}"{trazo}/>'
-        )
+        self.piezas.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radio}" fill="{relleno}"{trazo}/>')
 
     def texto(self, x, y, contenido, tam=14, peso=400, color=GRIS["texto"], ancla="start"):
         self.piezas.append(
@@ -128,8 +126,15 @@ def movil(l: Lienzo, ox: int, oy: int, titulo: str, atras: bool = False, nav: st
             cx = ox + 45 + i * 90
             activo = nombre == nav
             l.icono(cx, y + 22, 10, GRIS["accion"] if activo else GRIS["bloque-oscuro"])
-            l.texto(cx, y + 50, nombre, 12, 700 if activo else 400,
-                    GRIS["texto"] if activo else GRIS["texto-suave"], "middle")
+            l.texto(
+                cx,
+                y + 50,
+                nombre,
+                12,
+                700 if activo else 400,
+                GRIS["texto"] if activo else GRIS["texto-suave"],
+                "middle",
+            )
 
 
 def etiqueta_principio(l: Lienzo, x: int, y: int, principio: str):
@@ -142,8 +147,12 @@ def etiqueta_principio(l: Lienzo, x: int, y: int, principio: str):
 
 
 def onboarding() -> Lienzo:
-    l = Lienzo(840, 860, "Wireframe: onboarding y caracterización",
-               "Bienvenida y un paso del formulario de caracterización mínima del cuidador.")
+    l = Lienzo(
+        840,
+        860,
+        "Wireframe: onboarding y caracterización",
+        "Bienvenida y un paso del formulario de caracterización mínima del cuidador.",
+    )
     ox, oy = 40, 64
     movil(l, ox, oy, "1a · Bienvenida")
     l.imagen(ox + 24, oy + 80, 312, 160)
@@ -151,7 +160,9 @@ def onboarding() -> Lienzo:
     l.lineas(ox + 24, oy + 300, 312, 3)
     l.rect(ox + 24, oy + 360, 312, 96, GRIS["fondo"], GRIS["bloque-oscuro"], radio=8)
     l.texto(ox + 40, oy + 386, "Antes de empezar", 14, 700)
-    for i, item in enumerate(("Toma unos 3 minutos", "No pedimos el nombre del niño o niña", "Puedes cambiar tus respuestas")):
+    for i, item in enumerate(
+        ("Toma unos 3 minutos", "No pedimos el nombre del niño o niña", "Puedes cambiar tus respuestas")
+    ):
         l.icono(ox + 46, oy + 406 + i * 18, 4)
         l.texto(ox + 58, oy + 410 + i * 18, item, 12, 400, GRIS["texto-suave"])
     l.nota(1, ox + 344, oy + 372)
@@ -171,8 +182,16 @@ def onboarding() -> Lienzo:
     for i, opcion in enumerate(("Menos de 1 año", "1 a 2 años", "3 a 4 años", "5 a 6 años", "Prefiero no decirlo")):
         y = oy + 216 + i * 56
         seleccionada = i == 2
-        l.rect(ox + 24, y, 312, 48, GRIS["marco"], GRIS["accion"] if seleccionada else GRIS["bloque-oscuro"],
-               radio=8, grosor=2 if seleccionada else 1)
+        l.rect(
+            ox + 24,
+            y,
+            312,
+            48,
+            GRIS["marco"],
+            GRIS["accion"] if seleccionada else GRIS["bloque-oscuro"],
+            radio=8,
+            grosor=2 if seleccionada else 1,
+        )
         l.icono(ox + 48, y + 24, 9, GRIS["accion"] if seleccionada else GRIS["bloque"])
         l.texto(ox + 68, y + 29, opcion, 15, 700 if seleccionada else 400)
     l.nota(4, ox + 344, oy + 496)
@@ -186,8 +205,12 @@ def onboarding() -> Lienzo:
 
 
 def biblioteca() -> Lienzo:
-    l = Lienzo(840, 860, "Wireframe: biblioteca de micro-módulos",
-               "Lista de micro-módulos filtrada por principio TBRI y detalle de un módulo.")
+    l = Lienzo(
+        840,
+        860,
+        "Wireframe: biblioteca de micro-módulos",
+        "Lista de micro-módulos filtrada por principio TBRI y detalle de un módulo.",
+    )
     ox, oy = 40, 64
     movil(l, ox, oy, "2a · Biblioteca", nav="Biblioteca")
     l.rect(ox + 16, oy + 72, 328, 44, GRIS["marco"], GRIS["bloque-oscuro"], radio=22)
@@ -198,11 +221,13 @@ def biblioteca() -> Lienzo:
         x += l.chip(x, oy + 128, nombre, activo=i == 2) + 6
     l.nota(1, ox + 330, oy + 192)
     l.texto(ox + 16, oy + 196, "Conexión · 4 módulos · 2 completados", 13, 700, GRIS["texto-suave"])
-    for i, (titulo, minutos, hecho) in enumerate((
-        ("Jugar para conectar", "12 min", True),
-        ("Contacto visual y voz", "10 min", True),
-        ("Compromiso consciente", "15 min", False),
-    )):
+    for i, (titulo, minutos, hecho) in enumerate(
+        (
+            ("Jugar para conectar", "12 min", True),
+            ("Contacto visual y voz", "10 min", True),
+            ("Compromiso consciente", "15 min", False),
+        )
+    ):
         y = oy + 212 + i * 140
         l.rect(ox + 16, y, 328, 128, GRIS["marco"], GRIS["bloque-oscuro"], radio=10)
         l.imagen(ox + 28, y + 12, 88, 104)
@@ -237,8 +262,12 @@ def biblioteca() -> Lienzo:
 
 
 def chat() -> Lienzo:
-    l = Lienzo(840, 860, "Wireframe: chat con el asistente",
-               "Conversación con fuentes enlazadas a la biblioteca y salida de seguridad.")
+    l = Lienzo(
+        840,
+        860,
+        "Wireframe: chat con el asistente",
+        "Conversación con fuentes enlazadas a la biblioteca y salida de seguridad.",
+    )
     ox, oy = 40, 64
     movil(l, ox, oy, "3a · Conversación", nav="Chat")
     l.rect(ox, oy + 56, ANCHO_MOVIL, 40, GRIS["fondo"], radio=0)
@@ -294,8 +323,12 @@ def chat() -> Lienzo:
 
 
 def check_in() -> Lienzo:
-    l = Lienzo(840, 860, "Wireframe: check-in y práctica en casa",
-               "Escala de un clic de estrés o ánimo y registro de práctica semanal.")
+    l = Lienzo(
+        840,
+        860,
+        "Wireframe: check-in y práctica en casa",
+        "Escala de un clic de estrés o ánimo y registro de práctica semanal.",
+    )
     ox, oy = 40, 64
     movil(l, ox, oy, "4a · Check-in de 1 clic", nav="Inicio")
     l.rect(ox + 16, oy + 80, 328, 300, GRIS["marco"], GRIS["bloque-oscuro"], radio=12)
@@ -324,11 +357,13 @@ def check_in() -> Lienzo:
     movil(l, ox, oy, "4b · Práctica en casa", atras=True, nav="Progreso")
     l.texto(ox + 24, oy + 96, "Práctica de esta semana", 18, 700)
     l.texto(ox + 24, oy + 118, "Conexión · semana 3", 13, 400, GRIS["texto-suave"])
-    for i, (ejercicio, hecho) in enumerate((
-        ("Juego de 10 minutos sin pantallas", True),
-        ("Nombrar emociones en voz alta", True),
-        ("Ritual al dormir", False),
-    )):
+    for i, (ejercicio, hecho) in enumerate(
+        (
+            ("Juego de 10 minutos sin pantallas", True),
+            ("Nombrar emociones en voz alta", True),
+            ("Ritual al dormir", False),
+        )
+    ):
         y = oy + 140 + i * 64
         l.rect(ox + 16, y, 328, 56, GRIS["marco"], GRIS["bloque-oscuro"], radio=8)
         l.rect(ox + 32, y + 16, 24, 24, GRIS["accion"] if hecho else GRIS["marco"], GRIS["accion"], radio=4)
@@ -348,8 +383,12 @@ def check_in() -> Lienzo:
 
 
 def dashboard() -> Lienzo:
-    l = Lienzo(1360, 900, "Wireframe: dashboard del equipo facilitador",
-               "Indicadores de adherencia de una cohorte, gráficas con tabla alternativa y lista de participantes asignados.")
+    l = Lienzo(
+        1360,
+        900,
+        "Wireframe: dashboard del equipo facilitador",
+        "Indicadores de adherencia de una cohorte, gráficas con tabla alternativa y lista de participantes asignados.",
+    )
     ox, oy, w, h = 40, 64, 1280, 800
     l.texto(ox, oy - 14, "5 · Dashboard del facilitador (escritorio)", 15, 700)
     l.rect(ox, oy, w, h, GRIS["marco"], GRIS["borde"], radio=12, grosor=1.5)
@@ -397,7 +436,8 @@ def dashboard() -> Lienzo:
         l.rect(cx + 40, gy + 70 + k * 44, 440, 1, GRIS["bloque"], radio=0)
     l.piezas.append(f'<path d="{trazo}" fill="none" stroke="{GRIS["accion"]}" stroke-width="3"/>')
     l.piezas.append(
-        f'<path d="' + " ".join(f"{'M' if i == 0 else 'L'}{cx + 48 + px * 84} {gy + 100 + py}" for i, (px, py) in enumerate(puntos))
+        '<path d="'
+        + " ".join(f"{'M' if i == 0 else 'L'}{cx + 48 + px * 84} {gy + 100 + py}" for i, (px, py) in enumerate(puntos))
         + f'" fill="none" stroke="{GRIS["bloque-oscuro"]}" stroke-width="3" stroke-dasharray="6 5"/>'
     )
     l.rect(cx + 16, gy + 44, 24, 3, GRIS["accion"], radio=0)
