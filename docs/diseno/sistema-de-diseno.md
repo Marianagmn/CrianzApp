@@ -73,7 +73,7 @@ Hay dos temas, claro y oscuro, con los mismos nombres. El oscuro se activa por l
 | Verificación estructural de accesibilidad en cada página | ✅ `tests/presentacion/accesibilidad.py` |
 | Campo de formulario | Con las pantallas de registro (S3) |
 | Tarjeta de módulo y burbuja de chat | Con la biblioteca (S5) y el chat (S6) |
-| Autoalojar Atkinson Hyperlegible y medir el CLS | Pendiente: falta descargar la fuente (OFL). Mientras tanto se usa la del sistema |
+| Autoalojar Atkinson Hyperlegible | ✅ Hecho: 400 y 700, subconjunto latino, precargada ([plantillas](plantillas.md)). Medir el CLS queda con Playwright |
 | Pruebas de Playwright con axe-core | Pendiente: requiere Node y los navegadores de Playwright en la CI de E2E |
 
 ## Referencias
