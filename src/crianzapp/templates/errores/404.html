@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "componentes/estados.html" import estado_error %}
+{% block titulo %}Página no encontrada{% endblock %}
+{% block contenido %}
+{{ estado_error(
+    "No encontramos esta página",
+    "Puede que el enlace esté incompleto o que la página ya no exista.",
+    accion_url=url_si_existe('publico.inicio'),
+    accion_texto="Ir al inicio",
+    nivel=1,
+) }}
+{% endblock %}
