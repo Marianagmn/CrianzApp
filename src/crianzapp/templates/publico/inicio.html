@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "componentes/estados.html" import etiqueta_principio %}
+{% block titulo %}Inicio{% endblock %}
+{% block descripcion %}CrianzApp acompaña a cuidadores de niños y niñas de 0 a 6 años en un programa de crianza basado en TBRI.{% endblock %}
+{% block contenido %}
+<p><span class="borrador">Texto provisional: pendiente de revisión por el equipo de investigación</span></p>
+
+<h1>Criar con conexión, paso a paso</h1>
+<p>CrianzApp acompaña a madres, padres y cuidadores de niños y niñas de 0 a 6 años durante un programa basado en <a href="{{ url_for('publico.marco_tbri') }}">TBRI</a>, un enfoque que pone la relación de confianza en el centro de la crianza.</p>
+
+<div class="acciones">
+  {% set url_registro = url_si_existe('identidad.registro') %}
+  {% if url_registro %}
+  <a class="boton" href="{{ url_registro }}">Crear mi cuenta</a>
+  {% else %}
+  <span class="boton boton--inactivo">El registro abre pronto</span>
+  {% endif %}
+  <a class="boton boton--secundario" href="{{ url_for('publico.marco_tbri') }}">Conocer el marco TBRI</a>
+</div>
+
+<h2>Cómo funciona</h2>
+<ul class="rejilla">
+  <li class="tarjeta">
+    <h3>Talleres con tu facilitador</h3>
+    <p>Sesiones grupales en vivo con el equipo del programa. Son el corazón del acompañamiento.</p>
+  </li>
+  <li class="tarjeta">
+    <h3>Micro-módulos de 10 a 15 minutos</h3>
+    <p>Lecturas, infografías y videos cortos para repasar a tu ritmo, organizados por principio.</p>
+  </li>
+  <li class="tarjeta">
+    <h3>Un asistente que cita la guía</h3>
+    <p>Responde dudas del día a día con el material del programa y te dice de dónde sale cada consejo. <a href="{{ url_for('publico.transparencia') }}">Cómo usamos la IA</a>.</p>
+  </li>
+</ul>
+
+<h2>Los tres principios</h2>
+<ul class="rejilla">
+  <li class="tarjeta">
+    <p>{{ etiqueta_principio('conexion') }}</p>
+    <p>Construir una relación en la que tu hijo o hija se sienta visto, escuchado y seguro.</p>
+  </li>
+  <li class="tarjeta">
+    <p>{{ etiqueta_principio('empoderamiento') }}</p>
+    <p>Cuidar el cuerpo y el entorno —descanso, alimentación, rutinas— para que pueda regularse.</p>
+  </li>
+  <li class="tarjeta">
+    <p>{{ etiqueta_principio('correccion') }}</p>
+    <p>Guiar la conducta enseñando, con respuestas proporcionadas que cuidan el vínculo.</p>
+  </li>
+</ul>
+<p><a href="{{ url_for('publico.marco_tbri') }}">Leer más sobre los principios</a></p>
+{% endblock %}

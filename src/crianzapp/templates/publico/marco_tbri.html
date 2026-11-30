@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "componentes/estados.html" import etiqueta_principio %}
+{% block titulo %}Marco TBRI{% endblock %}
+{% block descripcion %}Qué es TBRI y cómo organiza el programa en tres principios: Conexión, Empoderamiento y Corrección.{% endblock %}
+{% block contenido %}
+<p><span class="borrador">Texto provisional: pendiente de revisión por el equipo de investigación</span></p>
+
+<h1>El marco TBRI</h1>
+<p><strong>TBRI</strong> (<span lang="en">Trust-Based Relational Intervention</span>, intervención relacional basada en la confianza) es un enfoque de crianza desarrollado en el Instituto de Desarrollo Infantil Karyn Purvis de la Universidad Cristiana de Texas. Parte de una idea sencilla: los niños y niñas aprenden y se regulan mejor cuando se sienten seguros con los adultos que los cuidan.</p>
+
+<figure class="medio" aria-labelledby="video-descripcion">
+  <div class="medio__marco">
+    <p>Aquí irá el video de presentación del programa, con subtítulos en español y transcripción.</p>
+  </div>
+  <figcaption id="video-descripcion">Video de presentación del marco TBRI. Lo entrega el equipo de investigación.</figcaption>
+</figure>
+
+<h2>Tres principios que trabajan juntos</h2>
+<p>El programa y la biblioteca se organizan alrededor de tres principios. No son pasos en orden: se apoyan entre sí todos los días.</p>
+
+<h3 id="conexion">{{ etiqueta_principio('conexion') }}</h3>
+<p>Es la base de todo. Se trata de construir confianza con atención, contacto visual, un tono de voz cálido y tiempo de juego, y de responder a lo que tu hijo o hija necesita, no solo a lo que hace.</p>
+
+<h3 id="empoderamiento">{{ etiqueta_principio('empoderamiento') }}</h3>
+<p>Muchas conductas difíciles empiezan en el cuerpo: hambre, sed, cansancio o demasiados estímulos. Este principio cuida las necesidades físicas y el entorno —alimentación e hidratación frecuentes, descanso, rutinas y transiciones anticipadas— para que el niño o niña pueda regularse.</p>
+
+<h3 id="correccion">{{ etiqueta_principio('correccion') }}</h3>
+<p>Corregir es enseñar. Ante una conducta difícil, el adulto responde de forma proporcionada, ayuda a practicar una mejor manera de hacerlo y cuida la relación en el proceso.</p>
+
+<h2>De dónde sale este contenido</h2>
+<p>Los micro-módulos y el asistente se basan en los libros de trabajo para participantes de TBRI (Instituto de Desarrollo Infantil Karyn Purvis, 2013) y en literatura académica sobre apego y crianza. Cada respuesta del asistente indica el documento y la página de donde sale.</p>
+{% endblock %}
