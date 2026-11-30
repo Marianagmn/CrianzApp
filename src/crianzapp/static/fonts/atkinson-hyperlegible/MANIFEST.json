@@ -1,0 +1,21 @@
+{
+  "fuente": "Atkinson Hyperlegible",
+  "autor": "Braille Institute of America",
+  "licencia": "SIL Open Font License 1.1 (OFL.txt)",
+  "origen": "npm @fontsource/atkinson-hyperlegible@5.3.0",
+  "integridad_paquete": "sha512-Sp8Ve8+rQmENY2Lv02VH7sLpntzTTvnncnJMTbRE7DX6TLxGraN4ykZfzaUWIoCFmaomwkvNiqmlPkrKBuDoSA==",
+  "subconjunto": "latin (U+0000-00FF, U+2000-206F y otros): cubre tildes, ñ, ¿, ¡, «», raya y puntos suspensivos",
+  "descargado": "2026-11-30",
+  "archivos": [
+    {
+      "archivo": "atkinson-hyperlegible-400.woff2",
+      "origen": "files/atkinson-hyperlegible-latin-400-normal.woff2",
+      "sha256": "d64ba838ef5472bba248620ec4fd8b5aa7cf0db2908e0bb230600caf279ba7bc"
+    },
+    {
+      "archivo": "atkinson-hyperlegible-700.woff2",
+      "origen": "files/atkinson-hyperlegible-latin-700-normal.woff2",
+      "sha256": "140e2bd25a7315c8a062508391426b0d8c3297400c947b8d847be28f73a199f0"
+    }
+  ]
+}

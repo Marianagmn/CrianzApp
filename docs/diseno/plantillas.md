@@ -22,6 +22,7 @@ Toda página extiende `base.html` y define dos bloques: `titulo` (el `<title>` q
 
 | Qué trae el layout | Para qué |
 |---|---|
+| Atkinson Hyperlegible autoalojada (400 y 700), precargada y con `font-display: swap` | Legibilidad sin depender de un proveedor externo ni abrir la CSP; el texto se ve de inmediato mientras carga |
 | `lang="es-CO"` y `color-scheme` | Lectores de pantalla en español; tema claro u oscuro según el sistema |
 | Enlace «Saltar al contenido» como primer elemento enfocable | WCAG 2.4.1. Aparece al tabular y lleva el foco a `<main id="contenido">` |
 | `<header>`, `<nav aria-label="Principal">`, `<main>` y `<footer>` | Landmarks para navegar por regiones |
@@ -75,6 +76,5 @@ En CSS hay además `.boton`, `.boton--secundario`, `.boton--inactivo`, `.tarjeta
 
 ## 6. Pendientes de esta capa
 
-- Autoalojar Atkinson Hyperlegible: falta descargar los archivos de la fuente (licencia OFL). Mientras tanto se usa la fuente del sistema.
 - Error 403 y página de sesión vencida, cuando existan la autenticación y los permisos (S3–S4).
 - Que la investigadora revise los textos marcados como provisionales (demo 1).
