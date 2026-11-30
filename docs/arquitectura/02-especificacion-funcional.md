@@ -44,6 +44,8 @@ Criterio común de aceptación: cada requisito debe tener cobertura automatizada
 | RF-23 Simulador/role-play/avatares | Won't MVP / Could fase posterior | Practicar escenarios | Solo después de validar seguridad, presupuesto, resultados y protocolo; Role-play no se confunde con apoyo real. | No está accesible por bandera/endpoint en MVP; aprobación separada y evaluación previa si se desarrolla. |
 | RF-24 WhatsApp/SMS | Won't MVP / Could evaluación | Recordatorios/enlaces y soporte limitado | Evaluar privacidad, costo, interoperabilidad, conservación y opt-in; no enviar narrativas sensibles. | Informe de factibilidad/terceros aprobado antes de integración; consentimiento granular y revocación comprobada. |
 
+> **RF-25 pendiente de definir (2026-11-30).** [`01-requisitos-cliente.md`](../requisitos/01-requisitos-cliente.md) traza el gimnasio relacional (RC-17) a «RF-12 (+ nuevo RF-25)», pero RF-25 todavía no existe en esta tabla. Hasta definirlo, a más tardar en S12 junto con los criterios de insignias (SUP-14), RC-17 se traza a RF-12 y RF-25 figura como dependencia pendiente en su issue.
+
 ## 3. Casos de uso y excepciones
 
 Actores y capacidades se definen en [04-datos-privacidad-ia-seguridad.md](04-datos-privacidad-ia-seguridad.md#2-actores-y-matriz-de-permisos). Excepciones comunes: servicio/DB/proveedor no disponible; sesión expirada; rol o vínculo insuficiente; consentimiento vencido/retirado; contenido retirado. No degradar a respuesta de IA insegura ante fallo.
