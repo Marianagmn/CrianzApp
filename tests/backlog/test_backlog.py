@@ -37,8 +37,9 @@ def test_hay_un_hito_por_semana_en_orden():
     assert fechas == sorted(fechas)
 
 
-def test_mariana_carga_rc_01_a_rc_12_sin_repetir():
-    assert [rc["id"] for rc in REQUISITOS] == [f"RC-{i:02d}" for i in range(1, 13)]
+def test_estan_rc_01_a_rc_23_en_orden_y_sin_repetir():
+    # Mariana cargó RC-01..RC-12 y Julián RC-13..RC-23 (plan, S1).
+    assert [rc["id"] for rc in REQUISITOS] == [f"RC-{i:02d}" for i in range(1, 24)]
 
 
 @pytest.mark.parametrize("rc", REQUISITOS, ids=lambda rc: rc["id"])
