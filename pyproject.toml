@@ -25,3 +25,6 @@ minversion = "9.0"
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 xfail_strict = true
+markers = [
+    "e2e: navegador real con Playwright y axe-core; se omite si Chromium no está instalado (playwright install chromium)",
+]

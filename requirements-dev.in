@@ -13,6 +13,9 @@
 # Pruebas
 pytest
 
+# Pruebas E2E y de accesibilidad en navegador (axe-core va como archivo en tests/e2e/vendor)
+playwright
+
 # Análisis estático y formato
 ruff
 
