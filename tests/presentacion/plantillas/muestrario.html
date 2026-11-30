@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "componentes/estados.html" import mensaje, estado_vacio, estado_error, estado_cargando, etiqueta_principio %}
+{% block titulo %}Muestrario de componentes{% endblock %}
+{% block contenido %}
+<h1>Muestrario de componentes</h1>
+
+<h2>Mensajes</h2>
+{{ mensaje('exito', 'Se guardó tu check-in.') }}
+{{ mensaje('aviso', 'Tu sesión vence en 5 minutos.') }}
+{{ mensaje('peligro', 'No pudimos guardar tus cambios.') }}
+{{ mensaje('info', 'Este contenido está en revisión.', titulo='En revisión') }}
+
+<h2>Principios</h2>
+<p>{{ etiqueta_principio('empoderamiento') }} {{ etiqueta_principio('conexion') }} {{ etiqueta_principio('correccion') }}</p>
+
+<h2>Estados</h2>
+{{ estado_vacio('Aún no hay módulos', 'Cuando tu facilitador publique módulos, aparecerán aquí.', accion_url='#', accion_texto='Ver el marco TBRI') }}
+{{ estado_error('No pudimos cargar la biblioteca', 'Revisa tu conexión e intenta de nuevo.', accion_url='#', accion_texto='Reintentar') }}
+{{ estado_cargando() }}
+{% endblock %}
