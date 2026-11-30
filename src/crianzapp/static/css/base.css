@@ -1,0 +1,484 @@
+/* Componentes base de CrianzApp. Solo usa variables de tokens.css:
+   un color escrito a mano aquí es un error de revisión (lo verifica
+   tests/presentacion/test_estilos.py). Documentación: docs/diseno/plantillas.md */
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-familia-base);
+  font-size: var(--fuente-tamano-base);
+  line-height: var(--fuente-interlineado-base);
+}
+
+h1,
+h2,
+h3 {
+  line-height: var(--fuente-interlineado-ajustado);
+  margin: var(--espacio-6) 0 var(--espacio-3);
+}
+
+h1 {
+  font-size: var(--fuente-tamano-2xl);
+  margin-top: var(--espacio-5);
+}
+
+h2 {
+  font-size: var(--fuente-tamano-xl);
+}
+
+h3 {
+  font-size: var(--fuente-tamano-lg);
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 var(--espacio-4);
+  max-width: var(--fuente-medida-maxima);
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Los enlaces siempre van subrayados: no dependen solo del color (WCAG 1.4.1). */
+a {
+  color: var(--color-enlace);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.15em;
+}
+
+/* Foco visible en todo lo interactivo, nunca se quita sin reemplazo. */
+:focus-visible {
+  outline: var(--interaccion-foco-grosor) solid var(--color-foco);
+  outline-offset: var(--interaccion-foco-separacion);
+}
+
+/* Destino del enlace de salto: recibe foco pero no muestra anillo permanente. */
+main:focus {
+  outline: none;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Saltar al contenido ---------- */
+
+.saltar {
+  position: absolute;
+  left: var(--espacio-3);
+  top: calc(-1 * var(--espacio-8));
+  z-index: 100;
+  padding: var(--espacio-2) var(--espacio-4);
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  border-radius: var(--radio-md);
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+.saltar:focus {
+  top: var(--espacio-3);
+}
+
+/* ---------- Estructura ---------- */
+
+.contenedor {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 var(--espacio-4);
+}
+
+.cabecera {
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.cabecera__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2) var(--espacio-5);
+  padding-block: var(--espacio-2);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--interaccion-objetivo-tactil);
+  color: var(--color-texto);
+  font-size: var(--fuente-tamano-lg);
+  font-weight: var(--fuente-peso-fuerte);
+  text-decoration: none;
+}
+
+.navegacion ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navegacion a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--interaccion-objetivo-tactil);
+  padding: 0 var(--espacio-3);
+  border-radius: var(--radio-md);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+
+.navegacion a:hover {
+  background: var(--color-superficie-hundida);
+}
+
+/* La página actual se marca con fondo y subrayado, no solo con color. */
+.navegacion a[aria-current="page"] {
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  font-weight: var(--fuente-peso-fuerte);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.principal {
+  flex: 1;
+  padding-bottom: var(--espacio-7);
+}
+
+.pie {
+  background: var(--color-superficie-hundida);
+  border-top: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font-size: var(--fuente-tamano-sm);
+  padding-block: var(--espacio-5);
+}
+
+.pie p {
+  max-width: none;
+}
+
+.pie a {
+  color: var(--color-texto-suave);
+}
+
+/* ---------- Botones ---------- */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: var(--interaccion-objetivo-tactil);
+  padding: 0 var(--espacio-5);
+  border: 2px solid var(--color-primario);
+  border-radius: var(--radio-md);
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  font: inherit;
+  font-weight: var(--fuente-peso-fuerte);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--movimiento-rapido) var(--movimiento-curva);
+}
+
+.boton:hover {
+  background: var(--color-primario-hover);
+  border-color: var(--color-primario-hover);
+}
+
+.boton--secundario {
+  background: var(--color-superficie);
+  color: var(--color-primario);
+}
+
+.boton--secundario:hover {
+  background: var(--color-primario-suave);
+  border-color: var(--color-primario);
+}
+
+.boton--inactivo,
+.boton:disabled {
+  cursor: not-allowed;
+  background: var(--color-superficie-hundida);
+  border-color: var(--color-borde-fuerte);
+  color: var(--color-texto-suave);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin-block: var(--espacio-5);
+}
+
+/* ---------- Tarjetas y etiquetas ---------- */
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--espacio-4);
+  margin-block: var(--espacio-5);
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  padding: var(--espacio-5);
+  box-shadow: var(--sombra-1);
+}
+
+.tarjeta > :first-child {
+  margin-top: 0;
+}
+
+.tarjeta > :last-child {
+  margin-bottom: 0;
+}
+
+.etiqueta-principio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radio-pildora);
+  font-size: var(--fuente-tamano-sm);
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+/* Cada principio tiene además una forma distinta: no depende solo del color. */
+.etiqueta-principio::before {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  background: currentColor;
+}
+
+.etiqueta-principio--empoderamiento {
+  background: var(--color-principio-empoderamiento-suave);
+  color: var(--color-principio-empoderamiento-texto);
+}
+
+.etiqueta-principio--empoderamiento::before {
+  border-radius: 0;
+}
+
+.etiqueta-principio--conexion {
+  background: var(--color-principio-conexion-suave);
+  color: var(--color-principio-conexion-texto);
+}
+
+.etiqueta-principio--conexion::before {
+  border-radius: 50%;
+}
+
+.etiqueta-principio--correccion {
+  background: var(--color-principio-correccion-suave);
+  color: var(--color-principio-correccion-texto);
+}
+
+.etiqueta-principio--correccion::before {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.borrador {
+  display: inline-block;
+  padding: var(--espacio-1) var(--espacio-3);
+  border: 1px dashed var(--color-aviso);
+  border-radius: var(--radio-sm);
+  background: var(--color-aviso-suave);
+  color: var(--color-aviso);
+  font-size: var(--fuente-tamano-sm);
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+/* ---------- Mensajes ---------- */
+
+.mensaje {
+  display: flex;
+  gap: var(--espacio-3);
+  align-items: flex-start;
+  margin-block: var(--espacio-4);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid currentColor;
+  border-left-width: var(--espacio-1);
+  border-radius: var(--radio-md);
+}
+
+.mensaje__icono {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+}
+
+.mensaje__titulo {
+  display: block;
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+.mensaje p {
+  margin: 0;
+}
+
+.mensaje--exito {
+  background: var(--color-exito-suave);
+  color: var(--color-exito);
+}
+
+.mensaje--aviso {
+  background: var(--color-aviso-suave);
+  color: var(--color-aviso);
+}
+
+.mensaje--peligro {
+  background: var(--color-peligro-suave);
+  color: var(--color-peligro);
+}
+
+.mensaje--info {
+  background: var(--color-info-suave);
+  color: var(--color-info);
+}
+
+/* ---------- Estados: vacío, error y cargando ---------- */
+
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-block: var(--espacio-6);
+  padding: var(--espacio-6) var(--espacio-4);
+  border: 1px dashed var(--color-borde-fuerte);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  text-align: center;
+}
+
+.estado__icono {
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-texto-suave);
+}
+
+.estado h2 {
+  margin: 0;
+  font-size: var(--fuente-tamano-lg);
+}
+
+.estado p {
+  margin: 0 auto;
+  color: var(--color-texto-suave);
+}
+
+.estado--error .estado__icono {
+  color: var(--color-peligro);
+}
+
+.cargando__indicador {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0.3rem solid var(--color-primario-suave);
+  border-top-color: var(--color-primario);
+  border-radius: 50%;
+  animation: girar 0.9s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Con movimiento reducido, el indicador no gira: el texto «Cargando…» basta. */
+@media (prefers-reduced-motion: reduce) {
+  .cargando__indicador {
+    animation: none;
+    border-top-color: var(--color-primario-suave);
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Medios ---------- */
+
+.medio {
+  margin: var(--espacio-5) 0;
+}
+
+.medio__marco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  border: 1px dashed var(--color-borde-fuerte);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie-hundida);
+  color: var(--color-texto-suave);
+  padding: var(--espacio-4);
+  text-align: center;
+}
+
+.medio figcaption {
+  margin-top: var(--espacio-2);
+  color: var(--color-texto-suave);
+  font-size: var(--fuente-tamano-sm);
+}
+
+/* ---------- Pantallas anchas ---------- */
+
+@media (min-width: 48rem) {
+  h1 {
+    font-size: var(--fuente-tamano-3xl);
+  }
+
+  .contenedor {
+    padding: 0 var(--espacio-6);
+  }
+}
