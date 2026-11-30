@@ -19,8 +19,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -28,8 +30,40 @@ from typing import Any
 RAIZ = Path(__file__).resolve().parents[2]
 BACKLOG = RAIZ / ".github" / "backlog"
 API = "https://api.github.com"
+_API_HOST = "api.github.com"
 REPO_POR_DEFECTO = "Marianagmn/CrianzApp"
 RESPONSABLES = {"mariana": "Mariana", "julian": "Julián", "ambos": "Ambos"}
+# dueño/nombre tal como los acepta GitHub; sin «..», barras extra ni «?».
+_REPO_VALIDO = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}")
+
+
+class SolicitudBloqueada(Exception):
+    """Una petición o redirección que llevaría el token fuera de la API de GitHub."""
+
+
+def es_url_de_la_api(url: str) -> bool:
+    partes = urllib.parse.urlsplit(url)
+    return partes.scheme == "https" and partes.hostname == _API_HOST and partes.port in (None, 443)
+
+
+def repo_valido(valor: str) -> str:
+    """Tipo de argparse para --repo: evita rutas como `a/b/../../user` con el token."""
+    if not _REPO_VALIDO.fullmatch(valor) or valor.split("/")[1] in (".", ".."):
+        raise argparse.ArgumentTypeError(f"repositorio inválido: {valor!r} (formato dueño/nombre)")
+    return valor
+
+
+class _RedireccionSoloALaApi(urllib.request.HTTPRedirectHandler):
+    """urllib reenvía la cabecera Authorization al destino de una redirección, aunque
+    sea otro host. Solo se siguen redirecciones que se quedan en https://api.github.com."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        if not es_url_de_la_api(newurl):
+            raise SolicitudBloqueada(f"redirección {code} fuera de {API} bloqueada: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_ABRIDOR = urllib.request.build_opener(_RedireccionSoloALaApi)
 
 
 def cargar(nombre: str) -> dict:
@@ -88,8 +122,12 @@ class GitHub:
         self._token = token
 
     def _pedir(self, metodo: str, url: str, cuerpo: Any = None) -> Any:
+        if not es_url_de_la_api(url):
+            raise SolicitudBloqueada(f"solo se permiten peticiones a {API}: {url}")
         datos = json.dumps(cuerpo).encode() if cuerpo is not None else None
-        peticion = urllib.request.Request(url, data=datos, method=metodo)  # noqa: S310 (URL fija de la API)
+        # S310/B310: el esquema y el host se validan justo arriba (solo https://api.github.com)
+        # y las redirecciones pasan por _RedireccionSoloALaApi.
+        peticion = urllib.request.Request(url, data=datos, method=metodo)  # noqa: S310
         peticion.add_header("Authorization", f"Bearer {self._token}")
         peticion.add_header("Accept", "application/vnd.github+json")
         peticion.add_header("X-GitHub-Api-Version", "2022-11-28")
@@ -97,11 +135,13 @@ class GitHub:
         if datos:
             peticion.add_header("Content-Type", "application/json")
         try:
-            with urllib.request.urlopen(peticion, timeout=30) as respuesta:  # noqa: S310
+            with _ABRIDOR.open(peticion, timeout=30) as respuesta:
                 contenido = respuesta.read()
         except urllib.error.HTTPError as error:
             detalle = error.read().decode(errors="replace")[:300]
             raise SystemExit(f"GitHub respondió {error.code} en {metodo} {url}: {detalle}") from None
+        except SolicitudBloqueada as error:
+            raise SystemExit(str(error)) from None
         return json.loads(contenido) if contenido else None
 
     def rest(self, metodo: str, ruta: str, cuerpo: Any = None) -> Any:
@@ -207,7 +247,7 @@ def agregar_a_proyecto(gh: GitHub, numero: int) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--repo", default=REPO_POR_DEFECTO)
+    parser.add_argument("--repo", default=REPO_POR_DEFECTO, type=repo_valido)
     parser.add_argument("--aplicar", action="store_true", help="hace los cambios (sin esto, solo muestra el plan)")
     parser.add_argument("--proyecto", type=int, help="número del GitHub Project del dueño del repo")
     args = parser.parse_args(argv)
