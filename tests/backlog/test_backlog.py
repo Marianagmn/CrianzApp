@@ -84,3 +84,9 @@ def test_aplicar_sin_token_falla_limpio(monkeypatch):
 
     assert sb.main(["--aplicar"]) == 2
 
+
+
+def test_solo_los_modulos_de_adr_008_llevan_la_etiqueta_fase_4():
+    con_fase_4 = {rc["id"] for rc in REQUISITOS if "fase:4" in sb.etiquetas_issue(rc)}
+
+    assert con_fase_4 == {"RC-13", "RC-16", "RC-17", "RC-18"}
