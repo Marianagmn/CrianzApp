@@ -70,7 +70,8 @@ def test_simulacion_no_usa_red_ni_token(monkeypatch, capsys):
     def sin_red(*_args, **_kwargs):
         raise AssertionError("la simulación no debe llamar a la red")
 
-    monkeypatch.setattr(sb.urllib.request, "urlopen", sin_red)
+    # El script sale a la red solo por _ABRIDOR (ver test_solicitudes.py); se cierra esa puerta.
+    monkeypatch.setattr(sb._ABRIDOR, "open", sin_red)
 
     assert sb.main([]) == 0
     salida = capsys.readouterr().out
@@ -82,3 +83,9 @@ def test_aplicar_sin_token_falla_limpio(monkeypatch):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
 
     assert sb.main(["--aplicar"]) == 2
+
+
+def test_solo_los_modulos_de_adr_008_llevan_la_etiqueta_fase_4():
+    con_fase_4 = {rc["id"] for rc in REQUISITOS if "fase:4" in sb.etiquetas_issue(rc)}
+
+    assert con_fase_4 == {"RC-13", "RC-16", "RC-17", "RC-18"}

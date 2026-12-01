@@ -78,14 +78,22 @@ def titulo_issue(rc: dict) -> str:
     return f"[{rc['id']}] {rc['titulo']}"
 
 
+def es_fase_4(rc: dict) -> bool:
+    """Los módulos de la fase 4 son los que dependen de ADR-008 (banderas apagadas por defecto)."""
+    return any("ADR-008" in dependencia for dependencia in rc["depende"])
+
+
 def etiquetas_issue(rc: dict) -> list[str]:
-    return [
+    etiquetas = [
         "type:requirement",
         f"priority:{rc['prioridad']}",
         f"status:{rc['estado']}",
         f"module:{rc['modulo']}",
         f"owner:{rc['lidera']}",
     ]
+    if es_fase_4(rc):
+        etiquetas.append("fase:4")
+    return etiquetas
 
 
 def cuerpo_issue(rc: dict) -> str:
