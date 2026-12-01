@@ -17,8 +17,9 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
-        # Solo Python: la documentación en Markdown no la reescribe el formateador.
-        types_or: [python, pyi]
+        # Igual que la CI (`ruff format --check .`): Python y los bloques de Python
+        # dentro de Markdown. El texto de los .md no se toca.
+        types_or: [python, pyi, markdown]
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # frozen: v8.30.1
