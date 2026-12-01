@@ -146,8 +146,9 @@ def test_comando_verificar_no_muestra_credenciales(app, configuracion):
 
     assert salida.exit_code == 0
     assert "Entorno: pruebas" in salida.output
-    assert ":***@" in salida.output
-    assert "sintetica" not in salida.output
+    assert f"Base de datos: {configuracion.database_url_sin_credenciales}\n" in salida.output
+    assert "sintetica" not in salida.output  # contraseña
+    assert "crianzapp_app" not in salida.output  # usuario
 
 
 def test_comando_verificar_falla_si_no_esta_lista(app):
