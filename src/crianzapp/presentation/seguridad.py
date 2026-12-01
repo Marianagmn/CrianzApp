@@ -12,7 +12,11 @@ Los formularios incluyen el token CSRF con:
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from wsgiref.types import StartResponse, WSGIApplication, WSGIEnvironment
+
 from flask import Flask, render_template
+from flask.typing import ResponseReturnValue
 from flask_talisman import Talisman
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -87,15 +91,15 @@ def registrar(app: Flask, configuracion: Configuracion) -> None:
 
 
 class _SinCabecerasReenviadas:
-    def __init__(self, siguiente) -> None:
+    def __init__(self, siguiente: WSGIApplication) -> None:
         self.siguiente = siguiente
 
-    def __call__(self, environ, start_response):
+    def __call__(self, environ: WSGIEnvironment, start_response: StartResponse) -> Iterable[bytes]:
         for clave in [c for c in environ if c.startswith("HTTP_X_FORWARDED_") or c == "HTTP_FORWARDED"]:
             del environ[clave]
         return self.siguiente(environ, start_response)
 
 
-def _csrf_invalido(_error: CSRFError):
+def _csrf_invalido(_error: CSRFError) -> ResponseReturnValue:
     # El motivo exacto (token ausente, vencido o de otra sesión) no se muestra.
     return render_template("errores/400.html"), 400

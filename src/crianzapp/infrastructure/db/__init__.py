@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import logging
+from typing import cast
 
 from flask import Flask, current_app, g
 from sqlalchemy import Engine, MetaData, create_engine, text
@@ -90,14 +91,14 @@ def registrar(app: Flask, url: str) -> BaseDeDatos:
 
 
 def base_de_datos(app: Flask | None = None) -> BaseDeDatos:
-    return (app or current_app).extensions[CLAVE_EXTENSION]
+    return cast(BaseDeDatos, (app or current_app).extensions[CLAVE_EXTENSION])
 
 
 def sesion() -> Session:
     """La sesión de la petición actual; se crea la primera vez que se pide."""
     if _CLAVE_SESION not in g:
         setattr(g, _CLAVE_SESION, base_de_datos().fabrica_sesiones())
-    return getattr(g, _CLAVE_SESION)
+    return cast(Session, getattr(g, _CLAVE_SESION))
 
 
 def _cerrar_sesion(error: BaseException | None) -> None:

@@ -30,3 +30,37 @@ xfail_strict = true
 markers = [
     "e2e: navegador real con Playwright y axe-core; se omite si Chromium no está instalado (playwright install chromium)",
 ]
+
+[tool.mypy]
+# ADR-007: mypy en las capas internas. Estricto en domain/ y en los módulos de S2.
+# application/assistant (M1) todavía tiene errores de tipos: se agrega aquí
+# cuando su dueña los resuelva (ver el PR de CI de S2).
+python_version = "3.12"
+mypy_path = "src"
+files = [
+    "src/crianzapp/domain",
+    "src/crianzapp/config.py",
+    "src/crianzapp/aplicacion.py",
+    "src/crianzapp/infrastructure/db",
+    "src/crianzapp/presentation/salud.py",
+    "src/crianzapp/presentation/seguridad.py",
+]
+strict = true
+
+[[tool.mypy.overrides]]
+# Se analizan al importarse, pero sus errores no se reportan todavía (ver arriba).
+module = ["crianzapp.presentation", "crianzapp.presentation.publico", "crianzapp.application.*"]
+follow_imports = "silent"
+
+[[tool.mypy.overrides]]
+# Paquetes sin anotaciones de tipos publicadas.
+module = ["flask_talisman", "flask_talisman.*", "flask_wtf", "flask_wtf.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["crianzapp"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

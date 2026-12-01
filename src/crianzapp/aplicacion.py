@@ -9,6 +9,7 @@ Es el único lugar que lee la configuración y conecta las piezas. Arranque:
 from __future__ import annotations
 
 import mimetypes
+from typing import cast
 
 import click
 from flask import Flask
@@ -48,7 +49,7 @@ def create_app(configuracion: Configuracion | None = None) -> Flask:
 
 
 def configuracion_de(app: Flask) -> Configuracion:
-    return app.extensions[CLAVE_CONFIGURACION]
+    return cast(Configuracion, app.extensions[CLAVE_CONFIGURACION])
 
 
 def _registrar_comandos(app: Flask) -> None:
