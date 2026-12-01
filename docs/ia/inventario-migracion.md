@@ -8,13 +8,13 @@
 
 | Archivo | Líneas | Pruebas que lo cubren | Destino en CrianzApp | Etapa | Qué cambia al migrar |
 |---|---:|---|---|---|---|
-| `src/knowledge_base.py` | 840 | `test_knowledge_base.py` (8) | `infrastructure/knowledge/` | M1 · S3 | Partir en parser, chunking, índice y búsqueda; inyectar la ruta del índice en vez de leer el entorno |
-| `src/tools.py` | 253 | `test_tools.py` (10) | `application/assistant/tools/` | M1 · S3 | La lista blanca web y los límites pasan a configuración validada; en S7 se agrega `recomendar_modulo` |
-| `src/agent.py` | 449 | `test_agent.py` (7) | `application/assistant/agent/` | M1 · S3 | El cliente LLM entra por `AssistantPort`; el log JSONL con la pregunta se elimina (ADR-005) |
-| `src/agent_system_prompt.py` | 92 | `test_agent.py` | `application/assistant/agent/prompts/` | M1 · S3 | Prompts versionados; citas numeradas en S6 |
-| `src/agent_few_shot.py` | 71 | `test_agent.py` | `application/assistant/agent/prompts/` | M1 · S3 | — |
-| `src/safety.py` | 102 | `test_app.py` (5) | `domain/safety/` + `application/safety/` | M1 · S3 | Los patrones quedan en dominio; la señal al facilitador llega en S9 |
-| `src/output_formatter.py` | 90 | `test_agent.py`, `test_prompts.py` | `application/assistant/contract.py` | M1 · S3 | — |
+| `src/knowledge_base.py` | 840 | `test_knowledge_base.py` (8) | `infrastructure/knowledge/base_local.py` | **M1 · hecho** | Partir en parser, chunking, índice y búsqueda; inyectar la ruta del índice en vez de leer el entorno |
+| `src/tools.py` | 253 | `test_tools.py` (10) | `application/assistant/herramientas.py` | **M1 · hecho** | La lista blanca web y los límites pasan a configuración validada; en S7 se agrega `recomendar_modulo` |
+| `src/agent.py` | 449 | `test_agent.py` (7) | `application/assistant/agente/agente.py` | **M1 · hecho** | El cliente LLM entra por `AssistantPort`; el log JSONL con la pregunta se elimina (ADR-005) |
+| `src/agent_system_prompt.py` | 92 | `test_agent.py` | `application/assistant/agente/prompt_sistema.py` | **M1 · hecho** | Prompts versionados; citas numeradas en S6 |
+| `src/agent_few_shot.py` | 71 | `test_agent.py` | `application/assistant/agente/ejemplos.py` | **M1 · hecho** | — |
+| `src/safety.py` | 102 | `test_app.py` (5) | `domain/safety/riesgo.py` (la señal en `application/safety/` llega en S9) | **M1 · hecho** | Los patrones quedan en dominio; la señal al facilitador llega en S9 |
+| `src/output_formatter.py` | 90 | `test_agent.py`, `test_prompts.py` | `application/assistant/contrato.py` | **M1 · hecho** | — |
 | `src/rag_chat.py` | 594 | `test_app.py`, `test_evaluation.py` | `application/assistant/pipeline_fijo/` | M1 · S3 | Solo para evaluación; no se expone en la API |
 | `src/prompt_builder.py` | 57 | `test_prompts.py` (5) | `application/assistant/pipeline_fijo/` | M1 · S3 | — |
 | `src/system_prompt.py` | 75 | `test_prompts.py` | `application/assistant/pipeline_fijo/` | M1 · S3 | — |
