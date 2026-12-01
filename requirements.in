@@ -10,6 +10,12 @@
 # Web: app factory, blueprints y plantillas Jinja (S2)
 flask
 
+# Persistencia (S2): PostgreSQL 16 con SQLAlchemy 2, controlador psycopg 3
+# (binario, sin compilar libpq) y migraciones versionadas con Alembic.
+sqlalchemy
+psycopg[binary]
+alembic
+
 # Asistente (migración M1): lectura del corpus y raíces en español para BM25.
 # groq, tavily-python y chromadb entran en M2/M3 (S6), cuando se conecten a la app.
 nltk
