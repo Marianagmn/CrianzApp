@@ -22,9 +22,9 @@
 ```python
 agente = AgenteCrianza(
     base_conocimiento=BaseConocimientoLocal.cargar(ruta_corpus, ruta_vectores),
-    llm=ClienteGroq(clave_groq),                # None → el agente responde «sin LLM» sin romperse
+    llm=ClienteGroq(clave_groq),  # None → el agente responde «sin LLM» sin romperse
     buscador_web=BuscadorTavily(clave_tavily),  # None → buscar_en_web devuelve un error controlado
-    registrar_evento=...,                       # por defecto, al log; en S6, AssistantTurn
+    registrar_evento=...,  # por defecto, al log; en S6, AssistantTurn
 )
 ```
 
