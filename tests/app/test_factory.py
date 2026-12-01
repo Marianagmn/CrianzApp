@@ -164,3 +164,26 @@ def test_comando_verificar_falla_si_no_esta_lista(app):
 
     assert salida.exit_code != 0
     assert "base_de_datos" in salida.output
+
+
+def test_tipo_mime_de_la_fuente_no_depende_del_sistema(monkeypatch, configuracion):
+    """La imagen slim no trae /etc/mime.types: la app debe registrar woff2 por su cuenta."""
+    import importlib
+    import mimetypes
+
+    import crianzapp.aplicacion
+
+    # Como en la imagen: solo la tabla interna de Python, que no conoce .woff2.
+    monkeypatch.setattr(mimetypes, "knownfiles", [])
+    monkeypatch.setattr(mimetypes, "_db", None)
+    mimetypes.init()
+    assert mimetypes.guess_type("x.woff2")[0] is None
+
+    importlib.reload(crianzapp.aplicacion)
+    respuesta = (
+        crianzapp.aplicacion.create_app(configuracion)
+        .test_client()
+        .get("/static/fonts/atkinson-hyperlegible/atkinson-hyperlegible-700.woff2")
+    )
+
+    assert respuesta.mimetype == "font/woff2"

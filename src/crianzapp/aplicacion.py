@@ -8,6 +8,8 @@ Es el único lugar que lee la configuración y conecta las piezas. Arranque:
 
 from __future__ import annotations
 
+import mimetypes
+
 import click
 from flask import Flask
 
@@ -18,6 +20,10 @@ from crianzapp.presentation.salud import registrar as registrar_salud
 from crianzapp.presentation.seguridad import registrar as registrar_seguridad
 
 CLAVE_CONFIGURACION = "crianzapp.configuracion"
+
+# Las imágenes slim no traen /etc/mime.types: sin esto, la fuente se serviría como
+# application/octet-stream. Se registra aquí para no depender del sistema.
+mimetypes.add_type("font/woff2", ".woff2")
 
 
 def create_app(configuracion: Configuracion | None = None) -> Flask:
