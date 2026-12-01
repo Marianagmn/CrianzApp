@@ -36,11 +36,12 @@ def test_lee_el_entorno_si_no_recibe_configuracion(monkeypatch):
 
 def test_instancias_independientes(configuracion):
     una, otra = create_app(configuracion), create_app(configuracion)
-    agregar_comprobacion(una, "solo-en-una", lambda: False)
+    agregar_comprobacion(una, "solo-en-una", lambda: True)
 
     assert una is not otra
-    assert una.test_client().get("/health/ready").status_code == 503
-    assert otra.test_client().get("/health/ready").status_code == 200
+    assert "solo-en-una" in una.extensions["crianzapp.comprobaciones"]
+    assert "solo-en-una" not in otra.extensions["crianzapp.comprobaciones"]
+    assert una.extensions["crianzapp.base_de_datos"] is not otra.extensions["crianzapp.base_de_datos"]
 
 
 def test_registra_la_capa_de_presentacion_de_mariana(app):
@@ -94,9 +95,14 @@ def test_fuente_autoalojada(cliente):
 # --- Salud ------------------------------------------------------------------
 
 
-def test_vivo_y_listo_sin_dependencias(cliente):
+def test_vivo_no_depende_de_nada(cliente):
     assert cliente.get("/health/live").get_json() == {"estado": "vivo"}
-    assert cliente.get("/health/ready").get_json() == {"estado": "listo"}
+
+
+def test_listo_cuando_todas_las_dependencias_responden(app):
+    app.extensions["crianzapp.comprobaciones"]["base_de_datos"] = lambda: True
+
+    assert app.test_client().get("/health/ready").get_json() == {"estado": "listo"}
 
 
 def test_listo_falla_sin_detalle_si_una_dependencia_falla(app):
@@ -142,6 +148,7 @@ def test_importar_el_dominio_no_carga_flask():
 
 
 def test_comando_verificar_no_muestra_credenciales(app, configuracion):
+    app.extensions["crianzapp.comprobaciones"]["base_de_datos"] = lambda: True
     salida = app.test_cli_runner().invoke(args=["verificar"])
 
     assert salida.exit_code == 0
