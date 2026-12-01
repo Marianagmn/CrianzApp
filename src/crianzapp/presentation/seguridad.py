@@ -1,15 +1,20 @@
-"""Seguridad HTTP: cabeceras y CSP (Flask-Talisman) y proxies confiables.
+"""Seguridad HTTP: cabeceras y CSP (Flask-Talisman), CSRF (Flask-WTF) y proxies confiables.
 
 La CSP solo permite recursos propios. La interfaz no usa scripts hoy; si en el
 futuro una plantilla necesita uno en línea, lleva el nonce de la petición:
 
     <script nonce="{{ csp_nonce() }}">…</script>
+
+Los formularios incluyen el token CSRF con:
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 """
 
 from __future__ import annotations
 
-from flask import Flask
+from flask import Flask, render_template
 from flask_talisman import Talisman
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from crianzapp.config import Configuracion
@@ -77,6 +82,9 @@ def registrar(app: Flask, configuracion: Configuracion) -> None:
     for vista in VISTAS_SIN_REDIRECCION_HTTPS:
         app.view_functions[vista] = talisman(force_https=False)(app.view_functions[vista])
 
+    CSRFProtect(app)
+    app.register_error_handler(CSRFError, _csrf_invalido)
+
 
 class _SinCabecerasReenviadas:
     def __init__(self, siguiente) -> None:
@@ -86,3 +94,8 @@ class _SinCabecerasReenviadas:
         for clave in [c for c in environ if c.startswith("HTTP_X_FORWARDED_") or c == "HTTP_FORWARDED"]:
             del environ[clave]
         return self.siguiente(environ, start_response)
+
+
+def _csrf_invalido(_error: CSRFError):
+    # El motivo exacto (token ausente, vencido o de otra sesión) no se muestra.
+    return render_template("errores/400.html"), 400
