@@ -140,7 +140,8 @@ def generar(
     """Genera cohortes, sesiones semanales, participantes, eventos y asistencia."""
     if cohortes < 1 or por_cohorte < 1 or semanas < 1:
         raise ValueError("cohortes, por_cohorte y semanas deben ser al menos 1")
-    azar = random.Random(semilla)  # noqa: S311 (datos de prueba, no criptografía)
+    # Datos de prueba reproducibles por semilla, no criptografía: B311/S311 no aplican aquí.
+    azar = random.Random(semilla)  # noqa: S311  # nosec B311
     datos = DatosSinteticos(semilla=semilla)
     numero = 0
 
