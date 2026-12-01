@@ -86,6 +86,23 @@ ruff check . && ruff format --check .
 python -m pytest
 ```
 
+### PostgreSQL y navegador para las pruebas
+
+Sin servicios, `python -m pytest` omite (con el motivo visible) las pruebas que los necesitan. Para correrlas todas, como la CI:
+
+```bash
+# PostgreSQL 16 desechable, solo en tu máquina (la contraseña es solo de pruebas)
+docker run -d --rm --name crianzapp-pg-pruebas -e POSTGRES_USER=crianzapp \
+  -e POSTGRES_PASSWORD=solo-local -e POSTGRES_DB=crianzapp_pruebas -p 127.0.0.1:55432:5432 postgres:16
+export CRIANZAPP_PRUEBAS_DATABASE_URL=postgresql://crianzapp:solo-local@127.0.0.1:55432/crianzapp_pruebas
+
+python -m playwright install chromium   # una vez
+python -m pytest                        # incluye PostgreSQL, Alembic y las E2E
+docker stop crianzapp-pg-pruebas        # se borra sola (--rm)
+```
+
+El nombre de la base de pruebas debe contener «prueba» o «test»: las pruebas crean y borran datos, y la configuración rechaza cualquier otra base en el entorno `pruebas`. Con `CRIANZAPP_EXIGIR_POSTGRES=1` y `CRIANZAPP_EXIGIR_E2E=1` (así corre la CI) esas pruebas fallan en lugar de omitirse.
+
 ### Dependencias
 
 `requirements-dev.in` lista las directas; `requirements-dev.txt` es el archivo fijado con hashes que se instala. Para agregar o actualizar una:
