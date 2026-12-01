@@ -34,7 +34,7 @@
 | Etapa | Semana | Qué se hace | Listo cuando |
 |---|---|---|---|
 | **M0** · Congelar ✅ | S1 | Tag `avance-3-final` en `AsistenteCrianza`; guardar la línea base (Ragas del pipeline fijo y del agente, 7 casos de comportamiento) en `docs/ia/linea-base-avance3.md` | La línea base tiene números reproducibles y el commit exacto |
-| **M1** · Trasladar | S3 | Crear `AssistantPort`; mover índice, tools, agente y safety con sus tests; el LLM se inyecta y en CI se simula | Los tests del Avance 3 pasan en el repo nuevo sin acceso a internet |
+| **M1** · Trasladar (núcleo ✅) | S3 | Crear `AssistantPort`; mover índice, tools, agente y safety con sus tests; el LLM se inyecta y en CI se simula | Los tests del Avance 3 pasan en el repo nuevo sin acceso a internet |
 | **M2** · Integrar | S6 | Chat dentro de la app autenticada; historial en servidor con TTL; rate limit, cuota, redacción de datos personales, lista blanca de salida; evento `AssistantTurn` sin texto | Un cuidador conversa con sesión y no queda texto en BD ni en logs |
 | **M3** · Gobernar el corpus | S6 | Registro de documentos con versión, checksum y aprobación; `flask corpus rebuild` reproducible; solo se indexa lo aprobado | Retirar un documento hace que deje de citarse |
 | **M4** · Conectar con la biblioteca | S7 | Tool `recomendar_modulo` y citas enlazadas a `/biblioteca/<modulo>` (RC-08, RC-09); clasificador de principio TBRI por turno (RC-22.1) | Una respuesta recomienda un micro-módulo publicado y el turno queda etiquetado por principio |
@@ -47,7 +47,8 @@
 | Etapa | Estado | Evidencia |
 |---|---|---|
 | M0 | Hecha (2026-11-27) | Tag `avance-3-final` → `e6554b6`; [línea base](../ia/linea-base-avance3.md); [inventario por archivo](../ia/inventario-migracion.md) |
-| M1–M7 | Pendientes | — |
+| M1 | Núcleo hecho (2026-12-01): puertos, índice, tools, agente, riesgo y adaptadores, con sus pruebas sin red | [asistente](../ia/asistente.md). Falta trasladar el pipeline fijo y los scripts de Ragas a `evaluation/` |
+| M2–M7 | Pendientes | — |
 
 ## Deuda conocida que se paga en la migración
 
