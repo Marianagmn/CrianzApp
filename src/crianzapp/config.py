@@ -106,6 +106,19 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
     return Configuracion(entorno=entorno, secret_key=secret_key, database_url=database_url, debug=debug)
 
 
+def cargar_url_base_de_datos(variables: Mapping[str, str] | None = None) -> str:
+    """Solo DATABASE_URL, validada: lo que necesitan las migraciones (no requieren SECRET_KEY)."""
+    variables = os.environ if variables is None else variables
+    problemas: list[str] = []
+    entorno = None
+    if variables.get("CRIANZAPP_ENTORNO", "").strip():
+        entorno = _leer_entorno(variables, problemas)
+    url = _validar_url_bd(variables.get("DATABASE_URL", ""), entorno, problemas)
+    if problemas:
+        raise ConfiguracionInvalida(problemas)
+    return url
+
+
 def _leer_entorno(variables: Mapping[str, str], problemas: list[str]) -> Entorno | None:
     valor = variables.get("CRIANZAPP_ENTORNO", "").strip()
     if not valor:
