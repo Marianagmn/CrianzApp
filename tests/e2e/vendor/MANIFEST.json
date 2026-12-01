@@ -1,0 +1,9 @@
+{
+  "paquete": "axe-core@4.14.1",
+  "autor": "Deque Systems, Inc.",
+  "licencia": "MPL-2.0 (LICENSE); dependencias de terceros en LICENSE-3RD-PARTY.txt",
+  "origen": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz",
+  "integridad_paquete": "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==",
+  "descargado": "2026-11-30",
+  "archivos": [{"archivo": "axe.min.js", "sha256": "29348999450cdf2849a8e70b7912fc2da85a849da39c0d0d5394f51d4a9ed95c"}]
+}

@@ -69,10 +69,22 @@ En CSS hay además `.boton`, `.boton--secundario`, `.boton--inactivo`, `.tarjeta
 | Idioma, título, un `<h1>`, niveles sin saltos, enlace de salto, landmarks, nombres accesibles, `alt`, ids únicos y nada en línea | `tests/presentacion/accesibilidad.py`, sobre el HTML de **cada** página, en cada corrida de pytest |
 | Los 404 y 500 no muestran detalles internos | `test_plantillas.py` |
 | `base.css` solo usa tokens que existen, foco visible y objetivo táctil de 44 px | `test_estilos.py` |
-| Contraste de color | Ya garantizado por los tokens ([contraste](contraste.md)) |
-| Sin scroll horizontal a 375 px; enlace de salto y foco con teclado | Revisión manual en el navegador (S2) |
+| Contraste de color | Garantizado por los tokens ([contraste](contraste.md)) y comprobado en el navegador por axe-core |
+| **WCAG 2.2 A y AA con axe-core 4.14.1** en tema claro y oscuro, sobre todas las páginas, el muestrario y la 404 | `tests/e2e/test_accesibilidad.py`, en Chromium con Playwright |
+| Sin scroll horizontal a 375 px (con emulación de celular táctil) | `tests/e2e` |
+| Con el teclado, el primer Tab llega al enlace de salto con anillo visible, y Enter lleva el foco al `<main>` | `tests/e2e` |
+| La fuente autoalojada carga y el CLS se mantiene por debajo de 0,1 | `tests/e2e` |
 
-**Lo que falta:** axe-core con Playwright, para el contraste calculado en el navegador, el orden de foco real y la regresión visual. Necesita instalar Node y los navegadores de Playwright, y entra con la CI de E2E. Mientras tanto, el verificador estático cubre lo estructural.
+### Pruebas en navegador
+
+```bash
+python -m playwright install chromium  # una vez; descarga ~125 MB
+python -m pytest tests/e2e             # o todo con python -m pytest
+```
+
+Sin Chromium instalado, las pruebas E2E se omiten con el motivo en el resumen y no fallan. Por eso hoy la CI no las corre: hace falta un job que instale el navegador (`python -m playwright install --with-deps chromium`). Ese job se propone a Julián, porque los workflows son suyos.
+
+axe-core va como archivo en `tests/e2e/vendor/` (licencia MPL-2.0), con su origen y SHA-256 en `MANIFEST.json`. Una prueba falla si alguien lo modifica.
 
 ## 6. Pendientes de esta capa
 
