@@ -303,7 +303,7 @@ Atraviesan varios riesgos de la matriz y se revisan juntos en cada demo:
 | R-15 | Claves del Avance 3 expuestas | **Alta** (ya ocurrió) | Alto | 6 · Alto | 1 · Bajo |
 | R-16 | Abuso de las tools del agente: exfiltración por Tavily o instrucciones traídas de la web | Media | Crítico | 6 · Alto | 3 · Medio |
 | R-17 | Contaminación del corpus o del índice | Baja | Crítico | 3 · Medio | 2 · Bajo |
-| R-18 | Fuga del prompt del sistema | Alta | Medio | 3 · Medio | 3 · Medio (propuesta de aceptación, §13) |
+| R-18 | Fuga del prompt del sistema | Alta | Medio | 3 · Medio | 3 · Medio (aceptado, §13) |
 | R-19 | Jailbreak o contenido dañino en el role-play | Media | Crítico | 6 · Alto | 3 · Medio |
 | R-20 | Datos de menores o reidentificación en el muro | Alta | Crítico | **9 · Crítico** | 3 · Medio |
 | R-21 | Enlaces de WhatsApp reenviados o manipulados, phishing | Media | Alto | 4 · Medio | 2 · Bajo |
@@ -368,16 +368,16 @@ Al cierre de S1, siendo estrictos:
 
 Todo lo demás está **planificado** y solo cambia de estado con su prueba.
 
-## 13. Propuestas de aceptación de riesgo residual
+## 13. Aceptación de riesgo residual
 
-Ningún riesgo residual está aceptado. Estas son **propuestas** de Julián: quedan aceptadas solo cuando Mariana y Julián las aprueben expresamente, con fecha y en un PR que actualice esta tabla. Mientras tanto, cada riesgo conserva su nivel y sus controles de §11.
+Estas propuestas de Julián quedan aceptadas solo cuando Mariana y Julián las aprueban expresamente, con fecha y en un PR que actualice esta tabla. Las cuatro de abajo se aceptaron así. Aceptar un riesgo residual no quita sus controles de §11: fija el nivel que se tolera después de aplicarlos. Una propuesta nueva entra como «Propuesta» y sigue el mismo camino.
 
 | ID | Qué se propone aceptar | Justificación | Estado |
 |---|---|---|---|
-| R-18 | El prompt del sistema se puede llegar a extraer | No contiene secretos ni reglas de autorización; extraerlo no da acceso a nada | Propuesta, pendiente de aprobación conjunta |
-| R-26 | La app no controla quién más usa el dispositivo del cuidador | Se reduce con la expiración de sesión y notificaciones sin contenido, pero no se elimina | Propuesta, pendiente de aprobación conjunta |
-| R-04, R-25 | Ninguna defensa elimina la prompt injection ni la alucinación | Se acotan con abstención, citas y la suite de evaluación; el producto dice que la IA no sustituye al facilitador | Propuesta, pendiente de aprobación conjunta (Mariana es dueña del asistente) |
-| R-03 | Groq y Tavily procesan el texto redactado según sus términos | Se minimiza lo enviado; el uso con datos reales depende del aval de ética (SUP-19) | Propuesta, pendiente de aprobación conjunta; el uso con personas reales requiere además el aval institucional |
+| R-18 | El prompt del sistema se puede llegar a extraer | No contiene secretos ni reglas de autorización; extraerlo no da acceso a nada | Aceptada: Mariana (2026-11-30, revisión de #12) y Julián (aprobación de este PR) |
+| R-26 | La app no controla quién más usa el dispositivo del cuidador | Se reduce con la expiración de sesión y notificaciones sin contenido, pero no se elimina | Aceptada: Mariana (2026-11-30, revisión de #12) y Julián (aprobación de este PR) |
+| R-04, R-25 | Ninguna defensa elimina la prompt injection ni la alucinación | Se acotan con abstención, citas y la suite de evaluación; el producto dice que la IA no sustituye al facilitador | Aceptada: Mariana (2026-11-30, revisión de #12) y Julián (aprobación de este PR). Mariana es dueña del asistente |
+| R-03 | Groq y Tavily procesan el texto redactado según sus términos | Se minimiza lo enviado; el uso con datos reales depende del aval de ética (SUP-19) | Aceptada: Mariana (2026-11-30, revisión de #12) y Julián (aprobación de este PR). El uso con personas reales requiere además el aval institucional (SUP-19) |
 
 ## 14. Mantenimiento
 
