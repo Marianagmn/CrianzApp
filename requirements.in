@@ -1,0 +1,11 @@
+# Dependencias de runtime de la aplicación (ADR-007).
+# Fuente editable: solo las directas, sin versión exacta. Lo que se instala es
+# requirements.txt, generado con hashes:
+#
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url requirements.in
+#
+# requirements-dev.in incluye este archivo, así que la CI prueba con el mismo
+# runtime. Las dependencias de evaluación (Ragas) van aparte.
+
+# Web: app factory, blueprints y plantillas Jinja (S2)
+flask

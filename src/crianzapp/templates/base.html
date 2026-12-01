@@ -1,0 +1,66 @@
+{#- Layout base de CrianzApp. Reglas (docs/diseno/plantillas.md):
+    - Sin <script> ni style="" en línea: la CSP de S2 no los permitirá.
+    - Un solo <h1> por página, dentro de {% block contenido %}.
+    - Toda página define {% block titulo %} (el <title> se arma aquí). -#}
+{%- from "componentes/estados.html" import mensaje -%}
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block titulo %}{% endblock %} · CrianzApp</title>
+  <meta name="description" content="{% block descripcion %}Programa de parentalidad basado en TBRI con apoyo digital.{% endblock %}">
+  {#- Precarga la fuente regular: es la del texto de cuerpo y evita el salto al cambiar de fuente. -#}
+  <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible/atkinson-hyperlegible-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fuentes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  {% block cabeza %}{% endblock %}
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <div class="contenedor cabecera__barra">
+      {%- set url_inicio = url_si_existe('publico.inicio') %}
+      {% if url_inicio %}
+      <a class="marca" href="{{ url_inicio }}">CrianzApp</a>
+      {% else %}
+      <span class="marca">CrianzApp</span>
+      {% endif %}
+      {% if navegacion %}
+      <nav class="navegacion" aria-label="Principal">
+        <ul>
+          {% for endpoint, texto, url in navegacion %}
+          <li><a href="{{ url }}"{% if endpoint == endpoint_actual %} aria-current="page"{% endif %}>{{ texto }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="contenido" class="principal contenedor" tabindex="-1">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+    <div class="mensajes">
+      {% for categoria, texto in mensajes %}
+      {{ mensaje(categoria if categoria in ('exito', 'aviso', 'peligro', 'info') else 'info', texto) }}
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>La inteligencia artificial de CrianzApp complementa el acompañamiento de tu facilitador; no lo reemplaza.</p>
+      <p>Si hay un riesgo inmediato para ti o para un niño o niña, llama a la <strong>línea 123</strong>. Para orientación sobre protección de la niñez, la <strong>línea 141</strong> del ICBF.</p>
+      <p>Prototipo de trabajo de grado · {{ anio_actual }} · Solo datos de prueba.</p>
+    </div>
+  </footer>
+</body>
+</html>

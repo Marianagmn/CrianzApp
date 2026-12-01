@@ -7,6 +7,9 @@
 # Las dependencias de runtime (S2) y las de evaluación con Ragas van en
 # archivos separados; no se mezclan con estas.
 
+# Runtime de la aplicación: la CI prueba con las mismas versiones
+-r requirements.in
+
 # Pruebas
 pytest
 

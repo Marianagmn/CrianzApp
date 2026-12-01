@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "componentes/estados.html" import estado_error %}
+{% block titulo %}Algo salió mal{% endblock %}
+{% block contenido %}
+{{ estado_error(
+    "Algo salió mal de nuestro lado",
+    "No es por algo que hayas hecho. Intenta de nuevo en unos minutos; si sigue pasando, avísale a tu facilitador.",
+    accion_url=url_si_existe('publico.inicio'),
+    accion_texto="Ir al inicio",
+    nivel=1,
+) }}
+{% endblock %}
