@@ -4,7 +4,7 @@ Plataforma web de apoyo a un programa de parentalidad basado en **TBRI®** (Inte
 
 Trabajo de grado de **Mariana Alejandra Gordillo Meneses** y **Julián David Cristancho Niño**.
 
-> **Estado:** semana 1 de 16 (fundaciones). Aún no hay código de la aplicación; ver el [plan de trabajo](docs/plan/plan-de-trabajo.md).
+> **Estado:** semana 2 de 16 (núcleo seguro, en revisión). Ya existen la app Flask con su configuración por entorno, PostgreSQL con migraciones, cabeceras de seguridad y CSP, las páginas públicas y el entorno con Docker. Todavía no hay cuentas, consentimiento ni asistente activo (llegan en S3–S6). Ver el [plan de trabajo](docs/plan/plan-de-trabajo.md).
 >
 > **Datos:** solo datos sintéticos hasta contar con el aval de ética institucional. CrianzApp no es un servicio de diagnóstico ni de atención de crisis.
 
@@ -24,6 +24,62 @@ Trabajo de grado de **Mariana Alejandra Gordillo Meneses** y **Julián David Cri
 ## Stack
 
 Python 3.12 · Flask 3 (monolito modular, Jinja) · PostgreSQL 16 + SQLAlchemy 2 + Alembic · Chroma + BM25 para el RAG · Groq (tool calling) · pytest + Playwright · CI con ruff, bandit, pip-audit, gitleaks y OWASP ZAP. Justificación en [ADR-001](docs/arquitectura/adr/ADR-001-monolito-flask.md) a [ADR-007](docs/arquitectura/adr/ADR-007-stack-y-herramientas.md).
+
+## Ejecutar
+
+Requisitos: Docker con Compose v2, o Python 3.12 con [uv](https://docs.astral.sh/uv/) y un PostgreSQL 16.
+
+### Con Docker (recomendado)
+
+```bash
+cp .env.example .env && chmod 600 .env
+# Completa SECRET_KEY y las tres contraseñas de PostgreSQL. Cada una se genera con:
+#   python -c "import secrets; print(secrets.token_hex(32))"
+docker compose up --build
+```
+
+Abre <http://127.0.0.1:8000>. Compose levanta PostgreSQL 16 (sin puerto publicado), aplica las migraciones en un servicio que termina y arranca la app con Gunicorn, como un usuario sin privilegios y con el sistema de archivos de solo lectura. `docker compose down` la apaga; `docker compose down -v` borra además la base local.
+
+### Sin Docker
+
+Con el entorno de [CONTRIBUTING § Entorno local](CONTRIBUTING.md#entorno-local) y un PostgreSQL 16 propio, define en tu terminal `CRIANZAPP_ENTORNO`, `SECRET_KEY` y `DATABASE_URL` (ver `.env.example`) y:
+
+```bash
+alembic upgrade head                  # migraciones
+flask --app src/crianzapp verificar   # entorno, base (sin credenciales) y si está lista
+flask --app src/crianzapp run         # http://127.0.0.1:5000
+```
+
+### Configuración
+
+| Variable | Para qué |
+|---|---|
+| `CRIANZAPP_ENTORNO` | `desarrollo`, `pruebas`, `staging` o `produccion`. Obligatoria |
+| `SECRET_KEY` | Firma de cookies y tokens CSRF; al menos 32 caracteres aleatorios |
+| `DATABASE_URL` | `postgresql+psycopg://usuario:contraseña@host:5432/base` |
+| `CRIANZAPP_DEBUG` | `false` por defecto; prohibido en staging y producción |
+| `CRIANZAPP_PROXIES_CONFIABLES` | Proxies delante de la app (0 en local, 1 en Railway) |
+
+Si falta o es inválida alguna, la app no arranca y el mensaje dice qué variable revisar, nunca su valor.
+
+### Pruebas
+
+```bash
+python -m pytest                       # todo lo que se puede correr sin servicios externos
+python -m playwright install chromium  # una vez, para las E2E de accesibilidad y CSP
+```
+
+Las de PostgreSQL necesitan `CRIANZAPP_PRUEBAS_DATABASE_URL`, apuntando a una base desechable cuyo nombre contenga «prueba» o «test»; sin ella se omiten con el motivo visible. En la CI no se omite nada: corren contra PostgreSQL y Chromium reales.
+
+### Errores comunes
+
+| Síntoma | Causa |
+|---|---|
+| `Falta SECRET_KEY en .env` al hacer `docker compose up` | Falta completar `.env` |
+| `La configuración no es válida` | El mensaje lista cada variable que falta o es inválida |
+| `/health/ready` responde 503 | La base no responde; `/health/live` sigue en 200 |
+| Cambiaste una contraseña de PostgreSQL y ya no conecta | Las contraseñas se fijan al crear el volumen: `docker compose down -v` (borra la base local) |
+| El puerto 8000 está ocupado | Cambia el primer número de `ports` en `compose.yaml` |
 
 ## Equipo
 
