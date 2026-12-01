@@ -9,3 +9,14 @@
 
 # Web: app factory, blueprints y plantillas Jinja (S2)
 flask
+
+# Asistente (migración M1): lectura del corpus y raíces en español para BM25.
+# groq, tavily-python y chromadb entran en M2/M3 (S6), cuando se conecten a la app.
+nltk
+pypdf<7.1.1  # 7.1.1 (2026-11-18) y 7.2.0 (2026-11-26) tienen menos de dos semanas
+python-docx
+
+# Restricciones transitivas por antigüedad mínima (dos semanas) al 2026-12-01.
+# Se quitan en la próxima actualización de dependencias.
+regex<=2026.11.15
+lxml<6.2
