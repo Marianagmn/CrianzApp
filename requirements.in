@@ -9,6 +9,8 @@
 
 # Web: app factory, blueprints y plantillas Jinja (S2)
 flask
+# Servidor WSGI del contenedor (S2)
+gunicorn
 
 # Seguridad web (S2): cabeceras y CSP con Flask-Talisman; CSRF con Flask-WTF.
 flask-talisman
