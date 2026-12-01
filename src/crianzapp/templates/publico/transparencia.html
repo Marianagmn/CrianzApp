@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "componentes/estados.html" import mensaje %}
+{% block titulo %}Transparencia de la IA{% endblock %}
+{% block descripcion %}Qué hace y qué no hace el asistente de CrianzApp, de dónde salen sus respuestas y qué pasa con tus datos.{% endblock %}
+{% block contenido %}
+<p><span class="borrador">Texto provisional: pendiente de revisión por el equipo de investigación</span></p>
+
+<h1>Cómo usamos la inteligencia artificial</h1>
+<p>CrianzApp tiene un asistente que responde preguntas sobre crianza en lenguaje natural. Esta página explica, sin letra pequeña, qué puedes esperar de él.</p>
+
+{{ mensaje('info', 'El asistente se habilita más adelante en el programa. Aquí se describe cómo funcionará; si algo cambia, esta página se actualiza primero.', titulo='Todavía no está activo') }}
+
+<h2>Lo esencial</h2>
+<ul>
+  <li><strong>Complementa, no reemplaza.</strong> El acompañamiento lo hace tu facilitador. El asistente te ayuda a repasar y a encontrar el material del programa.</li>
+  <li><strong>Responde con la guía del programa.</strong> Cada respuesta dice de qué documento y página sale.</li>
+  <li><strong>Si no sabe, lo dice.</strong> Cuando la guía no cubre tu pregunta, te lo indica en lugar de inventar.</li>
+  <li><strong>No diagnostica.</strong> No evalúa a tu hijo o hija ni a ti, y no da indicaciones médicas o psicológicas.</li>
+</ul>
+
+<h2>Qué hace y qué no hace</h2>
+<div class="rejilla">
+  <section class="tarjeta" aria-labelledby="hace">
+    <h3 id="hace">Sí hace</h3>
+    <ul>
+      <li>Reformular las ideas del programa con palabras sencillas.</li>
+      <li>Sugerir micro-módulos de la biblioteca relacionados con tu pregunta.</li>
+      <li>Citar el documento y la página de cada recomendación.</li>
+      <li>Consultar sitios oficiales (como el ICBF, la OMS o UNICEF) solo si la guía no alcanza, y decirte que la fuente es externa.</li>
+    </ul>
+  </section>
+  <section class="tarjeta" aria-labelledby="no-hace">
+    <h3 id="no-hace">No hace</h3>
+    <ul>
+      <li>Diagnosticar, ni decir si algo es «normal» o «grave» en tu familia.</li>
+      <li>Atender emergencias.</li>
+      <li>Tomar decisiones por ti o por tu facilitador.</li>
+      <li>Recordar tus conversaciones de un día para otro.</li>
+    </ul>
+  </section>
+</div>
+
+<h2>Qué pasa con lo que escribes</h2>
+<ul>
+  <li>Tu pregunta se procesa con un modelo de lenguaje de un proveedor externo. Antes de enviarla, el sistema quita teléfonos, correos y números de documento.</li>
+  <li><strong>No guardamos el texto de tus conversaciones.</strong> La conversación en curso se conserva solo un rato para que el asistente tenga contexto, y luego se borra.</li>
+  <li>Para el estudio se registran datos de uso <strong>sin texto</strong>: por ejemplo, cuántas preguntas se hicieron o si el asistente recomendó un módulo. Eso solo ocurre si aceptas participar en la investigación.</li>
+</ul>
+
+<h2>Si alguien está en riesgo</h2>
+<p>Si en el chat aparece una situación de riesgo, el asistente deja de dar consejos y te muestra cómo pedir ayuda. Si hay un peligro inmediato para ti o para un niño o niña, no esperes: llama a la <strong>línea 123</strong>. Para orientación sobre protección de la niñez, la <strong>línea 141</strong> del ICBF.</p>
+{% endblock %}

@@ -64,12 +64,17 @@ Hay dos temas, claro y oscuro, con los mismos nombres. El oscuro se activa por l
 3. Los estados vacío, cargando y error existen en todos los componentes desde el principio (S2).
 4. Nunca se comunica algo solo con color: errores con texto e icono, principios con nombre, gráficas con leyenda directa y tabla alternativa.
 
-## 5. Lo que falta (v1, S2)
+## 5. Estado de v1 (S2)
 
-- Autoalojar Atkinson Hyperlegible (la CSP de Julián no permitirá Google Fonts) y medir el CLS de la carga.
-- Componentes base en Jinja: botón, campo, mensaje, tarjeta de módulo, etiqueta de principio, burbuja de chat, navegación.
-- Pruebas de Playwright con axe-core sobre las páginas públicas.
-- Revisar el tema oscuro en pantallas reales: los tokens pasan, pero la jerarquía visual aún no se ha probado.
+| Qué | Estado |
+|---|---|
+| Componentes base en Jinja: botón, mensaje, estados vacío/error/cargando, tarjeta, etiqueta de principio, navegación | ✅ Hecho ([plantillas](plantillas.md)) |
+| Tema oscuro revisado en pantallas reales (muestrario, 404 y páginas públicas) | ✅ Revisado a mano en S2 |
+| Verificación estructural de accesibilidad en cada página | ✅ `tests/presentacion/accesibilidad.py` |
+| Campo de formulario | Con las pantallas de registro (S3) |
+| Tarjeta de módulo y burbuja de chat | Con la biblioteca (S5) y el chat (S6) |
+| Autoalojar Atkinson Hyperlegible | ✅ Hecho: 400 y 700, subconjunto latino, precargada ([plantillas](plantillas.md)). El CLS se mide en `tests/e2e` (< 0,1) |
+| Pruebas de Playwright con axe-core | ✅ Hecho en local: WCAG 2.2 AA en claro y oscuro, 375 px, teclado y CLS. Falta el job de CI (Julián) |
 
 ## Referencias
 

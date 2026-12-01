@@ -1,0 +1,76 @@
+"""WCAG 2.2 AA en un navegador real: axe-core, ancho de celular, teclado y estabilidad visual.
+
+Complementa al verificador estático de tests/presentacion: aquí sí se calcula
+el contraste con los colores que pinta el navegador, en tema claro y oscuro,
+y se prueba el foco con el teclado de verdad.
+"""
+
+import pytest
+from conftest import correr_axe, describir
+
+PAGINAS = ["/", "/marco-tbri", "/transparencia-ia", "/_muestrario", "/no-existe"]
+TEMAS = ["light", "dark"]
+
+
+@pytest.mark.parametrize("tema", TEMAS)
+@pytest.mark.parametrize("ruta", PAGINAS)
+def test_axe_sin_violaciones_wcag_aa(navegador, servidor, ruta, tema):
+    contexto = navegador.new_context(color_scheme=tema)
+    pagina = contexto.new_page()
+    pagina.goto(servidor + ruta)
+    pagina.evaluate("document.fonts.ready")
+
+    violaciones = correr_axe(pagina)
+    contexto.close()
+
+    assert violaciones == [], describir(violaciones)
+
+
+@pytest.mark.parametrize("ruta", PAGINAS)
+def test_sin_scroll_horizontal_a_375_px(navegador, servidor, ruta):
+    contexto = navegador.new_context(viewport={"width": 375, "height": 812}, is_mobile=True, has_touch=True)
+    pagina = contexto.new_page()
+    pagina.goto(servidor + ruta)
+
+    ancho = pagina.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
+    contexto.close()
+
+    assert ancho[0] <= ancho[1]
+
+
+@pytest.mark.parametrize("ruta", ["/", "/marco-tbri", "/transparencia-ia"])
+def test_el_teclado_salta_al_contenido(navegador, servidor, ruta):
+    pagina = navegador.new_page()
+    pagina.goto(servidor + ruta)
+
+    pagina.keyboard.press("Tab")
+    primero = pagina.evaluate(
+        "[document.activeElement.textContent.trim(), getComputedStyle(document.activeElement).outlineStyle]"
+    )
+    pagina.keyboard.press("Enter")
+    destino = pagina.evaluate("document.activeElement.id")
+    pagina.close()
+
+    assert primero == ["Saltar al contenido", "solid"]  # primer foco y con anillo visible
+    assert destino == "contenido"
+
+
+@pytest.mark.parametrize("ruta", ["/", "/marco-tbri", "/transparencia-ia"])
+def test_la_fuente_no_provoca_saltos_de_diseno(navegador, servidor, ruta):
+    pagina = navegador.new_page()
+    pagina.add_init_script(
+        """window.__cls = 0;
+        new PerformanceObserver(lista => {
+          for (const e of lista.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+        }).observe({type: 'layout-shift', buffered: true});"""
+    )
+    pagina.goto(servidor + ruta)
+    pagina.evaluate("document.fonts.ready")
+    pagina.wait_for_timeout(300)
+
+    cls = pagina.evaluate("window.__cls")
+    fuentes = pagina.evaluate("[...document.fonts].filter(f => f.status === 'loaded').map(f => f.weight)")
+    pagina.close()
+
+    assert cls < 0.1  # umbral «bueno» de Core Web Vitals
+    assert "400" in fuentes  # la fuente autoalojada se cargó
