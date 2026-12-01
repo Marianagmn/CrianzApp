@@ -169,3 +169,19 @@ def test_la_configuracion_es_inmutable():
     with pytest.raises(AttributeError):
         config.debug = True  # type: ignore[misc]
     assert isinstance(config, Configuracion)
+
+
+# --- Proxies ----------------------------------------------------------------
+
+
+def test_por_defecto_no_se_confia_en_ningun_proxy():
+    assert cargar_configuracion(variables()).proxies_confiables == 0
+
+
+def test_proxies_confiables_explicitos():
+    assert cargar_configuracion(variables(CRIANZAPP_PROXIES_CONFIABLES="1")).proxies_confiables == 1
+
+
+@pytest.mark.parametrize("valor", ["-1", "uno", "4", "1.5"])
+def test_proxies_confiables_invalidos_se_rechazan(valor):
+    assert "CRIANZAPP_PROXIES_CONFIABLES" in problemas(CRIANZAPP_PROXIES_CONFIABLES=valor)

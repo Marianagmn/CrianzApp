@@ -15,6 +15,7 @@ from crianzapp.config import Configuracion, cargar_configuracion
 from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
 from crianzapp.presentation import registrar as registrar_presentacion
 from crianzapp.presentation.salud import registrar as registrar_salud
+from crianzapp.presentation.seguridad import registrar as registrar_seguridad
 
 CLAVE_CONFIGURACION = "crianzapp.configuracion"
 
@@ -33,6 +34,7 @@ def create_app(configuracion: Configuracion | None = None) -> Flask:
     app.extensions[CLAVE_CONFIGURACION] = configuracion
 
     registrar_salud(app)
+    registrar_seguridad(app, configuracion)  # cabeceras, CSP, CSRF
     registrar_base_de_datos(app, configuracion.database_url)  # no conecta todavía
     registrar_presentacion(app)  # capa de presentación (Mariana)
     _registrar_comandos(app)

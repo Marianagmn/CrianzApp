@@ -9,6 +9,7 @@ Variables (ver `.env.example`):
     SECRET_KEY          al menos 32 caracteres, generada por cada persona
     DATABASE_URL        postgresql://… o postgresql+psycopg://…
     CRIANZAPP_DEBUG     true | false (por defecto false; prohibido en staging y producción)
+    CRIANZAPP_PROXIES_CONFIABLES  cuántos proxies reenvían la petición (0 por defecto; 1 en Railway)
 
 Solo la composición de la aplicación (`create_app`) lee esta configuración.
 Las capas `domain` y `application` no leen variables de entorno ni secretos.
@@ -26,6 +27,7 @@ LONGITUD_MINIMA_SECRETO = 32
 # Valores de ejemplo o triviales que nunca deben usarse como clave, en ningún entorno.
 SECRETOS_TRIVIALES = frozenset({"changeme", "change-me", "cambiar", "cambiame", "secret", "secreto", "dev", "test"})
 ESQUEMAS_BD = frozenset({"postgresql", "postgresql+psycopg"})
+MAXIMO_PROXIES = 3
 VERDADERO = frozenset({"1", "true", "si", "sí", "yes"})
 FALSO = frozenset({"", "0", "false", "no"})
 
@@ -56,6 +58,8 @@ class Configuracion:
     secret_key: str = field(repr=False)
     database_url: str = field(repr=False)
     debug: bool = False
+    # Proxies delante de la app cuyas cabeceras X-Forwarded-* se aceptan. Con 0 no se confía en ninguna.
+    proxies_confiables: int = 0
 
     @property
     def database_url_sin_credenciales(self) -> str:
@@ -97,13 +101,16 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
     secret_key = variables.get("SECRET_KEY", "")
     _validar_secreto(secret_key, problemas)
     database_url = _validar_url_bd(variables.get("DATABASE_URL", ""), entorno, problemas)
+    proxies = _leer_proxies(variables, problemas)
 
     if entorno is not None and entorno.usa_https and debug:
         problemas.append(f"CRIANZAPP_DEBUG no puede estar activo en {entorno.value}.")
 
     if problemas or entorno is None:
         raise ConfiguracionInvalida(problemas)
-    return Configuracion(entorno=entorno, secret_key=secret_key, database_url=database_url, debug=debug)
+    return Configuracion(
+        entorno=entorno, secret_key=secret_key, database_url=database_url, debug=debug, proxies_confiables=proxies
+    )
 
 
 def cargar_url_base_de_datos(variables: Mapping[str, str] | None = None) -> str:
@@ -138,6 +145,14 @@ def _leer_booleano(variables: Mapping[str, str], nombre: str, problemas: list[st
     if valor not in FALSO:
         problemas.append(f"{nombre} debe ser true o false.")
     return False
+
+
+def _leer_proxies(variables: Mapping[str, str], problemas: list[str]) -> int:
+    valor = variables.get("CRIANZAPP_PROXIES_CONFIABLES", "0").strip() or "0"
+    if not valor.isdigit() or int(valor) > MAXIMO_PROXIES:
+        problemas.append(f"CRIANZAPP_PROXIES_CONFIABLES debe ser un entero entre 0 y {MAXIMO_PROXIES}.")
+        return 0
+    return int(valor)
 
 
 def _validar_secreto(secreto: str, problemas: list[str]) -> None:
