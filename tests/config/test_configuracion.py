@@ -152,7 +152,23 @@ def test_repr_y_url_segura_no_muestran_secretos():
     for texto in (repr(config), str(config), config.database_url_sin_credenciales):
         assert CLAVE not in texto
         assert CONTRASENA not in texto
-    assert ":***@" in config.database_url_sin_credenciales
+        assert "crianzapp_app" not in texto  # tampoco el usuario
+    assert config.database_url_sin_credenciales == "postgresql+psycopg://localhost:5432/crianzapp"
+
+
+def test_la_descripcion_de_la_base_no_incluye_parametros():
+    config = cargar_configuracion(variables(DATABASE_URL=URL + "?sslmode=require&application_name=crianzapp"))
+
+    assert config.database_url_sin_credenciales == "postgresql+psycopg://localhost:5432/crianzapp"
+
+
+@pytest.mark.parametrize("parametro", ["password", "sslpassword", "PASSWORD"])
+def test_contrasenas_en_los_parametros_de_la_url_se_rechazan(parametro):
+    secreto = "sintetico-en-parametro"
+    mensaje = problemas(DATABASE_URL=f"postgresql://crianzapp_app@localhost:5432/crianzapp?{parametro}={secreto}")
+
+    assert "no debe llevar contraseñas en sus parámetros" in mensaje
+    assert secreto not in mensaje
 
 
 def test_los_errores_no_muestran_valores():
