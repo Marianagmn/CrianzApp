@@ -10,6 +10,10 @@
 # Web: app factory, blueprints y plantillas Jinja (S2)
 flask
 
+# Seguridad web (S2): cabeceras y CSP con Flask-Talisman; CSRF con Flask-WTF.
+flask-talisman
+flask-wtf
+
 # Persistencia (S2): PostgreSQL 16 con SQLAlchemy 2, controlador psycopg 3
 # (binario, sin compilar libpq) y migraciones versionadas con Alembic.
 sqlalchemy
