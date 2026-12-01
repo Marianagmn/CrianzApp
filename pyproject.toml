@@ -23,6 +23,8 @@ allowed-confusables = ["–", "‹", "›"]
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
+# El paquete vive en src/ (layout src); así las pruebas lo importan sin instalarlo.
+pythonpath = ["src"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 xfail_strict = true
 markers = [

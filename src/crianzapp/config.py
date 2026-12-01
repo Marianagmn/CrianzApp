@@ -1,0 +1,170 @@
+"""Configuración por entorno, validada al arranque.
+
+Falla cerrada: si algo falta o es inseguro, la aplicación no arranca y el
+error dice qué variable revisar, nunca su valor.
+
+Variables (ver `.env.example`):
+
+    CRIANZAPP_ENTORNO   desarrollo | pruebas | staging | produccion (obligatoria)
+    SECRET_KEY          al menos 32 caracteres, generada por cada persona
+    DATABASE_URL        postgresql://… o postgresql+psycopg://…
+    CRIANZAPP_DEBUG     true | false (por defecto false; prohibido en staging y producción)
+
+Solo la composición de la aplicación (`create_app`) lee esta configuración.
+Las capas `domain` y `application` no leen variables de entorno ni secretos.
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from enum import StrEnum
+from urllib.parse import SplitResult, urlsplit, urlunsplit
+
+LONGITUD_MINIMA_SECRETO = 32
+# Valores de ejemplo o triviales que nunca deben usarse como clave, en ningún entorno.
+SECRETOS_TRIVIALES = frozenset({"changeme", "change-me", "cambiar", "cambiame", "secret", "secreto", "dev", "test"})
+ESQUEMAS_BD = frozenset({"postgresql", "postgresql+psycopg"})
+VERDADERO = frozenset({"1", "true", "si", "sí", "yes"})
+FALSO = frozenset({"", "0", "false", "no"})
+
+
+class Entorno(StrEnum):
+    DESARROLLO = "desarrollo"
+    PRUEBAS = "pruebas"
+    STAGING = "staging"
+    PRODUCCION = "produccion"
+
+    @property
+    def usa_https(self) -> bool:
+        """Staging y producción se sirven solo por HTTPS; desarrollo y pruebas, por HTTP local."""
+        return self in (Entorno.STAGING, Entorno.PRODUCCION)
+
+
+class ConfiguracionInvalida(Exception):
+    """Reúne todos los problemas encontrados. Los mensajes nombran variables, nunca valores."""
+
+    def __init__(self, problemas: list[str]) -> None:
+        self.problemas = problemas
+        super().__init__("La configuración no es válida:\n- " + "\n- ".join(problemas))
+
+
+@dataclass(frozen=True)
+class Configuracion:
+    entorno: Entorno
+    secret_key: str = field(repr=False)
+    database_url: str = field(repr=False)
+    debug: bool = False
+
+    @property
+    def database_url_sin_credenciales(self) -> str:
+        """La URL de la base con la contraseña oculta, para logs y mensajes."""
+        return _ocultar_contrasena(urlsplit(self.database_url))
+
+    @property
+    def nombre_cookie_sesion(self) -> str:
+        # El prefijo __Host- exige Secure, Path=/ y sin Domain: solo es válido con HTTPS.
+        return "__Host-crianzapp" if self.entorno.usa_https else "crianzapp"
+
+    def para_flask(self) -> dict[str, object]:
+        """Las claves de `app.config` que dependen del entorno."""
+        return {
+            "SECRET_KEY": self.secret_key,
+            "DEBUG": self.debug,
+            "TESTING": self.entorno is Entorno.PRUEBAS,
+            "PREFERRED_URL_SCHEME": "https" if self.entorno.usa_https else "http",
+            "SESSION_COOKIE_NAME": self.nombre_cookie_sesion,
+            "SESSION_COOKIE_SECURE": self.entorno.usa_https,
+            "SESSION_COOKIE_HTTPONLY": True,
+            "SESSION_COOKIE_SAMESITE": "Lax",
+        }
+
+    def __repr__(self) -> str:
+        return (
+            f"Configuracion(entorno={self.entorno.value!r}, debug={self.debug!r}, "
+            f"database_url={self.database_url_sin_credenciales!r})"
+        )
+
+
+def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configuracion:
+    """Lee y valida la configuración. Sin argumento, usa `os.environ`."""
+    variables = os.environ if variables is None else variables
+    problemas: list[str] = []
+
+    entorno = _leer_entorno(variables, problemas)
+    debug = _leer_booleano(variables, "CRIANZAPP_DEBUG", problemas)
+    secret_key = variables.get("SECRET_KEY", "")
+    _validar_secreto(secret_key, problemas)
+    database_url = _validar_url_bd(variables.get("DATABASE_URL", ""), entorno, problemas)
+
+    if entorno is not None and entorno.usa_https and debug:
+        problemas.append(f"CRIANZAPP_DEBUG no puede estar activo en {entorno.value}.")
+
+    if problemas or entorno is None:
+        raise ConfiguracionInvalida(problemas)
+    return Configuracion(entorno=entorno, secret_key=secret_key, database_url=database_url, debug=debug)
+
+
+def _leer_entorno(variables: Mapping[str, str], problemas: list[str]) -> Entorno | None:
+    valor = variables.get("CRIANZAPP_ENTORNO", "").strip()
+    if not valor:
+        problemas.append("Falta CRIANZAPP_ENTORNO (desarrollo, pruebas, staging o produccion).")
+        return None
+    try:
+        return Entorno(valor)
+    except ValueError:
+        problemas.append("CRIANZAPP_ENTORNO no es válido: debe ser desarrollo, pruebas, staging o produccion.")
+        return None
+
+
+def _leer_booleano(variables: Mapping[str, str], nombre: str, problemas: list[str]) -> bool:
+    valor = variables.get(nombre, "").strip().lower()
+    if valor in VERDADERO:
+        return True
+    if valor not in FALSO:
+        problemas.append(f"{nombre} debe ser true o false.")
+    return False
+
+
+def _validar_secreto(secreto: str, problemas: list[str]) -> None:
+    if not secreto.strip():
+        problemas.append('Falta SECRET_KEY. Genera una con: python -c "import secrets; print(secrets.token_hex(32))"')
+    elif len(secreto) < LONGITUD_MINIMA_SECRETO:
+        problemas.append(f"SECRET_KEY es demasiado corta: necesita al menos {LONGITUD_MINIMA_SECRETO} caracteres.")
+    elif secreto.lower() in SECRETOS_TRIVIALES or len(set(secreto)) < 8 or secreto.lower().startswith("cambiar"):
+        problemas.append("SECRET_KEY es un valor de ejemplo o trivial: genera una clave aleatoria.")
+
+
+def _validar_url_bd(url: str, entorno: Entorno | None, problemas: list[str]) -> str:
+    if not url.strip():
+        problemas.append("Falta DATABASE_URL (postgresql+psycopg://usuario:contraseña@host:5432/base).")
+        return ""
+    try:
+        partes = urlsplit(url)
+        _ = partes.port  # valida el puerto: lanza ValueError si no es un número
+    except ValueError:
+        problemas.append("DATABASE_URL no es una URL válida.")
+        return ""
+    if partes.scheme not in ESQUEMAS_BD:
+        problemas.append("DATABASE_URL debe usar postgresql:// o postgresql+psycopg://.")
+        return ""
+    base = partes.path.lstrip("/")
+    if not partes.hostname or not base:
+        problemas.append("DATABASE_URL debe incluir el host y el nombre de la base.")
+        return ""
+    if entorno is Entorno.PRUEBAS and not ("prueba" in base or "test" in base):
+        # Las pruebas crean y borran datos: nunca deben apuntar a una base real por accidente.
+        problemas.append("En el entorno pruebas, el nombre de la base debe contener «prueba» o «test».")
+    # Un solo controlador para toda la app: psycopg 3.
+    return urlunsplit(partes._replace(scheme="postgresql+psycopg"))
+
+
+def _ocultar_contrasena(partes: SplitResult) -> str:
+    if partes.password is None:
+        return urlunsplit(partes)
+    usuario = partes.username or ""
+    servidor = partes.hostname or ""
+    if partes.port:
+        servidor = f"{servidor}:{partes.port}"
+    return urlunsplit(partes._replace(netloc=f"{usuario}:***@{servidor}"))
