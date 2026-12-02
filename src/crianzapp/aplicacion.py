@@ -26,7 +26,7 @@ from crianzapp.application.content.biblioteca import Biblioteca
 from crianzapp.application.dashboard.metricas import FuenteTablero
 from crianzapp.application.identity.cuentas import Identidad
 from crianzapp.application.privacy.consentimiento import Consentimiento
-from crianzapp.config import Configuracion, Entorno, cargar_configuracion
+from crianzapp.config import Configuracion, ConfiguracionInvalida, Entorno, cargar_configuracion
 from crianzapp.infrastructure.credenciales import Argon2id, CorreoSintetico
 from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
 from crianzapp.infrastructure.db.asistente import TurnosPostgres
@@ -84,6 +84,14 @@ def create_app(
     entre aplicaciones, así que las pruebas pueden crear varias.
     """
     configuracion = configuracion or cargar_configuracion()
+    _exigir_entorno_aislado(
+        configuracion.entorno,
+        asistente=asistente is not None,
+        tablero=tablero is not None,
+        simulador=simulador,
+        muro=muro is not None,
+        booster=booster is not None,
+    )
 
     # El nombre del paquete hace que Flask use crianzapp/templates y crianzapp/static.
     app = Flask("crianzapp")
@@ -164,6 +172,36 @@ def create_app(
         registrar_tablero(app, tablero)
     _registrar_comandos(app)
     return app
+
+
+# Piezas que hoy solo se pueden inyectar en desarrollo y pruebas, con datos sintéticos o
+# agentes simulados, porque aún les faltan controles de seguridad (docs/plan/estado.md,
+# «Funcionalidades deshabilitadas»). Cada semana que implemente sus controles retira su
+# entrada de aquí, con pruebas, en el mismo PR.
+PENDIENTES_DE_CONTROLES: Final = {
+    "asistente": "S6: rate limit, cuota, redacción, lista blanca de salida, timeouts y circuit breaker",
+    "tablero": "S8: autorización por rol, cohorte y asignación, y auditoría de la vista individual",
+    "simulador": "S11: red-team, límite de memoria y atomicidad del estado por sesión",
+    "muro": "S13: API, moderación, reportes y rate limit",
+    "booster": "S13: enlaces HMAC con expiración, opt-in por canal y token fuera de los logs",
+}
+
+
+def _exigir_entorno_aislado(entorno: Entorno, **solicitadas: bool) -> None:
+    """Falla cerrado si staging o producción reciben una pieza sin sus controles.
+
+    Gunicorn usa `create_app()` sin argumentos, así que hoy ninguna se registra allí; esta
+    guarda evita que una inyección accidental (o un script de demo mal apuntado) la exponga.
+    """
+    if entorno in (Entorno.DESARROLLO, Entorno.PRUEBAS):
+        return
+    problemas = [
+        f"{nombre}: no se habilita en {entorno.value} hasta {PENDIENTES_DE_CONTROLES[nombre]}."
+        for nombre, pedida in solicitadas.items()
+        if pedida
+    ]
+    if problemas:
+        raise ConfiguracionInvalida(problemas)
 
 
 def configuracion_de(app: Flask) -> Configuracion:

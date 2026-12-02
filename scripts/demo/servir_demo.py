@@ -10,7 +10,9 @@ contiene «prueba». Además:
     python scripts/demo/servir_demo.py --base postgresql+psycopg://usuario:clave@127.0.0.1:5432/crianzapp_demo_prueba
 
 Solo escucha en 127.0.0.1. No sirve para staging ni producción: la configuración
-de `pruebas` lo impide (nombre de la base) y las invitaciones exigen example.com.
+de `pruebas` lo impide (nombre de la base), la base debe estar en esta máquina
+(127.0.0.1, localhost o ::1) y las invitaciones exigen example.com. Los enlaces y
+códigos que imprime son sintéticos y de un solo uso: no se pegan en issues ni PR.
 """
 
 from __future__ import annotations
@@ -24,6 +26,23 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "src"))
 
+HOSTS_LOCALES = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+def comprobar_base_local(url: str) -> None:
+    """La demo migra y siembra datos sintéticos: nunca contra una base de otra máquina."""
+    from urllib.parse import urlsplit
+
+    entorno = os.environ.get("CRIANZAPP_ENTORNO", "").strip().lower()
+    if entorno in ("staging", "produccion"):
+        raise SystemExit(f"servir_demo no se ejecuta con CRIANZAPP_ENTORNO={entorno}.")
+    try:
+        host = urlsplit(url).hostname
+    except ValueError:
+        host = None
+    if host not in HOSTS_LOCALES:
+        raise SystemExit("La base de la demo debe estar en esta máquina (127.0.0.1, localhost o ::1).")
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Servidor local de demo con datos sintéticos.")
@@ -31,6 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--puerto", type=int, default=5000)
     parser.add_argument("--invitaciones", type=int, default=3)
     args = parser.parse_args(argv)
+    comprobar_base_local(args.base)
 
     from alembic import command
     from alembic.config import Config
