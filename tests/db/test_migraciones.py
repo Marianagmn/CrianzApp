@@ -14,6 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
+CABEZA = "0002"
 
 
 def _motor(url):
@@ -39,8 +40,8 @@ def _revision_aplicada(url):
         return conexion.execute(text("SELECT version_num FROM alembic_version")).scalar_one_or_none()
 
 
-def test_hay_una_sola_cabeza_y_es_la_linea_base(alembic):
-    assert ScriptDirectory.from_config(alembic).get_heads() == ["0001"]
+def test_hay_una_sola_cabeza(alembic):
+    assert ScriptDirectory.from_config(alembic).get_heads() == [CABEZA]
 
 
 def test_upgrade_head_desde_base_vacia(alembic, url_postgres):
@@ -48,11 +49,11 @@ def test_upgrade_head_desde_base_vacia(alembic, url_postgres):
 
     command.upgrade(alembic, "head")
 
-    assert _revision_aplicada(url_postgres) == "0001"
+    assert _revision_aplicada(url_postgres) == CABEZA
 
 
 def test_la_linea_base_no_crea_tablas_de_negocio(alembic, url_postgres):
-    command.upgrade(alembic, "head")
+    command.upgrade(alembic, "0001")
     with _motor(url_postgres).connect() as conexion:
         assert set(inspect(conexion).get_table_names()) == {"alembic_version"}
 
@@ -63,7 +64,7 @@ def test_downgrade_y_upgrade_son_reversibles(alembic, url_postgres):
     assert _revision_aplicada(url_postgres) is None
 
     command.upgrade(alembic, "head")
-    assert _revision_aplicada(url_postgres) == "0001"
+    assert _revision_aplicada(url_postgres) == CABEZA
 
 
 def test_sql_sin_conexion(alembic, capsys):
@@ -87,7 +88,7 @@ def test_si_otro_proceso_migra_se_espera_un_tiempo_acotado(alembic, url_postgres
     finally:
         otro.close()
     command.upgrade(alembic, "head")  # liberado el bloqueo, migra normalmente
-    assert _revision_aplicada(url_postgres) == "0001"
+    assert _revision_aplicada(url_postgres) == CABEZA
 
 
 @pytest.fixture
@@ -109,7 +110,7 @@ def versiones_con_una_migracion_rota(tmp_path):
 def test_una_migracion_que_falla_hace_rollback_y_libera_el_bloqueo(
     alembic, url_postgres, versiones_con_una_migracion_rota
 ):
-    command.upgrade(alembic, "head")
+    command.upgrade(alembic, "0001")
     alembic.set_main_option("version_locations", str(versiones_con_una_migracion_rota))
 
     with pytest.raises(RuntimeError, match="fallo original de la migración"):  # el error original no se tapa
@@ -122,22 +123,6 @@ def test_una_migracion_que_falla_hace_rollback_y_libera_el_bloqueo(
 
 
 # --- Permisos del rol de la aplicación --------------------------------------
-
-
-@pytest.fixture
-def rol_app(url_postgres):
-    """El rol crianzapp_app, creado solo para la prueba si el servidor no lo tiene."""
-    motor = create_engine(url_postgres, isolation_level="AUTOCOMMIT", poolclass=pool.NullPool)
-    with motor.connect() as conexion:
-        existia = conexion.execute(text("SELECT 1 FROM pg_roles WHERE rolname = 'crianzapp_app'")).scalar()
-        if not existia:
-            conexion.execute(text("CREATE ROLE crianzapp_app NOLOGIN"))
-    yield "crianzapp_app"
-    with motor.connect() as conexion:
-        if conexion.execute(text("SELECT to_regclass('alembic_version')")).scalar():
-            conexion.execute(text("REVOKE ALL ON TABLE alembic_version FROM crianzapp_app"))
-        if not existia:
-            conexion.execute(text("DROP ROLE crianzapp_app"))
 
 
 def test_la_app_solo_puede_leer_la_version_del_esquema(alembic, url_postgres, rol_app):

@@ -1,0 +1,69 @@
+"""Historial de consentimiento en PostgreSQL."""
+
+from uuid import UUID, uuid4
+
+from sqlalchemy import Connection, Engine, text
+
+from crianzapp.application.privacy.consentimiento import CuentaNoDisponible, Eleccion, Finalidad, VersionNoVigente
+
+
+def elecciones(conn: Connection, account: UUID) -> list[Eleccion]:
+    rows = conn.execute(
+        text("""
+        SELECT v.purpose, v.version, v.text_ref, v.draft,
+               coalesce(r.version = v.version AND r.accepted, false) AS accepted
+        FROM consent_version v
+        LEFT JOIN LATERAL (
+            SELECT version, accepted FROM consent_record
+            WHERE account_id = :account AND purpose = v.purpose
+            ORDER BY position DESC LIMIT 1
+        ) r ON true
+        WHERE v.current_version ORDER BY v.purpose
+        """),
+        {"account": account},
+    )
+    return [Eleccion(Finalidad(r.purpose), r.version, r.text_ref, r.draft, r.accepted) for r in rows]
+
+
+class ConsentimientosPostgres:
+    def __init__(self, engine: Engine) -> None:
+        self.engine = engine
+
+    def choices(self, account: UUID) -> list[Eleccion]:
+        with self.engine.connect() as conn:
+            return elecciones(conn, account)
+
+    def record(self, account: UUID, purpose: Finalidad, version: str, accepted: bool, channel: str) -> None:
+        params = {"account": account, "purpose": purpose.value, "version": version}
+        with self.engine.begin() as conn:
+            owner = conn.execute(
+                text("""
+                SELECT id FROM identity_account
+                WHERE id = :account AND active AND verified_at IS NOT NULL FOR UPDATE
+                """),
+                params,
+            ).scalar_one_or_none()
+            if owner is None:
+                raise CuentaNoDisponible
+            current = conn.execute(
+                text("""
+                SELECT version FROM consent_version WHERE purpose = :purpose AND current_version
+                """),
+                params,
+            ).scalar_one_or_none()
+            if current != version:
+                raise VersionNoVigente
+            conn.execute(
+                text("""
+                INSERT INTO consent_record (id, account_id, actor_id, purpose, version, accepted, channel)
+                SELECT :id, :account, :account, :purpose, :version, :accepted, :channel
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM (
+                        SELECT version, accepted FROM consent_record
+                        WHERE account_id = :account AND purpose = :purpose
+                        ORDER BY position DESC LIMIT 1
+                    ) last WHERE last.version = :version AND last.accepted = :accepted
+                )
+                """),
+                {**params, "id": uuid4(), "accepted": accepted, "channel": channel},
+            )

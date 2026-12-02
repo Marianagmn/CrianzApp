@@ -10,7 +10,7 @@ import os
 import secrets
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import create_engine, pool, text
 
 from crianzapp import create_app
 from crianzapp.config import cargar_configuracion
@@ -31,7 +31,7 @@ def servidor_postgres():
 
 
 @pytest.fixture(scope="session")
-def url_postgres(servidor_postgres):
+def url_postgres(servidor_postgres, rol_app):
     """URL de una base creada para esta ejecución y borrada al terminar."""
     nombre, url = crear_base_desechable(servidor_postgres)
     yield url
@@ -61,3 +61,18 @@ def tabla_de_prueba(app):
     with motor.begin() as conexion:
         asegurar_desechable(conexion)
         conexion.execute(text("DROP TABLE prueba_transacciones"))
+
+
+@pytest.fixture(scope="session")
+def rol_app(servidor_postgres):
+    """El rol crianzapp_app, creado solo para la prueba si el servidor no lo tiene."""
+    motor = create_engine(servidor_postgres, isolation_level="AUTOCOMMIT", poolclass=pool.NullPool)
+    with motor.connect() as conexion:
+        existia = conexion.execute(text("SELECT 1 FROM pg_roles WHERE rolname = 'crianzapp_app'")).scalar()
+        if not existia:
+            conexion.execute(text("CREATE ROLE crianzapp_app NOLOGIN"))
+    yield "crianzapp_app"
+    if not existia:
+        with motor.connect() as conexion:
+            conexion.execute(text("DROP ROLE crianzapp_app"))
+    motor.dispose()

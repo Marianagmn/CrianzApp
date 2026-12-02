@@ -14,11 +14,18 @@ from typing import cast
 import click
 from flask import Flask
 
-from crianzapp.config import Configuracion, cargar_configuracion
+from crianzapp.application.identity.cuentas import Identidad
+from crianzapp.application.privacy.consentimiento import Consentimiento
+from crianzapp.config import Configuracion, Entorno, cargar_configuracion
+from crianzapp.infrastructure.credenciales import Argon2id, CorreoSintetico
 from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
+from crianzapp.infrastructure.db.consentimiento import ConsentimientosPostgres
+from crianzapp.infrastructure.db.identidad import IdentidadPostgres
 from crianzapp.presentation import registrar as registrar_presentacion
+from crianzapp.presentation.auth import registrar as registrar_identidad
 from crianzapp.presentation.salud import registrar as registrar_salud
 from crianzapp.presentation.seguridad import registrar as registrar_seguridad
+from crianzapp.presentation.trazabilidad import registrar as registrar_trazabilidad
 
 CLAVE_CONFIGURACION = "crianzapp.configuracion"
 
@@ -41,8 +48,25 @@ def create_app(configuracion: Configuracion | None = None) -> Flask:
     app.extensions[CLAVE_CONFIGURACION] = configuracion
 
     registrar_salud(app)
+    registrar_trazabilidad(app)
     registrar_seguridad(app, configuracion)  # cabeceras, CSP, CSRF
-    registrar_base_de_datos(app, configuracion.database_url)  # no conecta todavía
+    base = registrar_base_de_datos(app, configuracion.database_url)
+    cuentas = IdentidadPostgres(base.motor)
+    synthetic = configuracion.entorno is Entorno.PRUEBAS
+    correo = CorreoSintetico("http://localhost") if synthetic else None
+    if correo is not None:
+        app.extensions["crianzapp.correo_sintetico"] = correo
+    identidad = Identidad(cuentas, Argon2id(), correo, configuracion.sesion_absoluta)
+    consentimiento = Consentimiento(ConsentimientosPostgres(base.motor), synthetic=synthetic)
+    registrar_identidad(
+        app,
+        identidad,
+        cuentas,
+        consentimiento,
+        configuracion.sesion_inactividad,
+        configuracion.limite_ip,
+        configuracion.intentos_progresivos,
+    )
     registrar_presentacion(app)  # capa de presentación (Mariana)
     _registrar_comandos(app)
     return app
