@@ -59,7 +59,7 @@ Recoge las semanas 1 a 16 del [plan](docs/plan/plan-de-trabajo.md). El estado de
 
 ### Integración y estabilización (S4–S16)
 
-- PR de integración único con #37 y #39–#52 ([registro](docs/plan/integracion-s4-s16.md)).
+- PR de integración único #53 con #37 y #39–#52 ([registro](docs/plan/integracion-s4-s16.md)).
 - E2E: la fuente ya no provoca saltos de diseño (`font-display: optional` y precarga de ambos pesos).
 - Prueba de usabilidad reproducible con una fixture inventada versionada.
 - Asistente, tablero, simulador, muro y booster no arrancan en staging ni producción hasta tener sus controles; el servidor de demo solo acepta una base local.
