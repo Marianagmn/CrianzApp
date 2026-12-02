@@ -4,7 +4,7 @@
 
 **Monolito modular Flask**, organizado en presentación, aplicación, dominio e infraestructura, desplegado inicialmente como una unidad web y una base de datos relacional PostgreSQL. Los módulos deben tener límites de importación y servicios pequeños por caso de uso. Evitar microservicios: el equipo, la tesis y el alcance MVP no justifican la complejidad operativa distribuida. El RAG puede ejecutarse dentro de un adaptador modular inicialmente, con tareas de indexación fuera de la petición web.
 
-Este es un objetivo, no una descripción del código actual. El código actual mezcla ruta, instancia y composición del RAG en `main.py`; no implementa estas capas. El árbol siguiente es el estado final de destino incremental. No requiere mover todo de una vez: primero crear pruebas de contrato y aplicar extracción vertical por módulo.
+Este árbol describe el objetivo original de octubre. En ese corte, el prototipo mezclaba ruta, instancia y composición del RAG en `main.py`. El árbol de implementación figura en §3.1. No requiere mover todo de una vez: primero crear pruebas de contrato y aplicar extracción vertical por módulo.
 
 ## 2. Capas y dependencias permitidas
 
@@ -57,9 +57,9 @@ tests/
 
 El paquete puede empezar bajo `src/` aprovechando el layout actual. La inclusión de componentes no implica construir todo en MVP. No se crean clases “Manager” universales, repositorios genéricos mágicos ni objetos que concentren el proceso completo.
 
-### 3.1 Árbol real al cierre de S2 (diciembre de 2026)
+### 3.1 Árbol implementado en S3–S4
 
-El árbol de arriba es la propuesta de octubre y se conserva como referencia. Este es el código que existe. ✅ existe · 🔜 llega en la semana indicada.
+El árbol de arriba es la propuesta de octubre y se conserva como referencia. El árbol de implementación para la integración de S3–S4 es el siguiente.
 
 ```text
 src/crianzapp/
@@ -71,18 +71,25 @@ src/crianzapp/
     publico/                  inicio, marco TBRI (RC-01) y transparencia (RC-04) ✅
     salud.py                  /health/live y /health/ready ✅
     seguridad.py              Talisman (CSP con nonce, HSTS, cabeceras), CSRF, proxies por red, hosts permitidos ✅
-    auth/ web/ api/v1/        🔜 S3 en adelante
+    auth/                     rutas API, integración Jinja y sesiones opacas
+    authz.py                  decorador y rutas privadas del estudio
+    trazabilidad.py           correlación y errores uniformes
   application/
     assistant/                agente del Avance 3 detrás de puertos (M1, no activo) ✅
-    identity/ privacy/ …      🔜 S3–S4
+    identity/ privacy/       ciclo de cuenta y consentimiento
+    authorization/ audit/    acceso al estudio, onboarding y eventos estructurados
   domain/
     safety/                   clasificación de riesgo (M1) ✅
+    identity/ authorization/  cuenta, roles, grants y alcance
   infrastructure/
     db/                       motor SQLAlchemy 2 + psycopg 3, sesión por petición, Base, versión del esquema en /ready ✅
+    credenciales.py          Argon2id y buzón sintético
+    esquema_onboarding.py   carga de YAML controlado por el equipo
     knowledge/ llm/ web/      índice, Groq y Tavily (M1; no se cargan al crear la app) ✅
   sinteticos/                 generador de datos sintéticos ✅
   templates/ static/          layout, componentes, errores, CSS y fuentes (Mariana) ✅
-migrations/                   Alembic; 0001 = línea base sin tablas (la app solo lee alembic_version) ✅
+migrations/                   0001 línea base · 0002 identidad · 0002a evidencia de consentimiento
+                              0003 estudio · 0004 integra las revisiones existentes y ajusta permisos
 compose.yaml, Dockerfile      PostgreSQL 16, migraciones y app con Gunicorn ✅
 docker/postgres/initdb/       roles separados: migraciones (dueño del esquema) y app (permisos tabla por tabla) ✅
 ```
@@ -157,6 +164,10 @@ No se propone entidad `ChildProfile` con nombre/fecha de nacimiento ni puntuaci�
 ## 8. Contratos de API propuestos
 
 Prefijo `/api/v1`; JSON UTF-8; fechas RFC 3339 UTC; UUID; esquema OpenAPI versionado en implementación; errores uniformes `{ "error": {"code":"...", "message":"...", "request_id":"..."}}`. Nunca incluir stack traces, datos de otros participantes ni detalle que permita enumeración. Autenticación preferida para la propia UI: sesión segura same-site + CSRF para operaciones mutativas; bearer token solo si existe cliente no navegador y con gestión específica. `Idempotency-Key` en operaciones de escritura externas/reintento.
+
+Los contratos activos de [S3](../seguridad/autenticacion.md) y
+[S4](../seguridad/integracion-estudio.md) detallan el estado de integración.
+El [contrato OpenAPI](openapi-s3-s4.yaml) describe las rutas privadas y de cuenta.
 
 | Método/ruta | Actor | Solicitud/respuesta conceptual | Validación/permiso |
 |---|---|---|---|

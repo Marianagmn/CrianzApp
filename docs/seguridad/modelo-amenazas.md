@@ -384,3 +384,16 @@ Estas propuestas de Julián quedan aceptadas solo cuando Mariana y Julián las a
 - Cada control 📋 se vuelve un issue con la plantilla [`control-seguridad`](../../.github/ISSUE_TEMPLATE/control-seguridad.md) en su semana, enlazando el R-xx.
 - Al fusionar el PR de un control, se cambia su estado en §11.2 en ese mismo PR.
 - Los hallazgos de los pentests entran como R-xx nuevos o actualizan la valoración de los existentes.
+
+## Controles introducidos en S3 y S4
+
+- Las credenciales usan Argon2id y el login combina presupuesto por IP,
+  correo y pareja con demoras progresivas temporales. Los bloqueos
+  distribuidos pueden afectar temporalmente al titular bajo abuso sostenido.
+- Las sesiones autenticadas se verifican en PostgreSQL y se revocan al
+  salir, cambiar credencial o alterar grants. El ID opaco se guarda como hash.
+- Los accesos al estudio exigen grant, alcance y consentimiento vigente.
+  El enlace cuenta–estudio es de acceso restringido por funciones SQL.
+  Una intrusión con permisos elevados sobre la base sigue siendo un riesgo.
+- Auditoría y consentimiento son de solo inserción para el rol operativo.
+  Quedan pendientes la custodia del enlace, la retención y el rol lector.

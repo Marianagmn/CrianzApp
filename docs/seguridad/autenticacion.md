@@ -160,3 +160,7 @@ iniciar cualquier solicitud. El módulo quita el fragmento mediante
 envía solo en el cuerpo JSON. Las vistas sensibles conservan `no-store`
 y `no-referrer`. Los textos y el comportamiento visual corresponden a la
 integración de las plantillas de Mariana.
+
+La interfaz presenta `content` como texto con escapado de Jinja o
+`textContent` en JavaScript. Conserva los saltos de línea y evita
+transformar o concatenar otro texto bajo el mismo identificador de versión.

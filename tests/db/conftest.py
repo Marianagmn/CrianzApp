@@ -8,13 +8,16 @@ verde sin haber tocado PostgreSQL.
 
 import os
 import secrets
+from pathlib import Path
 
 import pytest
-from sqlalchemy import create_engine, pool, text
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import create_engine, event, pool, text
 
 from crianzapp import create_app
 from crianzapp.config import cargar_configuracion
-from crianzapp.infrastructure.db import base_de_datos
+from crianzapp.infrastructure.db import base_de_datos, crear_motor
 
 from .desechable import asegurar_desechable, borrar_base_desechable, crear_base_desechable, validar_servidor_de_pruebas
 
@@ -76,3 +79,38 @@ def rol_app(servidor_postgres):
         with motor.connect() as conexion:
             conexion.execute(text("DROP ROLE crianzapp_app"))
     motor.dispose()
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture
+def esquema_onboarding():
+    return None
+
+
+@pytest.fixture
+def catalogo_programa():
+    return None
+
+
+@pytest.fixture
+def identidad_app(url_postgres, variables, rol_app, monkeypatch, esquema_onboarding, catalogo_programa):
+    monkeypatch.setenv("DATABASE_URL", url_postgres)
+    monkeypatch.setenv("CRIANZAPP_ENTORNO", "pruebas")
+    admin = crear_motor(url_postgres)
+    cfg = Config(str(ROOT / "alembic.ini"))
+    command.upgrade(cfg, "head")
+    web = create_app(cargar_configuracion(variables), esquema=esquema_onboarding, catalogo_programa=catalogo_programa)
+    engine = base_de_datos(web).motor
+
+    @event.listens_for(engine, "connect")
+    def app_role(raw, _record):
+        with raw.cursor() as cursor:
+            cursor.execute("SET ROLE crianzapp_app")
+        raw.commit()
+
+    yield web, admin
+    engine.dispose()
+    command.downgrade(cfg, "0001")
+    admin.dispose()

@@ -16,7 +16,7 @@ CREATE ROLE crianzapp_migraciones LOGIN PASSWORD :'clave_migraciones';
 CREATE ROLE crianzapp_app LOGIN PASSWORD :'clave_app';
 
 REVOKE ALL ON DATABASE :"base" FROM PUBLIC;
-GRANT CONNECT, TEMPORARY ON DATABASE :"base" TO crianzapp_migraciones, crianzapp_app;
+GRANT CONNECT ON DATABASE :"base" TO crianzapp_migraciones, crianzapp_app;
 
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 ALTER SCHEMA public OWNER TO crianzapp_migraciones;
@@ -30,5 +30,5 @@ GRANT USAGE ON SCHEMA public TO crianzapp_app;
 -- Secuencias sí: USAGE permite que la app genere identificadores al insertar, sin poder
 -- reiniciarlas ni cambiarlas (eso exigiría UPDATE o ser dueño).
 ALTER DEFAULT PRIVILEGES FOR ROLE crianzapp_migraciones IN SCHEMA public
-  GRANT USAGE, SELECT ON SEQUENCES TO crianzapp_app;
+  GRANT USAGE ON SEQUENCES TO crianzapp_app;
 SQL

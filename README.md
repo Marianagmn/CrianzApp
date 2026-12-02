@@ -4,7 +4,7 @@ Plataforma web de apoyo a un programa de parentalidad basado en **TBRI®** (Inte
 
 Trabajo de grado de **Mariana Alejandra Gordillo Meneses** y **Julián David Cristancho Niño**.
 
-> **Estado:** semana 2 de 16 (núcleo seguro): **implementada y en revisión, todavía sin integrar en `main`**. Ya existen la app Flask con su configuración por entorno, PostgreSQL con migraciones, cabeceras de seguridad y CSP, las páginas públicas y el entorno con Docker. Todavía no hay cuentas, consentimiento ni asistente activo (llegan en S3–S6). Ver el [plan de trabajo](docs/plan/plan-de-trabajo.md).
+> **Estado:** S2 integrada. El backend de S3 y S4 está en revisión para la demo sintética, con integración de pantallas y catálogo pendiente. Ver el [plan de trabajo](docs/plan/plan-de-trabajo.md).
 >
 > **Datos:** solo datos sintéticos hasta contar con el aval de ética institucional. CrianzApp no es un servicio de diagnóstico ni de atención de crisis.
 
@@ -133,3 +133,15 @@ El resto se trabaja en carga compartida y equitativa; las reglas están en el [p
 ## Origen
 
 El asistente viene del repositorio `AsistenteCrianza` (avances 2 y 3 del curso de IA): RAG con evaluación Ragas y luego un agente con tool calling y búsqueda web controlada. Su incorporación está en el [plan de migración](docs/plan/migracion-chatbot.md).
+
+## Identidad y estudio
+
+El backend de S3 y S4 tiene contratos para integrar las plantillas Jinja,
+la caracterización y el catálogo del programa. Las pruebas usan cuentas
+`example.com`, PostgreSQL desechable y consentimiento marcado BORRADOR.
+
+- [Autenticación y consentimiento](docs/seguridad/autenticacion.md)
+- [Matriz de permisos y rutas](docs/seguridad/matriz-permisos.md)
+- [Integración de onboarding y cohortes](docs/seguridad/integracion-estudio.md)
+- [Auditoría de seguridad](docs/seguridad/auditoria.md)
+- [Diccionario de datos](docs/datos/diccionario.md)
