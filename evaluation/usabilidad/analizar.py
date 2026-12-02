@@ -10,8 +10,8 @@ Entrada: un CSV por sesión con una fila por participante (seudónimo U01…), s
 
     python evaluation/usabilidad/analizar.py datos/usabilidad.csv
 
-Los datos reales no se versionan (`data/` está en .gitignore). `ejemplo.csv` es inventado,
-solo para probar el script, y así lo indica su nombre.
+Los datos reales no se versionan (`data/` está en .gitignore). El ejemplo inventado que usan las pruebas
+está en `tests/instrumentos/fixtures/usabilidad_ejemplo.csv` (no proviene de ninguna persona).
 """
 
 from __future__ import annotations

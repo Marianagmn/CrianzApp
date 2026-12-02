@@ -54,7 +54,7 @@ T5 y T6 dependen de que el asistente y el simulador estén habilitados en el ent
 | T1 | | | | | |
 | … | | | | | |
 
-Los datos se pasan al CSV con el formato de `evaluation/usabilidad/ejemplo.csv`. **Ese archivo es inventado:** solo sirve para probar el script.
+Los datos se pasan al CSV con el formato de `tests/instrumentos/fixtures/usabilidad_ejemplo.csv`. **Ese archivo es inventado:** solo sirve para probar el script, y su cálculo a mano está en el README de esa carpeta.
 
 ## 6. Resultados
 
