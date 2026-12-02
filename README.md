@@ -4,7 +4,7 @@ Plataforma web de apoyo a un programa de parentalidad basado en **TBRI®** (Inte
 
 Trabajo de grado de **Mariana Alejandra Gordillo Meneses** y **Julián David Cristancho Niño**.
 
-> **Estado:** semana 1 de 16 (fundaciones). Aún no hay código de la aplicación; ver el [plan de trabajo](docs/plan/plan-de-trabajo.md).
+> **Estado:** semana 2 de 16 (núcleo seguro): **implementada y en revisión, todavía sin integrar en `main`**. Ya existen la app Flask con su configuración por entorno, PostgreSQL con migraciones, cabeceras de seguridad y CSP, las páginas públicas y el entorno con Docker. Todavía no hay cuentas, consentimiento ni asistente activo (llegan en S3–S6). Ver el [plan de trabajo](docs/plan/plan-de-trabajo.md).
 >
 > **Datos:** solo datos sintéticos hasta contar con el aval de ética institucional. CrianzApp no es un servicio de diagnóstico ni de atención de crisis.
 
@@ -23,7 +23,91 @@ Trabajo de grado de **Mariana Alejandra Gordillo Meneses** y **Julián David Cri
 
 ## Stack
 
-Python 3.12 · Flask 3 (monolito modular, Jinja) · PostgreSQL 16 + SQLAlchemy 2 + Alembic · Chroma + BM25 para el RAG · Groq (tool calling) · pytest + Playwright · CI con ruff, bandit, pip-audit, gitleaks y OWASP ZAP. Justificación en [ADR-001](docs/arquitectura/adr/ADR-001-monolito-flask.md) a [ADR-007](docs/arquitectura/adr/ADR-007-stack-y-herramientas.md).
+Python 3.12 · Flask 3 (monolito modular, Jinja) · PostgreSQL 16 + SQLAlchemy 2 + Alembic · Chroma + BM25 para el RAG · Groq (tool calling) · pytest + Playwright · CI con ruff, mypy, pytest (con PostgreSQL), Playwright y axe-core, bandit, pip-audit y gitleaks; OWASP ZAP se agrega en la semana 10 y todavía no corre. Justificación en [ADR-001](docs/arquitectura/adr/ADR-001-monolito-flask.md) a [ADR-007](docs/arquitectura/adr/ADR-007-stack-y-herramientas.md).
+
+## Ejecutar
+
+Requisitos: Docker con Compose v2, o Python 3.12 con [uv](https://docs.astral.sh/uv/) y un PostgreSQL 16.
+
+### Con Docker (recomendado)
+
+```bash
+cp .env.example .env && chmod 600 .env
+# Completa SECRET_KEY y las tres contraseñas de PostgreSQL. Cada una se genera con:
+#   python -c "import secrets; print(secrets.token_hex(32))"
+docker compose up --build
+```
+
+Abre <http://127.0.0.1:8000>. Compose levanta PostgreSQL 16 (sin puerto publicado), aplica las migraciones en un servicio que termina y arranca la app con Gunicorn, como un usuario sin privilegios y con el sistema de archivos de solo lectura. `docker compose down` la apaga y conserva la base (vive en el volumen `crianzapp_datos-postgres`).
+
+### Sin Docker
+
+Con el entorno de [CONTRIBUTING § Entorno local](CONTRIBUTING.md#entorno-local) y un PostgreSQL 16 propio, define en tu terminal `CRIANZAPP_ENTORNO`, `SECRET_KEY` y `DATABASE_URL` (ver `.env.example`) y:
+
+```bash
+alembic upgrade head                  # migraciones
+flask --app src/crianzapp verificar   # entorno, base (sin credenciales) y si está lista
+flask --app src/crianzapp run         # http://127.0.0.1:5000
+```
+
+### Configuración
+
+| Variable | Para qué |
+|---|---|
+| `CRIANZAPP_ENTORNO` | `desarrollo`, `pruebas`, `staging` o `produccion`. Obligatoria |
+| `SECRET_KEY` | Firma de cookies y tokens CSRF; al menos 32 caracteres aleatorios |
+| `DATABASE_URL` | `postgresql+psycopg://usuario:contraseña@host:5432/base` |
+| `CRIANZAPP_DEBUG` | `false` por defecto; prohibido en staging y producción |
+| `CRIANZAPP_PROXIES_CONFIABLES` | Proxies delante de la app (0 en local) |
+| `CRIANZAPP_PROXIES_REDES` | Redes (CIDR) de esos proxies; obligatoria si hay proxies |
+| `CRIANZAPP_HOSTS_PERMITIDOS` | Hosts que la app atiende; obligatoria en staging y producción (otro host: 400) |
+
+Si falta o es inválida alguna, la app no arranca y el mensaje dice qué variable revisar, nunca su valor.
+
+### Pruebas
+
+```bash
+python -m pytest                       # todo lo que se puede correr sin servicios externos
+python -m playwright install chromium  # una vez, para las E2E de accesibilidad y CSP
+```
+
+Las de PostgreSQL necesitan `CRIANZAPP_PRUEBAS_DATABASE_URL`, que apunta a un servidor de pruebas **local**: cada ejecución crea su propia base desechable y la borra al terminar (ver CONTRIBUTING). Sin esa variable se omiten con el motivo visible. En la CI corren contra PostgreSQL y Chromium reales. En todos lados se omiten las 16 pruebas que necesitan el corpus TBRI, que no se versiona (SUP-20).
+
+Alcance de las cifras de calidad: la cobertura (87 % al cierre de S2) se mide sobre el paquete `crianzapp`; mypy estricto revisa `domain/`, `application/` (salvo el asistente, con errores de tipos pendientes) y los módulos de S2, no todo el repositorio.
+
+### Errores comunes
+
+| Síntoma | Causa |
+|---|---|
+| `Falta SECRET_KEY en .env` al hacer `docker compose up` | Falta completar `.env` |
+| `La configuración no es válida` | El mensaje lista cada variable que falta o es inválida |
+| `/health/ready` responde 503 | La base no responde; `/health/live` sigue en 200 |
+| Cambiaste una contraseña de PostgreSQL y ya no conecta | Las contraseñas se fijan al crear el volumen: cámbiala también en la base, sin borrar nada (abajo) |
+| `Host` no permitido (400) | Abriste la app con un nombre que no está en `CRIANZAPP_HOSTS_PERMITIDOS` |
+| El puerto 8000 está ocupado | Cambia el primer número de `ports` en `compose.yaml` |
+
+### Cambiar una contraseña de PostgreSQL sin perder datos
+
+Las contraseñas de `.env` se aplican solo cuando se crea el volumen. Para cambiar una después:
+
+```bash
+docker compose exec db psql -U crianzapp_admin -d crianzapp
+# dentro de psql (pide la clave nueva dos veces y no la muestra):
+\password crianzapp_app            # o crianzapp_migraciones
+\q
+```
+
+Después pon el mismo valor en `.env` y ejecuta `docker compose up -d`: compose recrea los servicios con la clave nueva y el volumen (los datos) se conserva.
+
+Para revisar la configuración **sin imprimir secretos**, usa `docker compose config --no-interpolate`. `docker compose config` a secas muestra los valores de `.env`.
+
+**Borrar la base local** (`docker compose down -v`) solo tiene sentido si los datos son desechables: aquí solo hay datos sintéticos (SUP-19), pero se pierde todo lo creado localmente. Antes, confirma qué volumen se borra:
+
+```bash
+docker volume ls --filter label=com.docker.compose.project=crianzapp   # solo los de este proyecto
+docker compose down                       # apaga sin borrar
+docker volume rm crianzapp_datos-postgres # borra solo ese volumen, por su nombre
+```
 
 ## Equipo
 

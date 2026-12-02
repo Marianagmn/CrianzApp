@@ -8,14 +8,23 @@ Es el único lugar que lee la configuración y conecta las piezas. Arranque:
 
 from __future__ import annotations
 
+import mimetypes
+from typing import cast
+
 import click
 from flask import Flask
 
 from crianzapp.config import Configuracion, cargar_configuracion
+from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
 from crianzapp.presentation import registrar as registrar_presentacion
 from crianzapp.presentation.salud import registrar as registrar_salud
+from crianzapp.presentation.seguridad import registrar as registrar_seguridad
 
 CLAVE_CONFIGURACION = "crianzapp.configuracion"
+
+# Las imágenes slim no traen /etc/mime.types: sin esto, la fuente se serviría como
+# application/octet-stream. Se registra aquí para no depender del sistema.
+mimetypes.add_type("font/woff2", ".woff2")
 
 
 def create_app(configuracion: Configuracion | None = None) -> Flask:
@@ -32,13 +41,15 @@ def create_app(configuracion: Configuracion | None = None) -> Flask:
     app.extensions[CLAVE_CONFIGURACION] = configuracion
 
     registrar_salud(app)
+    registrar_seguridad(app, configuracion)  # cabeceras, CSP, CSRF
+    registrar_base_de_datos(app, configuracion.database_url)  # no conecta todavía
     registrar_presentacion(app)  # capa de presentación (Mariana)
     _registrar_comandos(app)
     return app
 
 
 def configuracion_de(app: Flask) -> Configuracion:
-    return app.extensions[CLAVE_CONFIGURACION]
+    return cast(Configuracion, app.extensions[CLAVE_CONFIGURACION])
 
 
 def _registrar_comandos(app: Flask) -> None:

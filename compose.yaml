@@ -1,0 +1,81 @@
+# Entorno local completo: PostgreSQL 16, migraciones y la aplicación con Gunicorn.
+#
+#   cp .env.example .env    # y completa las claves (ver .env.example)
+#   docker compose up --build
+#   → http://127.0.0.1:8000
+#
+# Los valores secretos se leen de .env (ignorado por Git); si falta uno, compose se detiene.
+
+name: crianzapp
+
+x-imagen-app: &imagen-app
+  build: .
+  image: crianzapp:local
+
+services:
+  db:
+    # postgres:16 (16.16), fijada por digest.
+    image: postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    environment:
+      POSTGRES_DB: crianzapp
+      POSTGRES_USER: crianzapp_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+      CRIANZAPP_DB_MIGRACIONES_PASSWORD: ${CRIANZAPP_DB_MIGRACIONES_PASSWORD:?Falta CRIANZAPP_DB_MIGRACIONES_PASSWORD en .env}
+      CRIANZAPP_DB_APP_PASSWORD: ${CRIANZAPP_DB_APP_PASSWORD:?Falta CRIANZAPP_DB_APP_PASSWORD en .env}
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    # Sin «ports»: la base solo es accesible desde la red interna de compose.
+    networks: [interna]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crianzapp_admin -d crianzapp"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  migraciones:
+    <<: *imagen-app
+    # Un solo proceso aplica las migraciones y termina; la app arranca después.
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      CRIANZAPP_ENTORNO: ${CRIANZAPP_ENTORNO:-desarrollo}
+      DATABASE_URL: postgresql+psycopg://crianzapp_migraciones:${CRIANZAPP_DB_MIGRACIONES_PASSWORD}@db:5432/crianzapp
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [interna]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+
+  app:
+    <<: *imagen-app
+    environment:
+      CRIANZAPP_ENTORNO: ${CRIANZAPP_ENTORNO:-desarrollo}
+      SECRET_KEY: ${SECRET_KEY:?Falta SECRET_KEY en .env}
+      DATABASE_URL: postgresql+psycopg://crianzapp_app:${CRIANZAPP_DB_APP_PASSWORD}@db:5432/crianzapp
+      CRIANZAPP_DEBUG: "false"
+      CRIANZAPP_PROXIES_CONFIABLES: "0"
+      # Vacía = localhost,127.0.0.1. Agrega aquí otro nombre si abres la app con él.
+      CRIANZAPP_HOSTS_PERMITIDOS: ${CRIANZAPP_HOSTS_PERMITIDOS:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      migraciones:
+        condition: service_completed_successfully
+    # Solo en la interfaz local de tu máquina, no en la red.
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [interna]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  datos-postgres:
+
+networks:
+  interna:

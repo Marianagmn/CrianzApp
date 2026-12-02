@@ -36,11 +36,12 @@ def test_lee_el_entorno_si_no_recibe_configuracion(monkeypatch):
 
 def test_instancias_independientes(configuracion):
     una, otra = create_app(configuracion), create_app(configuracion)
-    agregar_comprobacion(una, "solo-en-una", lambda: False)
+    agregar_comprobacion(una, "solo-en-una", lambda: True)
 
     assert una is not otra
-    assert una.test_client().get("/health/ready").status_code == 503
-    assert otra.test_client().get("/health/ready").status_code == 200
+    assert "solo-en-una" in una.extensions["crianzapp.comprobaciones"]
+    assert "solo-en-una" not in otra.extensions["crianzapp.comprobaciones"]
+    assert una.extensions["crianzapp.base_de_datos"] is not otra.extensions["crianzapp.base_de_datos"]
 
 
 def test_registra_la_capa_de_presentacion_de_mariana(app):
@@ -94,9 +95,14 @@ def test_fuente_autoalojada(cliente):
 # --- Salud ------------------------------------------------------------------
 
 
-def test_vivo_y_listo_sin_dependencias(cliente):
+def test_vivo_no_depende_de_nada(cliente):
     assert cliente.get("/health/live").get_json() == {"estado": "vivo"}
-    assert cliente.get("/health/ready").get_json() == {"estado": "listo"}
+
+
+def test_listo_cuando_todas_las_dependencias_responden(app):
+    _todas_las_dependencias_responden(app)
+
+    assert app.test_client().get("/health/ready").get_json() == {"estado": "listo"}
 
 
 def test_listo_falla_sin_detalle_si_una_dependencia_falla(app):
@@ -142,12 +148,14 @@ def test_importar_el_dominio_no_carga_flask():
 
 
 def test_comando_verificar_no_muestra_credenciales(app, configuracion):
+    _todas_las_dependencias_responden(app)
     salida = app.test_cli_runner().invoke(args=["verificar"])
 
     assert salida.exit_code == 0
     assert "Entorno: pruebas" in salida.output
-    assert ":***@" in salida.output
-    assert "sintetica" not in salida.output
+    assert f"Base de datos: {configuracion.database_url_sin_credenciales}\n" in salida.output
+    assert "sintetica" not in salida.output  # contraseña
+    assert "crianzapp_app" not in salida.output  # usuario
 
 
 def test_comando_verificar_falla_si_no_esta_lista(app):
@@ -157,3 +165,34 @@ def test_comando_verificar_falla_si_no_esta_lista(app):
 
     assert salida.exit_code != 0
     assert "base_de_datos" in salida.output
+
+
+def test_tipo_mime_de_la_fuente_no_depende_del_sistema(monkeypatch, configuracion):
+    """La imagen slim no trae /etc/mime.types: la app debe registrar woff2 por su cuenta."""
+    import importlib
+    import mimetypes
+
+    import crianzapp.aplicacion
+
+    # Como en la imagen: solo la tabla interna de Python, que no conoce .woff2.
+    monkeypatch.setattr(mimetypes, "knownfiles", [])
+    monkeypatch.setattr(mimetypes, "_db", None)
+    mimetypes.init()
+    assert mimetypes.guess_type("x.woff2")[0] is None
+
+    importlib.reload(crianzapp.aplicacion)
+    respuesta = (
+        crianzapp.aplicacion.create_app(configuracion)
+        .test_client()
+        .get("/static/fonts/atkinson-hyperlegible/atkinson-hyperlegible-700.woff2")
+    )
+
+    assert respuesta.mimetype == "font/woff2"
+
+
+def _todas_las_dependencias_responden(app):
+    """Estas pruebas no tienen PostgreSQL: simulan que cada dependencia registrada responde."""
+    comprobaciones = app.extensions["crianzapp.comprobaciones"]
+    assert {"base_de_datos", "esquema"} <= set(comprobaciones)
+    for nombre in comprobaciones:
+        comprobaciones[nombre] = lambda: True

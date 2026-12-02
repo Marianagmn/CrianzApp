@@ -1,0 +1,11 @@
+# Lista blanca: a la imagen solo entra lo que el Dockerfile copia. Todo lo demás
+# (.git, .env, entornos virtuales, corpus, datos, evaluaciones, pruebas, docs)
+# queda fuera aunque aparezcan archivos nuevos.
+*
+!requirements.txt
+!gunicorn.conf.py
+!alembic.ini
+!migrations/
+!src/
+**/__pycache__
+**/*.py[cod]

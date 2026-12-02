@@ -1,9 +1,13 @@
 """Pruebas en un navegador real (Chromium con Playwright) contra la app servida en local.
 
-Se omiten, con el motivo visible en el resumen de pytest, si Chromium no está
-instalado. Para correrlas: `python -m playwright install chromium`.
+La app es la real (create_app), con sus cabeceras y su CSP: lo que pasa aquí es lo
+que ve una persona. Se omiten, con el motivo visible, si Chromium no está
+instalado (`python -m playwright install chromium`); con CRIANZAPP_EXIGIR_E2E=1,
+como en la CI, fallan en lugar de omitirse.
 """
 
+import os
+import secrets
 import sys
 import threading
 from pathlib import Path
@@ -13,11 +17,12 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ / "src"))
 
-from flask import Flask, render_template  # noqa: E402
+from flask import render_template  # noqa: E402
 from jinja2 import ChoiceLoader, FileSystemLoader  # noqa: E402
 from werkzeug.serving import make_server  # noqa: E402
 
-from crianzapp.presentation import registrar  # noqa: E402
+from crianzapp import create_app  # noqa: E402
+from crianzapp.config import cargar_configuracion  # noqa: E402
 
 AXE = Path(__file__).parent / "vendor" / "axe.min.js"
 
@@ -40,10 +45,18 @@ def _chromium_disponible() -> bool:
 
 @pytest.fixture(scope="session")
 def servidor():
-    """La capa de presentación servida en un puerto libre de 127.0.0.1, en un hilo."""
-    app = Flask("crianzapp")
-    app.config.update(SECRET_KEY="solo-para-pruebas")  # noqa: S106 (clave de prueba, no es un secreto)
-    registrar(app)
+    """La app real servida en un puerto libre de 127.0.0.1, en un hilo."""
+    app = create_app(
+        cargar_configuracion(
+            {
+                "CRIANZAPP_ENTORNO": "pruebas",
+                "SECRET_KEY": secrets.token_hex(32),
+                # Puerto 1: las páginas públicas no usan la base.
+                "DATABASE_URL": "postgresql://crianzapp_app:sintetica@127.0.0.1:1/crianzapp_pruebas",
+            }
+        )
+    )
+    # Muestrario de componentes: solo existe en esta fixture, nunca en la app real.
     app.jinja_loader = ChoiceLoader(
         [app.jinja_loader, FileSystemLoader(str(RAIZ / "tests" / "presentacion" / "plantillas"))]
     )
@@ -62,7 +75,10 @@ def servidor():
 @pytest.fixture(scope="session")
 def navegador():
     if not _chromium_disponible():
-        pytest.skip("Chromium de Playwright no está instalado (python -m playwright install chromium)")
+        motivo = "Chromium de Playwright no está instalado (python -m playwright install chromium)"
+        if os.environ.get("CRIANZAPP_EXIGIR_E2E") == "1":
+            pytest.fail(motivo + " y CRIANZAPP_EXIGIR_E2E=1 lo exige")
+        pytest.skip(motivo)
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
@@ -72,8 +88,12 @@ def navegador():
 
 
 def correr_axe(pagina) -> list[dict]:
-    """Ejecuta axe-core con las reglas de WCAG 2.0, 2.1 y 2.2 nivel A y AA; devuelve las violaciones."""
-    pagina.add_script_tag(path=str(AXE))
+    """Ejecuta axe-core con las reglas de WCAG 2.0, 2.1 y 2.2 nivel A y AA; devuelve las violaciones.
+
+    axe se carga con evaluate (protocolo del navegador), no con un <script> en la
+    página: la CSP real bloquearía un script en línea, y no se debilita para probar.
+    """
+    pagina.evaluate(AXE.read_text(encoding="utf-8"))
     resultado = pagina.evaluate(
         """() => axe.run(document, {
             runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
