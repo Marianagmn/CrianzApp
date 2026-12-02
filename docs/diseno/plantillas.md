@@ -54,6 +54,43 @@ En `componentes/estados.html`:
 
 En CSS hay además `.boton`, `.boton--secundario`, `.boton--inactivo`, `.tarjeta`, `.rejilla`, `.acciones`, `.borrador`, `.medio` y `.visualmente-oculto`. El [muestrario de prueba](../../tests/presentacion/plantillas/muestrario.html) los reúne todos.
 
+## 3.1 Formularios (S3)
+
+Los formularios de identidad siguen el contrato de Julián ([autenticación](../seguridad/autenticacion.md)): la página es Jinja y la escritura va por JSON a la API, en el mismo origen, con `X-CSRFToken`.
+
+```jinja
+{% from "componentes/formularios.html" import campo, resumen_errores, mensaje_resultado %}
+<form data-api="/api/v1/auth/login" data-exito="/mi-cuenta" data-error401="El correo o la contraseña no coinciden." novalidate>
+  {{ resumen_errores() }}
+  {{ campo("email", "Correo electrónico", tipo="email", autocomplete="username") }}
+  {{ campo("password", "Contraseña", tipo="password", autocomplete="current-password") }}
+  <button class="boton" type="submit">Ingresar</button>
+</form>
+```
+
+| Pieza | Qué hace |
+|---|---|
+| `campo(...)` | `<label>` visible, ayuda y error asociados con `aria-describedby`, `autocomplete` correcto para gestores de contraseñas, y `minlength`/`maxlength` iguales a los del servidor. `enviar=False` para campos que no van a la API, como la confirmación de contraseña |
+| `resumen_errores()` | Aparece al fallar, recibe el foco y enlaza a cada campo con error (WCAG 3.3.1 y 3.3.3). Cada campo marca `aria-invalid` y muestra su error con texto e icono |
+| `mensaje_resultado()` | Respuestas **neutras** (registro y recuperación): nunca dicen si una cuenta existe |
+| `static/js/formularios.js` | Módulo propio, compatible con la CSP: valida con las reglas del servidor antes de gastar un intento, envía JSON con CSRF, traduce `error.code` a mensajes claros, actualiza el token tras el login y solo navega a rutas internas (`data-exito`) |
+| `data-token` | En «confirmar correo» y «restablecer contraseña», toma el token del fragmento con `tomarTokenDeEnlace`, lo borra del historial antes de cualquier solicitud y lo envía solo en el cuerpo |
+| `data-errorNNN` | Mensaje propio para un código HTTP de ese formulario (p. ej. `data-error401` en el login) |
+
+### Pantallas de identidad
+
+| Ruta | Plantilla | Notas |
+|---|---|---|
+| `/registro` | `identidad/registro.html` | Pide el código de invitación (RF-01, HU-01) |
+| `/ingresar` | `identidad/login.html` | Error genérico: no revela qué dato falló |
+| `/recuperar-clave` | `identidad/recuperar.html` | Respuesta neutra |
+| `/verificar-correo` | `identidad/verificar.html` | Botón explícito: un enlace no confirma solo, por si lo abre un previsualizador de correo |
+| `/restablecer-clave` | `identidad/restablecer.html` | Avisa que cierra todas las sesiones |
+| `/mi-cuenta` | `identidad/inicio.html` | Estado de consentimientos, cambio de contraseña y cierre de sesión |
+| `/consentimientos` | `identidad/consentimientos.html` | Aviso por capas (RC-03): resumen en lenguaje sencillo por finalidad (`_finalidades.html`), texto completo de la versión publicada en un `<details>`, y aceptar o retirar cada una por separado. Marcado BORRADOR (SUP-17) |
+
+Sin sesión, las pantallas privadas responden 401 con una página que invita a ingresar. La API sigue respondiendo JSON. El menú muestra «Ingresar» o «Mi cuenta» según la sesión.
+
 ## 4. Reglas
 
 1. **Nada en línea.** Ni `<script>`, ni `<style>`, ni `style=""`, ni `onclick`. La CSP de Julián no los permitirá. Lo verifican las pruebas en cada página.
