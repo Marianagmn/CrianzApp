@@ -160,7 +160,7 @@ python -m playwright install chromium  # una vez; descarga ~125 MB
 python -m pytest tests/e2e             # o todo con python -m pytest
 ```
 
-Sin Chromium instalado, las pruebas E2E se omiten con el motivo en el resumen y no fallan. Por eso hoy la CI no las corre: hace falta un job que instale el navegador (`python -m playwright install --with-deps chromium`). Ese job se propone a Julián, porque los workflows son suyos.
+Sin Chromium instalado, las pruebas E2E se omiten en local con el motivo en el resumen. En la CI, el job `e2e` (de Julián) instala Chromium y fija `CRIANZAPP_EXIGIR_E2E=1`: ahí fallan en lugar de omitirse.
 
 axe-core va como archivo en `tests/e2e/vendor/` (licencia MPL-2.0), con su origen y SHA-256 en `MANIFEST.json`. Una prueba falla si alguien lo modifica.
 

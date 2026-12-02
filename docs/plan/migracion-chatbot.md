@@ -54,7 +54,7 @@
 
 ## Deuda conocida que se paga en la migración
 
-1. **Fidelidad de citas del agente** (Avance 3: faithfulness 0,07 del agente frente a 0,54 del pipeline fijo). Hipótesis: las citas en prosa libre `(Fuente: documento, p.X)` se evalúan peor que las numeradas. Se corrige en M2 y se vuelve a medir.
+1. **Fidelidad de citas del agente** (Avance 3: faithfulness 0,07 del agente frente a 0,54 del pipeline fijo). Hipótesis: las citas en prosa libre `(Fuente: documento, p.X)` se evalúan peor que las numeradas. **Corregido en M2 (S6)** con citas `[Fuente N]` verificadas en código ([evaluación](../ia/evaluacion.md)); falta la corrida real de Ragas.
 2. **Abstención fuera de dominio del agente**: corregida en el Avance 3 por prompt y verificada a mano (3/3), pero sin re-correr la evaluación completa por la cuota de Groq. Se re-mide en M2.
 3. **Detección de riesgo solo con expresiones regulares**: se complementa con un clasificador evaluado en M5.
 4. **Cuota de Groq**: el límite diario es por organización, no por clave. Las evaluaciones reales se programan con margen y en CI se usa el LLM simulado.

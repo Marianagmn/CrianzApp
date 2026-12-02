@@ -126,7 +126,12 @@ El resto se trabaja en carga compartida y equitativa; las reglas están en el [p
 | [Requisitos de la investigadora](docs/requisitos/01-requisitos-cliente.md) | Lo que pidió, trazado a requisitos y semanas |
 | [Supuestos y pendientes](docs/requisitos/02-supuestos-y-pendientes.md) | Lo que no definió y el valor con el que avanzamos |
 | [Migración del chatbot](docs/plan/migracion-chatbot.md) | Cómo entra el agente del Avance 3 |
-| [Arquitectura](docs/arquitectura/00-LEEME.md) | Diseño base, especificación, API, privacidad, roadmap y ADR |
+| [Arquitectura implementada](docs/arquitectura/08-arquitectura-implementada.md) | **Empieza aquí**: qué existe hoy, cómo se conecta y quién es dueño, con diagramas |
+| [Estado del plan](docs/plan/estado.md) | Lo planeado frente a lo hecho, semana por semana y por persona |
+| [Arquitectura (índice)](docs/arquitectura/00-LEEME.md) | Diseño base, especificación, API, privacidad, roadmap y ADR |
+| [Asistente e IA](docs/ia/asistente.md) | Agente, [evaluación](docs/ia/evaluacion.md), [gobernanza del corpus](docs/ia/gobernanza-corpus.md) y [alt-text](docs/ia/alt-text-vision.md) |
+| [Diseño y plantillas](docs/diseno/plantillas.md) | Sistema de diseño, componentes, pantallas y cómo se verifica la accesibilidad |
+| [Demo 1](docs/demos/demo-1.md) | Guion de la demo y acta para la investigadora |
 | [CONTRIBUTING](CONTRIBUTING.md) | Ramas, commits, PR y definición de terminado |
 | [SECURITY](SECURITY.md) | Cómo reportar una vulnerabilidad y reglas de datos |
 

@@ -1,0 +1,108 @@
+# Estado del plan (corte: 2026-12-02)
+
+**Alcance de este corte:**
+- **Julián**, semanas 1 a 4 completas;
+- **Mariana**, semanas 1 a 6 completas;
+- la **demo 1** lista para presentar.
+
+Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](plan-de-trabajo.md) y la arquitectura resultante en [08](../arquitectura/08-arquitectura-implementada.md).
+
+**Leyenda:**
+- ✅ en `main`;
+- 🔵 en un PR abierto, esperando revisión del otro (#37 → #41, en ese orden);
+- 🟡 depende de una acción de una persona (indicada);
+- ⏳ es de una semana posterior.
+
+## Resumen
+
+| Semana | Mariana | Julián | Hito |
+|---|---|---|---|
+| S1 Fundaciones | ✅ | ✅ | 🟡 Enviar los supuestos a la investigadora (Mariana) |
+| S2 Esqueleto | ✅ | ✅ | — |
+| S3 Cuentas y consentimiento | 🔵 #38 | ✅ #36 | 🟡 **Demo 1**: guion, servidor de demo y acta listos ([demo-1](../demos/demo-1.md)) |
+| S4 Roles, onboarding y auditoría | 🔵 #39 | 🔵 #37 (aprobado; se integra en #39) | — |
+| S5 Biblioteca | 🔵 #40 | ⏳ | 🟡 3 micro-módulos reales (investigadora) |
+| S6 Chat integrado | 🔵 #41 | ⏳ | — |
+
+## S1 · Fundaciones
+
+| Entregable | Quién | Estado | Evidencia |
+|---|---|---|---|
+| Tag `avance-3-final`, inventario, golden set y línea base | Mariana | ✅ | #2, [línea base](../ia/linea-base-avance3.md) |
+| Sistema de diseño v0 con contraste AA | Mariana | ✅ | #3, [sistema de diseño](../diseno/sistema-de-diseno.md) |
+| Wireframes | Mariana | ✅ | #4, [wireframes](../diseno/wireframes/README.md) |
+| Tablero y backlog como código (RC-01..12) | Mariana | ✅ código · 🟡 sincronizar | #7 y #16. **Falta correr** `scripts/github/sincronizar_backlog.py --aplicar` con un token que pueda crear issues |
+| ADR-007 y ADR-008 aceptadas | Ambos | ✅ | #5 |
+| Comunicado de supuestos | Mariana | ✅ documento · 🟡 envío | #6. **Falta enviarlo**; lo envía Mariana desde su correo |
+| Protección de `main`, pre-commit, CI de calidad y seguridad, CODEOWNERS | Julián | ✅ | #8 a #10, #14, #25 y #26 |
+| Procedimiento de secretos | Julián | ✅ documento · 🟡 rotación | #11. **Rotar las claves** de Groq, Google y Tavily del Avance 3 (las dueñas de las cuentas) |
+| Modelo de amenazas v1 | Julián | ✅ | #12, [modelo de amenazas](../seguridad/modelo-amenazas.md) |
+| Backlog RC-13..23 | Julián | ✅ | #13 |
+
+## S2 · Esqueleto
+
+| Entregable | Quién | Estado | Evidencia |
+|---|---|---|---|
+| Plantillas base, componentes y estados | Mariana | ✅ | #17 |
+| Páginas públicas: inicio, marco TBRI y transparencia | Mariana | ✅ | #18 |
+| Playwright y axe-core (WCAG 2.2 AA) | Mariana | ✅ | #19; job `e2e` en la CI |
+| Configuración que falla cerrada y `create_app` | Julián | ✅ | #28 y #29 |
+| PostgreSQL 16, Alembic, CSP, CSRF, Docker y E2E en la CI | Julián | ✅ | #30 a #34, integrados en #35 |
+| ADR-009 (sesión en el servidor) | Julián | 🟡 propuesta | #27. **Falta que Mariana la revise y que ambos la acepten** |
+
+## S3 · Cuentas y consentimiento · Demo 1
+
+| Entregable | Quién | Estado | Evidencia |
+|---|---|---|---|
+| Registro, login, logout, recuperación, Argon2id, rate limit, sesiones y consentimiento | Julián | ✅ | #36, [autenticación](../seguridad/autenticacion.md) |
+| Pantallas de identidad y consentimiento por capas, marcadas BORRADOR | Mariana | 🔵 | #38, [plantillas §3.1](../diseno/plantillas.md) |
+| Migración M1 del agente | Mariana | ✅ | #20, [asistente](../ia/asistente.md) |
+| Demo 1 y acta | Ambos | 🟡 lista para agendar | [Guion](../demos/demo-1.md), [acta (borrador)](../actas/2026-12-demo-1.md), `scripts/demo/servir_demo.py`. El flujo de registro, verificación, ingreso y consentimiento se probó completo contra el servidor de demo el 2026-12-02 |
+
+## S4 · Roles, onboarding y auditoría
+
+| Entregable | Quién | Estado | Evidencia |
+|---|---|---|---|
+| Roles, `@requiere` con denegación por defecto, `AuditEvent` de solo inserción, identidad separada del seudónimo | Julián | 🔵 aprobado | #37, [matriz de permisos](../seguridad/matriz-permisos.md), [auditoría](../seguridad/auditoria.md) |
+| Caracterización multipaso con YAML versionado | Mariana | 🔵 | #39 |
+| Generador de datos sintéticos | Mariana | ✅ | #21 |
+| `Cohort` y `ProgramSession` (migración 0005) con sembrado | Mariana | 🔵 | #39 |
+| Diccionario de datos v1 | Ambos | ✅ y 🔵 | [diccionario](../datos/diccionario.md) (filas de 0005 a 0007 en los PR) |
+
+## S5 · Biblioteca
+
+| Entregable | Quién | Estado | Evidencia |
+|---|---|---|---|
+| `ContentItem`, `ContentVersion`, cinco formatos y completar | Mariana | 🔵 | #40 |
+| Alt-text con visión y revisión humana | Mariana | 🔵 | #40, [alt-text](../ia/alt-text-vision.md) |
+| Guía editorial y 3 módulos de ejemplo | Mariana | 🔵 | #40, [guía editorial](../contenido/guia-editorial.md) |
+| Flujo editorial (RF-17), subidas seguras, nh3 y CSP de video | Julián | ⏳ S5 | Contrato listo en `problemas_para_publicar()` |
+| «Listo cuando»: un módulo por principio publicado con el flujo editorial completo | Ambos | ⏳ | Depende del flujo editorial |
+
+## S6 · Chat integrado
+
+| Entregable | Quién | Estado | Evidencia |
+|---|---|---|---|
+| Chat en la app, historial en el servidor con TTL (ADR-010) | Mariana | 🔵 | #41 |
+| Citas `[Fuente N]` | Mariana | 🔵 código · 🟡 medición | #41. **La corrida real de Ragas** necesita la clave de Groq y el corpus aprobado ([evaluación](../ia/evaluacion.md)) |
+| Gobernanza del corpus y `flask corpus rebuild` (M3) | Mariana | 🔵 | #41, [gobernanza](../ia/gobernanza-corpus.md) |
+| `AssistantTurn` sin texto | Mariana define; Julián confirma ADR-005 | 🔵 | #41 |
+| Rate limit, cuota, redacción, lista blanca, timeouts y circuit breaker | Julián | ⏳ S6 | El chat queda apagado (503) hasta tenerlos |
+| Suite de prompt injection v1 | Julián ataca, Mariana corrige | ⏳ S6 | — |
+
+## Pendientes que bloquean, por responsable
+
+| Responsable | Pendiente | Bloquea |
+|---|---|---|
+| Julián | Revisar y aprobar #38 → #39 → #40 → #41 (la base de cada uno es el anterior) | Fusionar S3 a S6 de Mariana |
+| Mariana | Revisar ADR-009; enviar el comunicado de supuestos; sincronizar el backlog; agendar la demo 1 | Aceptar ADR-009; hitos con la investigadora |
+| Dueñas de las cuentas | Rotar las claves del Avance 3 | Cierre del control de secretos de S1 |
+| Investigadora | SUP-05, 08, 17 y 20; 3 micro-módulos | Pasar de borrador a definitivo |
+| Ambos | Dónde vive el corpus (SUP-20); FK `study_participant → program_cohort` | Corrida real de Ragas; integridad referencial del estudio |
+
+## Orden de fusión recomendado
+
+1. **#37** (Julián, S4) a `main` con squash. Ya está aprobado.
+2. **#38** (S3): si hay conflictos con `main`, Mariana actualiza su rama. Necesita la aprobación de Julián.
+3. **#39 → #40 → #41**: cuando entra uno, se cambia la base del siguiente a `main`, se actualiza la rama y se aprueba.
+4. Este PR de documentación, al final.

@@ -23,7 +23,7 @@ psycopg[binary]
 alembic
 
 # Asistente (migración M1): lectura del corpus y raíces en español para BM25.
-# groq, tavily-python y chromadb entran en M2/M3 (S6), cuando se conecten a la app.
+# groq y tavily-python entraron en S6 (abajo). chromadb entra cuando se decida dónde vive el corpus (SUP-20).
 nltk
 pypdf<7.1.1  # 7.1.1 (2026-11-18) y 7.2.0 (2026-11-26) tienen menos de dos semanas
 python-docx
