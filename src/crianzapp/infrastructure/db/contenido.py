@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Engine, text
+from sqlalchemy import Connection, Engine, text
 
 from crianzapp.application.content.biblioteca import Completitud
 from crianzapp.application.privacy.consentimiento import Finalidad
@@ -47,8 +47,11 @@ def _modulo(fila: Any) -> Modulo:
 
 
 class ContenidoPostgres:
-    def __init__(self, engine: Engine) -> None:
+    def __init__(
+        self, engine: Engine, registrar_completado: Callable[[Connection, UUID, UUID, UUID, int], None] | None = None
+    ) -> None:
         self.engine = engine
+        self.registrar_completado = registrar_completado
 
     def publicados(self, principio: Principio | None = None) -> Sequence[Modulo]:
         filtro = "WHERE i.principle = :principio" if principio is not None else ""
@@ -108,7 +111,7 @@ class ContenidoPostgres:
                 return Completitud.SIN_CONSENTIMIENTO
             fila = conn.execute(
                 text("""
-                SELECT v.id, v.item_id FROM content_item i
+                SELECT v.id, v.item_id, v.minutes FROM content_item i
                 JOIN content_version v ON v.item_id = i.id AND v.status = 'publicada'
                 WHERE i.slug = :slug FOR SHARE OF v
                 """),
@@ -116,12 +119,15 @@ class ContenidoPostgres:
             ).one_or_none()
             if fila is None:
                 return Completitud.NO_DISPONIBLE
-            conn.execute(
+            marca = conn.execute(
                 text("""
                 INSERT INTO content_completion (account_id, item_id, version_id)
                 VALUES (:account, :item, :version)
                 ON CONFLICT (account_id, item_id) DO NOTHING
+                RETURNING item_id
                 """),
                 {"account": session.account_id, "item": fila.item_id, "version": fila.id},
-            )
+            ).scalar_one_or_none()
+            if marca is not None and self.registrar_completado is not None:
+                self.registrar_completado(conn, session.account_id, fila.item_id, fila.id, fila.minutes)
             return Completitud.HECHA

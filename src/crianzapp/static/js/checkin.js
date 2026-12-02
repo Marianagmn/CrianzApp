@@ -7,37 +7,55 @@ function tokenCsrf() {
 }
 
 function clave() {
-  return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
 function preparar(caja) {
   const resultado = caja.querySelector("[data-resultado]");
   const botones = [...caja.querySelectorAll("[data-valor]")];
-  let idempotencia = clave(); // misma clave para los reintentos de este check-in
+  const omitir = caja.querySelector("[data-omitir]");
+  const acciones = omitir ? [...botones, omitir] : botones;
+  let ultimoCuerpo = "";
+  let idempotencia = "";
 
   async function enviar(cuerpo) {
-    botones.forEach((b) => (b.disabled = true));
+    const serializado = JSON.stringify(cuerpo);
+    if (serializado !== ultimoCuerpo) {
+      idempotencia = clave();
+      ultimoCuerpo = serializado;
+    }
+    acciones.forEach((b) => (b.disabled = true));
     resultado.textContent = "Guardando…";
     try {
       const respuesta = await fetch(caja.dataset.api, {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", "X-CSRFToken": tokenCsrf(), "Idempotency-Key": idempotencia },
-        body: JSON.stringify(cuerpo),
+        body: serializado,
       });
       if (respuesta.ok) {
         resultado.textContent = cuerpo.omitido ? "Listo, lo omitimos por ahora." : "¡Gracias! Quedó guardado.";
-        caja.querySelector("[data-omitir]")?.remove();
+        omitir?.remove();
         return;
       }
       if (respuesta.status === 409) {
-        resultado.textContent = "Ya respondiste esta pregunta por hoy. ¡Gracias!";
+        resultado.textContent = "Ya respondiste esta pregunta por hoy o se cerró el periodo.";
+        return;
+      }
+      if (respuesta.status === 403) {
+        resultado.textContent = "Revisa tus consentimientos. Puedes enviar la valoración sin comentario.";
+        acciones.forEach((b) => (b.disabled = false));
         return;
       }
       throw new Error(String(respuesta.status));
     } catch {
       resultado.textContent = "No se pudo guardar. Inténtalo de nuevo.";
-      botones.forEach((b) => (b.disabled = false)); // se reintenta con la MISMA clave
+      acciones.forEach((b) => (b.disabled = false));
     }
   }
 
@@ -51,8 +69,7 @@ function preparar(caja) {
       enviar(cuerpo);
     });
   }
-  caja.querySelector("[data-omitir]")?.addEventListener("click", () => {
-    idempotencia = clave();
+  omitir?.addEventListener("click", () => {
     enviar({ tipo: caja.dataset.tipo, momento: caja.dataset.momento, omitido: true, ...(caja.dataset.modulo ? { modulo: caja.dataset.modulo } : {}) });
   });
 }

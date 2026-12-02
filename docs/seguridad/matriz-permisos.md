@@ -60,3 +60,9 @@ por cuenta y revocan sus sesiones al cambiar privilegios.
 Una cuenta con cualquier grant distinto de `caregiver` no se puede inscribir como
 participante, y una cuenta inscrita no puede recibir un grant de facilitador.
 | Notificaciones y WhatsApp | Autorización de canal por finalidad y activación aprobada | Canal inactivo |
+
+## Check-ins (S7)
+
+| Ruta | Cuidador | Equipo | Alcance y consentimiento |
+|---|---|---|---|
+| POST /api/v1/checkins | C propio | N | Participación activa, grant de cuidador vigente, oferta del servidor, CSRF, clave idempotente y consentimiento de servicio. El comentario requiere consentimiento de investigación |

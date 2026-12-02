@@ -56,3 +56,11 @@ Respuestas:
 ```
 
 - **Prueba esperada (T-ACTIVITY):** dos envíos con la misma clave producen un solo evento. La interfaz ya reintenta con la misma clave (`tests/e2e/test_checkin.py`).
+
+## 5. Persistencia de S7
+
+- Una oferta se genera al mostrar el formulario al participante activo con consentimiento de servicio. El estrés se ofrece el día local del último inicio de sesión. El micro-feedback se ofrece una vez durante los siete días posteriores a completar el módulo. La práctica se ofrece una vez por módulo completado, de lunes a domingo en `America/Bogota`. Las ventanas de micro-feedback y práctica son decisiones técnicas provisionales.
+- La migración 0010 incorpora `checkin_offer`, `checkin_response` y `study_activity`. La oferta se registra aunque se omita o quede sin responder. La respuesta y su clave UUID están ligadas al participante. La misma clave con otro cuerpo devuelve 409. Requiere sesión, titularidad, consentimiento y oferta vigente.
+- El comentario de micro-feedback requiere consentimiento de investigación. Se clasifica en memoria con el léxico existente. Se conservan la categoría y la huella autenticada del cuerpo para verificar reintentos. Una rotación de la clave de aplicación puede convertir un reintento anterior en 409 y la respuesta original queda guardada.
+- El servidor registra cada inicio de sesión y la primera apertura diaria por versión publicada cuando el consentimiento de investigación está vigente. La primera completitud registra el intervalo desde esa apertura, acotado por la duración nominal y por veinte minutos. Es una estimación, susceptible a dejar la pestaña abierta. Las fechas del evento y el par estudio/cohorte quedan fijados al ocurrir, de modo que el traslado posterior no altera la atribución.
+- En desarrollo y pruebas se conserva el alcance sintético. Los informes, la supresión, las exportaciones y la alerta humana pertenecen a S8 y S9.

@@ -10,7 +10,7 @@
 {% endblock %}
 {% block contenido %}
 <h1>Mi cuenta</h1>
-{% if api_checkins %}{{ checkin.estres(api_checkins) }}{% endif %}
+{% if api_checkins and ofrecer_estres %}{{ checkin.estres(api_checkins) }}{% endif %}
 
 {%- set aceptadas = choices | selectattr("accepted") | list %}
 {%- set servicio = choices | selectattr("purpose", "equalto", "service") | selectattr("accepted") | list %}

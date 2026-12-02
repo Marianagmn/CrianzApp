@@ -138,6 +138,67 @@ paths:
       responses:
         '204': {description: Caracterización guardada}
         default: {$ref: '#/components/responses/Error'}
+  /checkins:
+    post:
+      operationId: crearCheckin
+      description: >-
+        Responde u omite una oferta generada por el servidor. Requiere inscripción y
+        consentimiento de servicio vigentes. El comentario opcional requiere consentimiento
+        de investigación. La repetición del mismo cuerpo y clave devuelve 200.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tipo, momento]
+              properties:
+                tipo: {type: string, enum: [estres, modulo, practica]}
+                momento: {type: string, enum: [inicio_sesion, fin_modulo, semana]}
+                modulo: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}
+                valor: {type: integer, minimum: 0, maximum: 5}
+                omitido: {const: true}
+                comentario: {type: string, minLength: 1, maxLength: 280}
+              oneOf:
+                - properties:
+                    tipo: {const: estres}
+                    momento: {const: inicio_sesion}
+                    valor: {minimum: 1, maximum: 5}
+                  not: {anyOf: [{required: [modulo]}, {required: [comentario]}]}
+                - required: [modulo]
+                  properties:
+                    tipo: {const: modulo}
+                    momento: {const: fin_modulo}
+                    valor: {minimum: 1, maximum: 3}
+                - required: [modulo]
+                  properties:
+                    tipo: {const: practica}
+                    momento: {const: semana}
+                    valor: {minimum: 0, maximum: 4}
+                  not: {required: [comentario]}
+              allOf:
+                - oneOf:
+                    - required: [valor]
+                      not: {required: [omitido]}
+                    - required: [omitido]
+                      not: {anyOf: [{required: [valor]}, {required: [comentario]}]}
+      responses:
+        '200': {description: Reintento idempotente de la respuesta original}
+        '201': {description: Respuesta u omisión guardada}
+        '400': {description: Verificación CSRF, clave o datos inválidos}
+        '401': {description: Sesión ausente o revocada}
+        '403': {description: Inscripción o consentimiento insuficientes}
+        '404': {description: Módulo no publicado o inexistente}
+        '409': {description: Oferta ausente, vencida o ya respondida, o clave reutilizada para otro cuerpo}
+        default: {$ref: '#/components/responses/Error'}
   /assistant/messages:
     post:
       operationId: conversarConAsistente
