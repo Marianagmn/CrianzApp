@@ -63,6 +63,18 @@ class ClasificadorPrincipio(Protocol):
     def clasificar(self, texto: str) -> str | None: ...
 
 
+CATEGORIAS_RIESGO = frozenset({"autolesion", "riesgo_adulto", "abuso"})
+
+
+class EmisorSenales(Protocol):
+    """Puerto hacia la cola del facilitador (SafetySignal, RC-15, Julián S9).
+
+    Recibe solo la cuenta, la categoría y el origen: **nunca** el texto del mensaje.
+    """
+
+    def emitir(self, account: UUID, categoria: str, origen: str) -> None: ...
+
+
 class RegistroTurnos(Protocol):
     def registrar(self, account: UUID, turno: AssistantTurn) -> None: ...
 
@@ -142,6 +154,7 @@ class Chat:
         recomendador: Recomendador | None = None,
         clasificador: ClasificadorPrincipio | None = None,
         vistos: Callable[[UUID], frozenset[str]] | None = None,
+        senales: EmisorSenales | None = None,
     ) -> None:
         self.asistente = asistente
         self.historial = historial
@@ -149,6 +162,7 @@ class Chat:
         self.recomendador = recomendador
         self.clasificador = clasificador
         self.vistos = vistos
+        self.senales = senales
 
     def conversar(self, account: UUID, clave: str, mensaje: str) -> RespuestaChat:
         texto = mensaje.strip() if isinstance(mensaje, str) else ""
@@ -161,6 +175,9 @@ class Chat:
             # Sin fuentes citadas, el principio sale del clasificador; solo se guarda la etiqueta (RC-22.1).
             turno = replace(turno, principio=self.clasificador.clasificar(texto))
         self.registro.registrar(account, turno)
+        categoria = resultado.get("risk_category")
+        if self.senales is not None and turno.modo == "safety" and categoria in CATEGORIAS_RIESGO:
+            self.senales.emitir(account, categoria, "chat")
         if resultado.get("mode") != "safety":  # un mensaje de riesgo no se reinyecta en el contexto
             self.historial.agregar(clave, texto, respuesta)
         fuentes = [

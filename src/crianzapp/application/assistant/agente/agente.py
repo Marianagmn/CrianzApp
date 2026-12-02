@@ -99,8 +99,8 @@ class AgenteCrianza:
     def responder(self, mensaje: str, historial: Sequence[Mapping[str, Any]] | None = None) -> dict[str, Any]:
         tipo_riesgo = clasificar_riesgo(mensaje)
         if tipo_riesgo:
-            # Se cuenta el turno de seguridad (RC-22.2) sin guardar el mensaje.
-            return self._resultado(
+            # Se cuenta el turno de seguridad (RC-22.2) sin guardar el mensaje; solo la categoría.
+            resultado = self._resultado(
                 mensaje_de_seguridad(tipo_riesgo),
                 [],
                 [],
@@ -109,6 +109,8 @@ class AgenteCrianza:
                 tool_calls=[],
                 llamadas_llm=0,
             )
+            resultado["risk_category"] = tipo_riesgo
+            return resultado
 
         if self.llm is None:
             return self._resultado(

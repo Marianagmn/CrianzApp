@@ -182,3 +182,24 @@ def test_sin_recomendacion_en_modo_seguridad():
     chat = Chat(AsistenteFalso("safety"), HistorialTTL(reloj=Reloj()), Registro(), Recomendador())
 
     assert chat.conversar(uuid4(), "s", "riesgo").recomendaciones == ()
+
+
+def test_un_turno_de_riesgo_emite_solo_la_categoria():
+    class Emisor:
+        def __init__(self):
+            self.senales = []
+
+        def emitir(self, account, categoria, origen):
+            self.senales.append((account, categoria, origen))
+
+    class AsistenteRiesgo(AsistenteFalso):
+        def responder(self, mensaje, historial=None):
+            return {**super().responder(mensaje, historial), "mode": "safety", "risk_category": "autolesion"}
+
+    emisor, cuenta = Emisor(), uuid4()
+    chat = Chat(AsistenteRiesgo(), HistorialTTL(reloj=Reloj()), Registro(), senales=emisor)
+
+    chat.conversar(cuenta, "s", PREGUNTA)
+    Chat(AsistenteFalso(), HistorialTTL(reloj=Reloj()), Registro(), senales=emisor).conversar(cuenta, "s", "hola")
+
+    assert emisor.senales == [(cuenta, "autolesion", "chat")]  # sin texto; el turno normal no emite
