@@ -186,6 +186,27 @@ paths:
         '404': {description: Sesión o participante fuera del alcance}
         '409': {description: Corte de publicación cerrado}
         default: {$ref: '#/components/responses/Error'}
+  /gimnasio/respuestas:
+    post:
+      operationId: responderReto
+      description: Corrige el reto del día y registra el intento propio del participante.
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [item, respuesta]
+              properties:
+                item: {type: string}
+                respuesta: {type: [string, boolean]}
+      responses:
+        '200': {description: Corrección del servidor y, si corresponde, insignias nuevas}
+        '409': {description: Falta la oferta del día, cambió el reto o la respuesta ya fue registrada}
+        default: {$ref: '#/components/responses/Error'}
   /simulador/{id_}/turnos:
     post:
       operationId: avanzarPractica

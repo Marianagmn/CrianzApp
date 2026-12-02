@@ -14,7 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
-CABEZA = "0014"
+CABEZA = "0015"
 
 
 def _motor(url):
@@ -186,6 +186,9 @@ def test_upgrade_desde_0004_de_s4_llega_a_la_cabeza(alembic, url_postgres):
 # Privilegios exactos de crianzapp_app en la cabeza (docs/seguridad/permisos-bd.md).
 # Una tabla nueva sin entrada aquí hace fallar la prueba: sus permisos se revisan a propósito.
 PRIVILEGIOS_APP = {
+    "gym_attempt": {"SELECT", "INSERT"},
+    "gym_challenge": {"SELECT", "INSERT"},
+    "gym_badge": {"SELECT", "INSERT"},
     "simulator_practice": {"SELECT", "INSERT", "DELETE"},
     "simulator_replay": {"SELECT", "INSERT"},
     "instrument_version": {"SELECT"},

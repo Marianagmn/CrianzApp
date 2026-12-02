@@ -174,6 +174,12 @@ def create_app(
             InstrumentosPostgres(base.motor, synthetic),
             ExportacionesPostgres(base.motor, synthetic, configuracion.secret_key),
         )
+    if synthetic:
+        from crianzapp.domain.gimnasio.banco import cargar as cargar_gimnasio
+        from crianzapp.infrastructure.db.gimnasio import GimnasioPostgres
+        from crianzapp.presentation.gimnasio import registrar as registrar_gimnasio
+
+        registrar_gimnasio(app, GimnasioPostgres(base.motor, cargar_gimnasio(), synthetic))
     registrar_editorial(app, Editorial(EditorialPostgres(base.motor), almacen, vision), almacen, recurso_de)
     # Sin asistente inyectado, el chat se muestra como no disponible (ADR-010): se habilita
     # cuando estén los controles de Julián (rate limit, cuota, redacción, lista blanca).
