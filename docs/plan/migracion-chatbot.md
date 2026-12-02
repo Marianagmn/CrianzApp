@@ -47,8 +47,10 @@
 | Etapa | Estado | Evidencia |
 |---|---|---|
 | M0 | Hecha (2026-11-27) | Tag `avance-3-final` → `e6554b6`; [línea base](../ia/linea-base-avance3.md); [inventario por archivo](../ia/inventario-migracion.md) |
-| M1 | Núcleo hecho (2026-12-01): puertos, índice, tools, agente, riesgo y adaptadores, con sus pruebas sin red | [asistente](../ia/asistente.md). Falta trasladar el pipeline fijo y los scripts de Ragas a `evaluation/` |
-| M2–M7 | Pendientes | — |
+| M1 | Núcleo hecho (2026-12-01): puertos, índice, tools, agente, riesgo y adaptadores, con sus pruebas sin red | [asistente](../ia/asistente.md). El generador de respuestas para Ragas está en `evaluation/agente/`; falta trasladar el pipeline fijo y el puntaje |
+| M2 | Hecha por la parte de Mariana (2026-12-02); falta la parte de Julián y la re-medición real | Chat en `/asistente`, historial en servidor con TTL ([ADR-010](../arquitectura/adr/ADR-010-historial-servidor-ttl.md)), `AssistantTurn` sin texto (migración 0007), citas `[Fuente N]` ([evaluación](../ia/evaluacion.md)), `groq` y `tavily-python` en requirements. El chat sigue apagado (`asistente=None`) hasta que estén el rate limit, la cuota, la redacción de datos personales y la lista blanca de salida |
+| M3 | Hecha (2026-12-02) | `registro.json` con versión, SHA-256 y estado por documento; `flask corpus verificar` y `flask corpus rebuild` (reproducible, con `manifiesto_indice.json`); solo se indexa lo aprobado ([gobernanza](../ia/gobernanza-corpus.md)) |
+| M4–M7 | Pendientes | — |
 
 ## Deuda conocida que se paga en la migración
 

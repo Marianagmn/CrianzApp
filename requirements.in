@@ -39,3 +39,11 @@ flask-login==0.6.3
 
 # Esquema de caracterización versionado entregado por el equipo (S4).
 pyyaml==6.0.4
+groq==1.7.0  # adaptador LLM y visión (S5-S6)
+tavily-python==0.8.5  # buscador web con lista blanca (S6)
+# Transitivas de groq/tavily con publicación de menos de dos semanas (al 2026-12-02):
+certifi<=2026.10.23
+charset-normalizer<3.5.3
+httpx<0.29  # 0.29.0 es del 2026-11-26; 1.0 sigue en dev
+pydantic<2.14.4
+pydantic-core<2.50.5
