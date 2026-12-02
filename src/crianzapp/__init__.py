@@ -16,12 +16,13 @@ if TYPE_CHECKING:
     from crianzapp.application.assistant.puertos import AssistantPort
     from crianzapp.application.authorization.acceso import CatalogoPrograma
     from crianzapp.application.authorization.onboarding import Esquema
+    from crianzapp.application.dashboard.metricas import FuenteTablero
     from crianzapp.config import Configuracion
 
 
 def create_app(
     configuracion: Configuracion | None = None,
-    **opciones: Esquema | CatalogoPrograma | AssistantPort | None,
+    **opciones: Esquema | CatalogoPrograma | AssistantPort | FuenteTablero | None,
 ) -> Flask:
     """Ver `crianzapp.aplicacion.create_app`: `esquema=` y `catalogo_programa=` se reenvían
     solo si se pasan, para que sin ellos se usen el YAML y el catálogo PostgreSQL entregados."""

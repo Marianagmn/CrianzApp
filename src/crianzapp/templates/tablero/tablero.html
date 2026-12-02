@@ -1,0 +1,42 @@
+{% extends "identidad/_base.html" %}
+{% import "tablero/_graficas.html" as g %}
+{% from "componentes/estados.html" import mensaje %}
+{% block titulo %}Tablero de la cohorte {{ elegida }}{% endblock %}
+{% block contenido %}
+<h1>Tablero de la cohorte {{ elegida }}</h1>
+{% if sintetico %}{{ mensaje("aviso", "Estos datos son sintéticos (SUP-19). La autorización por rol y cohorte y la auditoría de accesos llegan con la parte de Julián en S8.", titulo="Datos sintéticos") }}{% endif %}
+
+<form class="tablero__filtros" method="get" action="{{ url_si_existe('tablero.tablero') or '' }}">
+  <label class="campo__etiqueta" for="filtro-cohorte">Cohorte</label>
+  <select class="campo__entrada tablero__selector" id="filtro-cohorte" name="cohorte">
+    {% for c in cohortes %}<option value="{{ c }}"{% if c == elegida %} selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="boton boton--secundario" type="submit">Ver</button>
+  <p class="campo__ayuda">Datos hasta el {{ corte.strftime("%d/%m/%Y") }}. Los grupos con menos de {{ k }} personas se ocultan.</p>
+</form>
+
+<section aria-labelledby="titulo-resumen">
+  <h2 id="titulo-resumen" class="visualmente-oculto">Resumen</h2>
+  <dl class="tablero__cifras">
+    <div class="tablero__cifra"><dt>Participantes</dt><dd>{{ resumen.participantes }}</dd></div>
+    <div class="tablero__cifra"><dt>Asistencia a sesiones (RC-20.1)</dt><dd>{{ resumen.asistencia_pct | porcentaje }}</dd></div>
+    <div class="tablero__cifra"><dt>Completitud de la ruta (RC-19.3)</dt><dd>{{ resumen.completitud_pct | porcentaje }}</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="titulo-adherencia">
+  <h2 id="titulo-adherencia">Adherencia</h2>
+  {{ g.serie(serie, puntos, "grafica-serie") }}
+  {{ g.barras(embudo, "Avance en la ruta de módulos (RC-19.3)", "grafica-embudo") }}
+</section>
+
+<section aria-labelledby="titulo-bienestar">
+  <h2 id="titulo-bienestar">Bienestar</h2>
+  {{ g.barras(estres, "Estrés en el último check-in (SUP-03)", "grafica-estres", nota="Personas por banda. Alto = 4 o 5 en la escala de 1 a 5.") }}
+</section>
+
+<section aria-labelledby="titulo-individual">
+  <h2 id="titulo-individual">Vista individual</h2>
+  {{ g.calor(calor, "grafica-calor") }}
+</section>
+{% endblock %}

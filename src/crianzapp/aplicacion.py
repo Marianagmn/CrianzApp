@@ -22,6 +22,7 @@ from crianzapp.application.assistant.puertos import AssistantPort
 from crianzapp.application.authorization.acceso import CatalogoPrograma, SeguridadEstudio
 from crianzapp.application.authorization.onboarding import Esquema
 from crianzapp.application.content.biblioteca import Biblioteca
+from crianzapp.application.dashboard.metricas import FuenteTablero
 from crianzapp.application.identity.cuentas import Identidad
 from crianzapp.application.privacy.consentimiento import Consentimiento
 from crianzapp.config import Configuracion, Entorno, cargar_configuracion
@@ -70,6 +71,7 @@ def create_app(
     esquema: Esquema | _PorDefecto | None = POR_DEFECTO,
     catalogo_programa: CatalogoPrograma | _PorDefecto | None = POR_DEFECTO,
     asistente: AssistantPort | None = None,
+    tablero: FuenteTablero | None = None,
 ) -> Flask:
     """Crea una aplicación nueva. Sin argumento, lee y valida las variables de entorno.
 
@@ -141,6 +143,10 @@ def create_app(
             vistos=vistos,
         )
     registrar_asistente(app, chat, consentimiento)
+    if tablero is not None:
+        from crianzapp.presentation.tablero import registrar as registrar_tablero
+
+        registrar_tablero(app, tablero)
     _registrar_comandos(app)
     return app
 

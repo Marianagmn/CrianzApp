@@ -40,6 +40,14 @@ def registrar(app: Flask) -> None:
     app.register_error_handler(404, _no_encontrado)
     app.register_error_handler(500, _error_interno)
     app.context_processor(_contexto_comun)
+    app.add_template_filter(porcentaje)
+
+
+def porcentaje(valor: float | None, decimales: int = 1) -> str:
+    """Porcentaje con coma decimal (es-CO); None se muestra como «Oculto»."""
+    if valor is None:
+        return "Oculto"
+    return f"{valor:.{decimales}f} %".replace(".", ",")
 
 
 def _contexto_comun() -> dict:

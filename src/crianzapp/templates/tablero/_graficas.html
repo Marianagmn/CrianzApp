@@ -1,0 +1,86 @@
+{#- Gráficas del tablero (S8). La geometría viene de presentation/graficas.py.
+    Cada gráfica: <figure> con título, SVG role="img" con descripción, y la tabla con los mismos datos. -#}
+
+{% macro serie(g, puntos, id) -%}
+<figure class="grafica" aria-labelledby="{{ id }}-titulo">
+  <figcaption id="{{ id }}-titulo" class="grafica__titulo">Adherencia semanal de la cohorte (%)</figcaption>
+  <ul class="grafica__leyenda">
+    <li><span class="grafica__muestra grafica__muestra--serie-1" aria-hidden="true"></span> Días activos (RC-19.2): promedio de días con actividad ÷ 7</li>
+    <li><span class="grafica__muestra grafica__muestra--serie-2" aria-hidden="true"></span> Respuesta a check-ins (RC-19.1)</li>
+  </ul>
+  {% if g.suprimido %}
+  <p class="grafica__vacio">Oculto: la cohorte tiene menos de 5 personas.</p>
+  {% else %}
+  <svg class="grafica__svg" viewBox="0 0 {{ g.ancho }} {{ g.alto }}" role="img" aria-labelledby="{{ id }}-titulo {{ id }}-desc">
+    <desc id="{{ id }}-desc">Dos líneas por semana del programa, de 0 a 100 %. La tabla de abajo tiene los mismos valores.</desc>
+    {% for r in g.rejilla %}
+    <line class="grafica__rejilla" x1="{{ g.x0 }}" x2="{{ g.x1 }}" y1="{{ r.y }}" y2="{{ r.y }}"/>
+    <text class="grafica__eje" x="{{ g.x0 - 6 }}" y="{{ r.y + 4 }}" text-anchor="end">{{ r.etiqueta }}</text>
+    {% endfor %}
+    {% for e in g.ejes_x %}<text class="grafica__eje" x="{{ e.x }}" y="{{ g.base + 20 }}" text-anchor="middle">{{ e.etiqueta }}</text>{% endfor %}
+    {% for s in g.series %}
+    <path class="grafica__linea grafica__linea--{{ s.clave }}" d="{{ s.ruta }}"/>
+    {% for p in s.puntos %}
+    {% if s.clave == "serie-1" %}<circle class="grafica__marca grafica__marca--{{ s.clave }}" cx="{{ p.x }}" cy="{{ p.y }}" r="4"><title>{{ s.nombre }}, semana {{ p.semana }}: {{ p.valor | porcentaje }}</title></circle>
+    {% else %}<rect class="grafica__marca grafica__marca--{{ s.clave }}" x="{{ p.x - 4 }}" y="{{ p.y - 4 }}" width="8" height="8"><title>{{ s.nombre }}, semana {{ p.semana }}: {{ p.valor | porcentaje }}</title></rect>{% endif %}
+    {% endfor %}
+    {% if s.ultimo %}<text class="grafica__etiqueta" x="{{ s.ultimo.x + 10 }}" y="{{ s.ultimo.y + (4 if loop.first else 16) }}">{{ s.nombre }}: {{ s.ultimo.valor | porcentaje }}</text>{% endif %}
+    {% endfor %}
+  </svg>
+  {% endif %}
+  <details class="grafica__tabla"><summary>Ver como tabla</summary>
+    <table><caption>Adherencia semanal (%)</caption>
+      <thead><tr><th scope="col">Semana</th><th scope="col">Días activos</th><th scope="col">Respuesta a check-ins</th></tr></thead>
+      <tbody>{% for p in puntos %}<tr><th scope="row">{{ p.semana }}</th><td>{{ "—" if p.dias_activos_pct is none else p.dias_activos_pct | porcentaje }}</td><td>{{ "—" if p.respuesta_checkin_pct is none else p.respuesta_checkin_pct | porcentaje }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</figure>
+{%- endmacro %}
+
+{% macro barras(g, titulo, id, nota=None) -%}
+<figure class="grafica" aria-labelledby="{{ id }}-titulo">
+  <figcaption id="{{ id }}-titulo" class="grafica__titulo">{{ titulo }}</figcaption>
+  {% if nota %}<p class="grafica__nota">{{ nota }}</p>{% endif %}
+  <svg class="grafica__svg" viewBox="0 0 {{ g.ancho }} {{ g.alto }}" role="img" aria-labelledby="{{ id }}-titulo {{ id }}-desc">
+    <desc id="{{ id }}-desc">Barras horizontales; cada barra lleva su valor escrito. La tabla de abajo tiene los mismos valores.</desc>
+    <line class="grafica__rejilla" x1="{{ g.x0 }}" x2="{{ g.x0 }}" y1="0" y2="{{ g.alto }}"/>
+    {% for f in g.filas %}
+    <text class="grafica__eje" x="{{ g.x0 - 8 }}" y="{{ f.y + 14 }}" text-anchor="end">{{ f.etiqueta }}</text>
+    {% if f.cuenta %}<path class="grafica__barra" d="M{{ f.x }},{{ f.y }} h{{ [f.largo - 4, 0] | max }} a4,4 0 0 1 4,4 v{{ f.alto - 8 }} a4,4 0 0 1 -4,4 h-{{ [f.largo - 4, 0] | max }} z"><title>{{ f.etiqueta }}: {{ f.texto }}</title></path>{% endif %}
+    <text class="grafica__etiqueta{% if f.cuenta is none %} grafica__etiqueta--oculto{% endif %}" x="{{ f.x + f.largo + 6 }}" y="{{ f.y + 14 }}">{{ f.texto }}</text>
+    {% endfor %}
+  </svg>
+  <details class="grafica__tabla"><summary>Ver como tabla</summary>
+    <table><caption>{{ titulo }}</caption>
+      <thead><tr><th scope="col">Grupo</th><th scope="col">Personas</th></tr></thead>
+      <tbody>{% for f in g.filas %}<tr><th scope="row">{{ f.etiqueta }}</th><td>{{ f.texto }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</figure>
+{%- endmacro %}
+
+{% macro calor(g, id) -%}
+<figure class="grafica" aria-labelledby="{{ id }}-titulo">
+  <figcaption id="{{ id }}-titulo" class="grafica__titulo">Actividad por participante y día (últimas 4 semanas)</figcaption>
+  <p class="grafica__nota">Seudónimos, nunca nombres. Más intenso = más acciones ese día (ver la escala).</p>
+  <ul class="grafica__leyenda grafica__leyenda--escala">
+    {% for nivel, texto in [(0, "0"), (1, "1"), (2, "2"), (3, "3"), (4, "4 o más")] %}<li><span class="grafica__muestra grafica__nivel-{{ nivel }}" aria-hidden="true"></span> {{ texto }}</li>{% endfor %}
+  </ul>
+  <div class="grafica__desplazable">
+  <svg class="grafica__svg grafica__svg--calor" viewBox="0 0 {{ g.ancho }} {{ g.alto }}" width="{{ g.ancho }}" role="img" aria-labelledby="{{ id }}-titulo {{ id }}-desc">
+    <desc id="{{ id }}-desc">Una fila por seudónimo y una columna por día. La tabla de abajo tiene los mismos números.</desc>
+    {% for s in g.semanas %}<text class="grafica__eje" x="{{ s.x }}" y="12">{{ s.etiqueta }}</text>{% endfor %}
+    {% for f in g.filas %}
+    <text class="grafica__eje" x="0" y="{{ f.y + 12 }}">{{ f.seudonimo }}</text>
+    {% for c in f.celdas %}<rect class="grafica__nivel-{{ c.nivel }}" x="{{ c.x }}" y="{{ f.y }}" width="{{ g.celda }}" height="{{ g.celda }}" rx="2"><title>{{ f.seudonimo }}, {{ c.dia }}: {{ c.valor }}</title></rect>{% endfor %}
+    {% endfor %}
+  </svg>
+  </div>
+  <details class="grafica__tabla"><summary>Ver como tabla</summary>
+    <div class="grafica__desplazable"><table><caption>Acciones por día</caption>
+      <thead><tr><th scope="col">Seudónimo</th>{% for d in g.dias %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for f in g.filas %}<tr><th scope="row">{{ f.seudonimo }}</th>{% for c in f.celdas %}<td>{{ c.valor }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+</figure>
+{%- endmacro %}

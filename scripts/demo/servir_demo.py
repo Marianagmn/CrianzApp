@@ -41,6 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     from crianzapp.infrastructure.db.identidad import IdentidadPostgres
     from crianzapp.sinteticos.contenido_ejemplo import sembrar_contenido
     from crianzapp.sinteticos.sembrado import sembrar_programa
+    from crianzapp.sinteticos.tablero import TableroSintetico
 
     os.environ["DATABASE_URL"] = args.base
     command.upgrade(Config(str(RAIZ / "alembic.ini")), "head")
@@ -52,7 +53,8 @@ def main(argv: list[str] | None = None) -> int:
                 "SECRET_KEY": secrets.token_hex(32),
                 "DATABASE_URL": args.base,
             }
-        )
+        ),
+        tablero=TableroSintetico(),  # demo 3: /equipo/tablero con datos sintéticos
     )
     motor = base_de_datos(app).motor
     sembrar_programa(motor)
