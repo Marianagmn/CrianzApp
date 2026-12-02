@@ -23,6 +23,9 @@ RUN python -m pip install --require-hashes -r requirements.txt
 COPY gunicorn.conf.py alembic.ini ./
 COPY migrations/ ./migrations/
 COPY src/ ./src/
+# Almacén de recursos subidos (S5): fuera de la raíz web; en compose lo cubre un volumen propio,
+# porque el resto del sistema de archivos del contenedor es de solo lectura.
+RUN install -d -m 0700 -o crianzapp -g crianzapp /var/lib/crianzapp/archivos
 
 USER crianzapp:crianzapp
 EXPOSE 8000

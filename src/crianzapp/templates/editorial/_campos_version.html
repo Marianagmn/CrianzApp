@@ -1,0 +1,13 @@
+{#- Campos de texto plano de una versión: el servidor arma los bloques (sin HTML, ver modelo de contenido). -#}
+<div class="campo"><label class="campo__etiqueta" for="v-titulo">Título</label>
+  <input class="campo__entrada" id="v-titulo" name="titulo" required maxlength="120" value="{{ version.titulo if version else '' }}"></div>
+<div class="campo"><label class="campo__etiqueta" for="v-descripcion">Descripción breve</label>
+  <input class="campo__entrada" id="v-descripcion" name="descripcion" required maxlength="300" value="{{ version.descripcion if version else '' }}"></div>
+<div class="campo"><label class="campo__etiqueta" for="v-minutos">Duración en minutos (10 a 15 para publicar)</label>
+  <input class="campo__entrada" id="v-minutos" name="minutos" type="number" min="1" max="60" required value="{{ version.minutos if version else 12 }}"></div>
+<div class="campo"><label class="campo__etiqueta" for="v-texto">Texto: una línea en blanco separa párrafos; la primera línea es el subtítulo</label>
+  <textarea class="campo__entrada" id="v-texto" name="texto" rows="8" required>{% if version %}{% for b in version.bloques if b.formato.value == "texto" %}{{ b.titulo }}
+
+{{ b.parrafos | join("\n\n") }}{% endfor %}{% endif %}</textarea></div>
+<div class="campo"><label class="campo__etiqueta" for="v-resumen">Para recordar: un punto por línea (opcional, hasta 7)</label>
+  <textarea class="campo__entrada" id="v-resumen" name="resumen" rows="4">{% if version %}{% for b in version.bloques if b.formato.value == "resumen" %}{{ b.puntos | join("\n") }}{% endfor %}{% endif %}</textarea></div>

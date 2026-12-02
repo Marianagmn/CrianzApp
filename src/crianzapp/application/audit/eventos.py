@@ -26,6 +26,10 @@ class Accion(StrEnum):
     ENROLL = "enroll"
     WITHDRAW = "withdraw"
     TRANSFER = "transfer"
+    CONTENT_EDIT = "content_edit"
+    CONTENT_TRANSITION = "content_transition"
+    CONTENT_UPLOAD = "content_upload"
+    CONTENT_COMPLETE = "content_complete"
 
 
 class Objeto(StrEnum):
@@ -34,6 +38,8 @@ class Objeto(StrEnum):
     CONSENT = "consent"
     GRANT = "grant"
     PARTICIPANT = "participant"
+    CONTENT_VERSION = "content_version"
+    CONTENT_ASSET = "content_asset"
 
 
 class Motivo(StrEnum):

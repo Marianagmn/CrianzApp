@@ -14,7 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
-CABEZA = "0008"
+CABEZA = "0009"
 
 
 def _motor(url):
@@ -191,9 +191,11 @@ PRIVILEGIOS_APP = {
     "audit_event": {"INSERT"},
     "consent_record": {"SELECT", "INSERT"},
     "consent_version": {"SELECT"},
+    "content_asset": {"SELECT", "INSERT"},  # metadatos de subidas; sin UPDATE ni DELETE (0009)
     "content_completion": {"SELECT", "INSERT"},
-    "content_item": {"SELECT"},
-    "content_version": {"SELECT"},
+    "content_item": {"SELECT", "INSERT"},
+    "content_transition": {"SELECT", "INSERT"},  # historial editorial, solo inserción (0009)
+    "content_version": {"SELECT", "INSERT"},  # UPDATE solo por columna; el disparador hace cumplir el flujo
     "identity_account": {"SELECT", "INSERT"},
     "identity_invitation": {"SELECT", "DELETE"},
     "identity_session": {"SELECT", "INSERT", "DELETE"},
@@ -209,6 +211,16 @@ PRIVILEGIOS_APP = {
 }
 # UPDATE solo por columna, nunca sobre la tabla completa.
 UPDATE_POR_COLUMNA = {
+    "content_version": {
+        "blocks",
+        "description",
+        "minutes",
+        "published_at",
+        "review_note",
+        "status",
+        "title",
+        "updated_at",
+    },
     "identity_account": {"password_changed_at", "password_hash", "verified_at"},
     "identity_session": {"last_used"},
     "identity_throttle": {"attempts", "blocked_until", "expires_at"},

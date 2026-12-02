@@ -31,13 +31,14 @@ Dentro de la app autenticada el historial tiene que vivir en el servidor. Al mis
 ## Decisión
 
 `HistorialTTL` (`application/assistant/chat.py`) guarda el historial en memoria del proceso, con esta configuración:
-- **Clave:** el digest de la sesión web. Cerrar sesión deja el historial inalcanzable.
+- **Clave:** el digest de la sesión web y una generación compartida en PostgreSQL. Cerrar sesión deja el historial inalcanzable.
 - **Expiración:** 30 minutos sin uso.
 - **Tamaño:** como máximo 6 pares pregunta-respuesta por conversación y 5 000 conversaciones por proceso; al pasar el tope se descarta la más antigua.
 
 Además:
 - El navegador solo envía `{"message": ...}`. Cualquier otra clave se rechaza con 400.
-- «Nueva conversación» (`DELETE /api/v1/assistant/conversation`) olvida el historial.
+- «Nueva conversación» (`DELETE /api/v1/assistant/conversation`) elimina el historial local y cambia la generación para todos los procesos. La memoria de otro proceso se libera al purgar entradas vencidas. Un turno de la generación anterior se descarta si finaliza después del cambio.
+- Se reserva un turno a la vez por cuenta en PostgreSQL. La respuesta requiere que la sesión y el consentimiento de servicio sigan vigentes.
 - Un mensaje con señal de riesgo no se reinyecta en el contexto.
 - Lo único que persiste es `AssistantTurn` (tabla `assistant_turn`, migración 0007): modo, tools, principio, abstención, escalado, llamadas, tokens y latencia. **No guarda texto.**
 
@@ -47,7 +48,7 @@ Además:
   - No hay transcripciones en la BD ni en los logs (una prueba vuelca todas las tablas y los logs y busca la pregunta y la respuesta).
   - El cliente no puede falsificar el historial.
 - **Costes y deuda aceptada:**
-  - Con varios workers de gunicorn, un turno que cae en otro worker empieza sin historial. Se acepta: las preguntas de crianza suelen ser autocontenidas.
+  - Con varios workers de Gunicorn, un turno que cae en otro worker empieza sin historial. La experiencia de uso requiere validación antes del piloto.
   - Reiniciar el proceso borra todos los historiales.
 - **Seguridad, privacidad e investigación:**
   - La memoria del proceso puede aparecer en un volcado de memoria.

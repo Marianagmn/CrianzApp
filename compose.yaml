@@ -66,6 +66,7 @@ services:
       CRIANZAPP_AUTH_INTENTOS: ${CRIANZAPP_AUTH_INTENTOS:-5}
       # Vacía = localhost,127.0.0.1. Agrega aquí otro nombre si abres la app con él.
       CRIANZAPP_HOSTS_PERMITIDOS: ${CRIANZAPP_HOSTS_PERMITIDOS:-}
+      CRIANZAPP_ARCHIVOS_DIR: /var/lib/crianzapp/archivos
     depends_on:
       db:
         condition: service_healthy
@@ -76,12 +77,15 @@ services:
     networks: [interna]
     read_only: true
     tmpfs: ["/tmp"]
+    volumes:
+      - archivos:/var/lib/crianzapp/archivos
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
 
 volumes:
   datos-postgres:
+  archivos:
 
 networks:
   interna:

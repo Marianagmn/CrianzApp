@@ -182,6 +182,11 @@ paths:
                         seccion: {type: string}
                         titulo: {type: string}
                         url: {type: string}
+        '401': {description: Sesión ausente, vencida o revocada durante el turno}
+        '403': {description: Consentimiento de servicio ausente o retirado}
+        '409': {description: La conversación cambió durante el turno}
+        '429': {description: Cuota agotada o un turno de la cuenta ya está en curso}
+        '503': {description: Asistente no disponible}
         default: {$ref: '#/components/responses/Error'}
   /assistant/conversation:
     delete:
@@ -204,6 +209,129 @@ paths:
         - {name: slug, in: path, required: true, schema: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}}
       responses:
         '204': {description: Módulo marcado como completado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/items:
+    post:
+      operationId: crearModulo
+      description: >-
+        Crea un ítem y su primer borrador (S5, RF-17). Exige rol content_editor; el contenido es
+        texto plano y bloques validados por el modelo (sin HTML). 400 si el contenido es inválido.
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slug, principio, titulo, descripcion, minutos, bloques]
+              additionalProperties: false
+              properties:
+                slug: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}
+                principio: {type: string, enum: [conexion, empoderamiento, correccion]}
+                titulo: {type: string, maxLength: 120}
+                descripcion: {type: string, maxLength: 300}
+                minutos: {type: integer, minimum: 1, maximum: 60}
+                bloques: {type: array, maxItems: 40, items: {type: object}}
+      responses:
+        '201': {description: Borrador creado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/items/{item}/versions:
+    post:
+      operationId: nuevaVersion
+      description: Copia la última versión en un borrador nuevo (content_editor).
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: item, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Borrador creado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/versions/{version}:
+    put:
+      operationId: editarBorrador
+      description: Reemplaza el contenido de un borrador (content_editor). 409 si no es borrador.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: version, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [titulo, descripcion, minutos, bloques]}}}
+      responses:
+        '204': {description: Borrador guardado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/versions/{version}/transitions:
+    post:
+      operationId: transicionEditorial
+      description: >-
+        enviar (content_editor), solicitar_cambios y aprobar (content_reviewer, nunca el autor),
+        publicar y retirar (content_publisher). 403 sin rol, 409 estado inválido o not_publishable
+        con la lista problems.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: version, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accion]
+              additionalProperties: false
+              properties:
+                accion: {type: string, enum: [enviar, solicitar_cambios, aprobar, publicar, retirar]}
+                nota: {type: string, maxLength: 500}
+      responses:
+        '200': {description: Nuevo estado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/versions/{version}/blocks/{indice}/alt-text:
+    post:
+      operationId: revisarAltText
+      description: Una persona aprueba (mismo texto) o corrige el alt-text de una infografía de un borrador.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: version, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: indice, in: path, required: true, schema: {type: integer, minimum: 0}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [texto], properties: {texto: {type: string, maxLength: 250}}}}}
+      responses:
+        '204': {description: Alt-text revisado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/versions/{version}/blocks/{indice}/alt-text/proposal:
+    post:
+      operationId: proponerAltText
+      description: >-
+        Pide la propuesta al modelo de visión (solo si está inyectado; bloqueado en staging y producción
+        hasta los controles de S6). Queda en estado propuesto: nunca se publica sola. 503 sin modelo.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: version, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: indice, in: path, required: true, schema: {type: integer, minimum: 0}}
+      responses:
+        '200': {description: Propuesta guardada como «propuesto»}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/assets:
+    post:
+      operationId: subirRecurso
+      description: >-
+        Sube un PNG, JPEG, WebP (hasta 5 MB) o PDF sin acciones activas (hasta 10 MB). El tipo se
+        detecta por el contenido y debe coincidir con el declarado y la extensión. 422 con el motivo
+        (tipo_no_admitido, tipo_no_coincide, extension_no_coincide, demasiado_grande, pdf_activo, vacio).
+        503 sin almacén configurado (CRIANZAPP_ARCHIVOS_DIR).
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {type: object, required: [archivo], properties: {archivo: {type: string, format: binary}}}
+      responses:
+        '201': {description: 'Recurso guardado: id, recurso (archivos/<id>.<ext>), tipo, bytes y sha256'}
         default: {$ref: '#/components/responses/Error'}
   /participants/{participant_id}:
     get:

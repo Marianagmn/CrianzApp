@@ -17,6 +17,7 @@ from typing import Any, Protocol
 from uuid import UUID
 
 from crianzapp.application.assistant.puertos import AssistantPort
+from crianzapp.application.assistant.seguridad import redactar
 from crianzapp.application.content.recomendacion import Recomendador
 
 MAX_CARACTERES_MENSAJE = 1000
@@ -179,7 +180,7 @@ class Chat:
         if self.senales is not None and turno.modo == "safety" and categoria in CATEGORIAS_RIESGO:
             self.senales.emitir(account, categoria, "chat")
         if resultado.get("mode") != "safety":  # un mensaje de riesgo no se reinyecta en el contexto
-            self.historial.agregar(clave, texto, respuesta)
+            self.historial.agregar(clave, redactar(texto)[0], redactar(respuesta)[0])
         fuentes = [
             {k: f.get(k) for k in _CAMPOS_FUENTE if f.get(k) is not None}
             for f in resultado.get("sources") or []
@@ -194,7 +195,11 @@ class Chat:
                 for r in self.recomendador.recomendar(texto, turno.principio, excluir)
             ]
         return RespuestaChat(
-            respuesta, fuentes, str(resultado.get("mode")), resultado.get("notice"), tuple(recomendaciones)
+            respuesta,
+            fuentes,
+            str(resultado.get("mode")),
+            resultado.get("notice"),
+            tuple(recomendaciones),
         )
 
     def nueva_conversacion(self, clave: str) -> None:

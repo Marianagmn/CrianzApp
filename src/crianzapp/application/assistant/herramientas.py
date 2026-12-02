@@ -164,7 +164,7 @@ def buscar_en_web(consulta: str, se_uso_base: bool, buscador: BuscadorWeb | None
             max_results=MAX_RESULTADOS_WEB,
         )
     except Exception:  # el proveedor puede fallar de muchas formas; el agente sigue sin web
-        LOGGER.warning("Falló la búsqueda web", exc_info=True)
+        LOGGER.warning("Falló la búsqueda web")
         return [{"error": "No se pudo completar la búsqueda web en este momento."}]
     return [
         {

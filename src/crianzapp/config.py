@@ -25,6 +25,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
+from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
 LONGITUD_MINIMA_SECRETO = 32
@@ -78,6 +79,8 @@ class Configuracion:
     sesion_absoluta: int = 43_200
     limite_ip: int = 40
     intentos_progresivos: int = 5
+    # Almacén de recursos editoriales subidos (S5), fuera de la raíz web. Sin él, subir responde 503.
+    archivos_dir: Path | None = None
 
     @property
     def database_url_sin_credenciales(self) -> str:
@@ -131,6 +134,7 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
     absoluta = _leer_entero(variables, "CRIANZAPP_SESION_ABSOLUTA", 43_200, problemas)
     ip = _leer_entero(variables, "CRIANZAPP_AUTH_LIMITE_IP", 40, problemas)
     intentos = _leer_entero(variables, "CRIANZAPP_AUTH_INTENTOS", 5, problemas)
+    archivos = _leer_directorio(variables, "CRIANZAPP_ARCHIVOS_DIR", problemas)
     if inactividad > absoluta:
         problemas.append("La inactividad de sesión no puede superar el límite absoluto.")
     if problemas or entorno is None:
@@ -147,6 +151,7 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
         sesion_absoluta=absoluta,
         limite_ip=ip,
         intentos_progresivos=intentos,
+        archivos_dir=archivos,
     )
 
 
@@ -223,6 +228,21 @@ def _leer_redes(
     if not proxies:
         problemas.append("CRIANZAPP_PROXIES_REDES no tiene efecto con CRIANZAPP_PROXIES_CONFIABLES=0.")
     return tuple(redes)
+
+
+def _leer_directorio(variables: Mapping[str, str], nombre: str, problemas: list[str]) -> Path | None:
+    valor = variables.get(nombre, "").strip()
+    if not valor:
+        return None
+    ruta = Path(valor)
+    if not ruta.is_absolute() or ".." in ruta.parts:
+        problemas.append(f"{nombre} debe ser una ruta absoluta sin «..».")
+        return None
+    estaticos = (Path(__file__).parent / "static").resolve()
+    if ruta.resolve() == estaticos or estaticos in ruta.resolve().parents:
+        problemas.append(f"{nombre} no puede estar dentro de los archivos estáticos (raíz web).")
+        return None
+    return ruta
 
 
 def _leer_hosts(variables: Mapping[str, str], entorno: Entorno | None, problemas: list[str]) -> tuple[str, ...]:

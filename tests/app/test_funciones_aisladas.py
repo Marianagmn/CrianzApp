@@ -24,6 +24,7 @@ PIEZAS = {
     "simulador": {"simulador": True},
     "muro": {"muro": _Cualquiera()},
     "booster": {"booster": (_Cualquiera(), _Cualquiera())},
+    "vision": {"vision": _Cualquiera()},
 }
 
 

@@ -17,33 +17,7 @@
     <h1 id="titulo-modulo">{{ version.titulo }}</h1>
     <p class="modulo__descripcion">{{ version.descripcion }}</p>
   </div>
-  {% for bloque in version.bloques %}
-  {%- set f = bloque.formato.value %}
-  {% if f == "texto" %}
-  <section class="modulo__bloque">
-    <h2>{{ bloque.titulo }}</h2>
-    {% for parrafo in bloque.parrafos %}<p>{{ parrafo }}</p>{% endfor %}
-  </section>
-  {% elif f == "infografia" %}
-  <figure class="modulo__bloque modulo__infografia">
-    <img src="{{ url_for('static', filename='contenido/' ~ bloque.recurso) }}" alt="{{ bloque.alt_text }}" loading="lazy" decoding="async">
-    <figcaption>{{ bloque.titulo }}</figcaption>
-  </figure>
-  {% elif f == "video" %}
-  <section class="modulo__bloque">
-    <h2>{{ bloque.titulo }}</h2>
-    <div class="modulo__video"><iframe src="{{ bloque.url }}" title="Video: {{ bloque.titulo }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" allow="fullscreen"></iframe></div>
-    <details><summary>Leer la transcripción</summary><p>{{ bloque.transcripcion }}</p></details>
-  </section>
-  {% elif f == "resumen" %}
-  <section class="modulo__bloque modulo__resumen" aria-labelledby="resumen-{{ loop.index }}">
-    <h2 id="resumen-{{ loop.index }}">Para recordar</h2>
-    <ul>{% for punto in bloque.puntos %}<li>{{ punto }}</li>{% endfor %}</ul>
-  </section>
-  {% elif f == "descargable" %}
-  <p class="modulo__bloque"><a class="boton boton--secundario" href="{{ url_for('static', filename='contenido/' ~ bloque.recurso) }}" download>Descargar {{ bloque.nombre }} (PDF, {{ (bloque.bytes / 1024) | round(0) | int }} KB)</a></p>
-  {% endif %}
-  {% endfor %}
+  {% include "biblioteca/_bloques.html" %}
 </article>
 
 <section aria-labelledby="titulo-completar" class="formulario modulo__completar" data-zona-formulario>
