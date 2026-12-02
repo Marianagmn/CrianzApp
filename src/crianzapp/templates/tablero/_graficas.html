@@ -9,10 +9,10 @@
     <li><span class="grafica__muestra grafica__muestra--serie-2" aria-hidden="true"></span> Respuesta a check-ins (RC-19.1)</li>
   </ul>
   {% if g.suprimido %}
-  <p class="grafica__vacio">Oculto: la cohorte tiene menos de 5 personas.</p>
+  <p class="grafica__vacio">Oculto: ningún valor se puede publicar sin exponer a grupos de menos de 5 personas.</p>
   {% else %}
   <svg class="grafica__svg" viewBox="0 0 {{ g.ancho }} {{ g.alto }}" role="img" aria-labelledby="{{ id }}-titulo {{ id }}-desc">
-    <desc id="{{ id }}-desc">Dos líneas por semana del programa, de 0 a 100 %. La tabla de abajo tiene los mismos valores.</desc>
+    <desc id="{{ id }}-desc">Dos líneas por semana del programa, de 0 a 100 %. Un corte en la línea es una semana oculta. La tabla de abajo tiene los mismos valores.</desc>
     {% for r in g.rejilla %}
     <line class="grafica__rejilla" x1="{{ g.x0 }}" x2="{{ g.x1 }}" y1="{{ r.y }}" y2="{{ r.y }}"/>
     <text class="grafica__eje" x="{{ g.x0 - 6 }}" y="{{ r.y + 4 }}" text-anchor="end">{{ r.etiqueta }}</text>

@@ -129,3 +129,21 @@ def test_rc_19_4_respuesta_a_recordatorios():
     eventos = [_ev(p, "booster_enviado", 1) for p in PERSONAS] + [_ev(p, "booster_clic", 1) for p in PERSONAS[:3]]
 
     assert m.resumen(_datos(PERSONAS, eventos)).boosters_pct == 50.0
+
+
+def test_la_linea_se_corta_en_una_semana_oculta():
+    def punto(semana, valor):
+        return m.PuntoSemana(semana, valor, valor, 0 if valor is None else 8, valor is None)
+
+    linea = graficas.lineas([punto(1, 40.0), punto(2, None), punto(3, 60.0), punto(4, 70.0)])
+    ruta = linea["series"][0]["ruta"].split()
+
+    assert [r[0] for r in ruta] == ["M", "M", "L"]  # S1 queda suelta; S3→S4 sí se une
+    assert linea["suprimido"] is False
+
+
+def test_sin_ningun_valor_publicable_la_grafica_se_marca_oculta():
+    # Supresión complementaria: la regla k deja pasar la semana pero sus valores salen ocultos.
+    puntos = [m.PuntoSemana(1, None, None, 8, False), m.PuntoSemana(2, None, None, 8, False)]
+
+    assert graficas.lineas(puntos)["suprimido"] is True
