@@ -100,7 +100,7 @@ def test_vivo_no_depende_de_nada(cliente):
 
 
 def test_listo_cuando_todas_las_dependencias_responden(app):
-    app.extensions["crianzapp.comprobaciones"]["base_de_datos"] = lambda: True
+    _todas_las_dependencias_responden(app)
 
     assert app.test_client().get("/health/ready").get_json() == {"estado": "listo"}
 
@@ -148,7 +148,7 @@ def test_importar_el_dominio_no_carga_flask():
 
 
 def test_comando_verificar_no_muestra_credenciales(app, configuracion):
-    app.extensions["crianzapp.comprobaciones"]["base_de_datos"] = lambda: True
+    _todas_las_dependencias_responden(app)
     salida = app.test_cli_runner().invoke(args=["verificar"])
 
     assert salida.exit_code == 0
@@ -165,3 +165,11 @@ def test_comando_verificar_falla_si_no_esta_lista(app):
 
     assert salida.exit_code != 0
     assert "base_de_datos" in salida.output
+
+
+def _todas_las_dependencias_responden(app):
+    """Estas pruebas no tienen PostgreSQL: simulan que cada dependencia registrada responde."""
+    comprobaciones = app.extensions["crianzapp.comprobaciones"]
+    assert {"base_de_datos", "esquema"} <= set(comprobaciones)
+    for nombre in comprobaciones:
+        comprobaciones[nombre] = lambda: True

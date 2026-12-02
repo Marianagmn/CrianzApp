@@ -18,9 +18,24 @@ def test_la_conexion_tiene_tiempo_maximo_por_consulta(app):
         assert conexion.execute(text("SHOW statement_timeout")).scalar_one() == "15s"
 
 
-def test_comprobacion_y_ready_con_la_base_disponible(app):
-    assert base_de_datos(app).comprobar() is True
-    assert app.test_client().get("/health/ready").get_json() == {"estado": "listo"}
+def test_ready_exige_la_base_y_el_esquema_migrado(app, url_postgres, monkeypatch):
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+
+    monkeypatch.setenv("DATABASE_URL", url_postgres)
+    monkeypatch.setenv("CRIANZAPP_ENTORNO", "pruebas")
+    alembic = Config(str(Path(__file__).resolve().parents[2] / "alembic.ini"))
+    command.downgrade(alembic, "base")
+    cliente = app.test_client()
+
+    assert base_de_datos(app).comprobar() is True  # hay base…
+    assert cliente.get("/health/ready").status_code == 503  # …pero sin migrar: no está lista
+
+    command.upgrade(alembic, "head")
+    assert cliente.get("/health/ready").get_json() == {"estado": "listo"}
+    command.downgrade(alembic, "base")
 
 
 def test_una_sesion_por_peticion_que_se_cierra_al_terminar(app):
