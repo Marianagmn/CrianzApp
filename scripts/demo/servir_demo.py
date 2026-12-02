@@ -40,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     from crianzapp.infrastructure.db import base_de_datos
     from crianzapp.infrastructure.db.identidad import IdentidadPostgres
     from crianzapp.sinteticos.contenido_ejemplo import sembrar_contenido
+    from crianzapp.sinteticos.muro import MuroSintetico
     from crianzapp.sinteticos.sembrado import sembrar_programa
     from crianzapp.sinteticos.tablero import TableroSintetico
 
@@ -56,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         ),
         tablero=TableroSintetico(),  # demo 3: /equipo/tablero con datos sintéticos
         simulador=True,  # demo 4: /practicar (fase 4, detrás de bandera)
+        muro=MuroSintetico(),  # demo 4: /muro con publicaciones sintéticas
     )
     motor = base_de_datos(app).motor
     sembrar_programa(motor)

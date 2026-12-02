@@ -123,3 +123,9 @@ def test_motor_ia_escalamiento_y_autonomia_a_mano():
         ("Empoderamiento", 0),
         ("Corrección", None),
     ]
+
+
+def test_rc_19_4_respuesta_a_recordatorios():
+    eventos = [_ev(p, "booster_enviado", 1) for p in PERSONAS] + [_ev(p, "booster_clic", 1) for p in PERSONAS[:3]]
+
+    assert m.resumen(_datos(PERSONAS, eventos)).boosters_pct == 50.0

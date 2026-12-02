@@ -160,6 +160,27 @@ def servidor():
             avances={"guardian-conexion": 3, "maestro-regulacion": 1},
         )
 
+    # Muro (S13) con publicaciones sintéticas; la API se intercepta.
+    @app.get("/_muro")
+    def muro_muestra():
+        from crianzapp.domain.muro.modelo import MAX_CARACTERES, REACCIONES, TIPOS, avatar, visibles
+        from crianzapp.sinteticos.muro import MuroSintetico
+
+        fuente = MuroSintetico()
+        publicaciones = visibles(fuente.publicaciones())
+        return render_template(
+            "muro/feed.html",
+            publicaciones=publicaciones,
+            avatares={p.id: avatar(p.semilla_avatar) for p in publicaciones},
+            pregunta=fuente.pregunta(),
+            tipos=TIPOS,
+            reacciones=REACCIONES,
+            maximo=MAX_CARACTERES,
+            api_publicar="/api/v1/muro/publicaciones",
+            api_reaccionar="/api/v1/muro/publicaciones/ID/reacciones",
+            api_reportar="/api/v1/muro/publicaciones/ID/reportes",
+        )
+
     # Biblioteca sin sesión ni base: el primer módulo de ejemplo (tiene infografía) y el índice.
     @app.get("/_modulo")
     def modulo():

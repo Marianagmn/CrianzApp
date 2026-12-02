@@ -43,6 +43,8 @@ PAGINAS = [
     "/_gimnasio/reto/nc01",
     "/_gimnasio/reto/vf02",
     "/_gimnasio/progreso",
+    # Muro (S13)
+    "/_muro",
 ]
 TEMAS = ["light", "dark"]
 

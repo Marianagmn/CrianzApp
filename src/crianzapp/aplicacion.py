@@ -21,6 +21,7 @@ from crianzapp.application.assistant.chat import Chat, HistorialTTL
 from crianzapp.application.assistant.puertos import AssistantPort
 from crianzapp.application.authorization.acceso import CatalogoPrograma, SeguridadEstudio
 from crianzapp.application.authorization.onboarding import Esquema
+from crianzapp.application.booster import RegistroClics, VerificadorEnlaces
 from crianzapp.application.content.biblioteca import Biblioteca
 from crianzapp.application.dashboard.metricas import FuenteTablero
 from crianzapp.application.identity.cuentas import Identidad
@@ -41,6 +42,7 @@ from crianzapp.presentation.asistente import registrar as registrar_asistente
 from crianzapp.presentation.auth import registrar as registrar_identidad
 from crianzapp.presentation.authz import registrar as registrar_autorizacion
 from crianzapp.presentation.biblioteca import registrar as registrar_biblioteca
+from crianzapp.presentation.fase4 import FuenteMuro, registrar_booster, registrar_muro
 from crianzapp.presentation.salud import registrar as registrar_salud
 from crianzapp.presentation.seguridad import registrar as registrar_seguridad
 from crianzapp.presentation.trazabilidad import registrar as registrar_trazabilidad
@@ -73,6 +75,8 @@ def create_app(
     asistente: AssistantPort | None = None,
     tablero: FuenteTablero | None = None,
     simulador: bool = False,
+    muro: FuenteMuro | None = None,
+    booster: tuple[VerificadorEnlaces, RegistroClics] | None = None,
 ) -> Flask:
     """Crea una aplicación nueva. Sin argumento, lee y valida las variables de entorno.
 
@@ -150,6 +154,10 @@ def create_app(
 
         _version, borrador, escenarios = cargar_escenarios()
         registrar_simulador(app, escenarios, consentimiento, borrador)
+    if muro is not None:  # fase 4, detrás de bandera (ADR-008)
+        registrar_muro(app, muro, consentimiento)
+    if booster is not None:
+        registrar_booster(app, *booster)
     if tablero is not None:
         from crianzapp.presentation.tablero import registrar as registrar_tablero
 
