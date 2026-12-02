@@ -165,6 +165,15 @@ def create_app(
         registrar_checkins(app, actividad)
     if senales is not None:
         registrar_senales(app, senales)
+        from crianzapp.infrastructure.db.exportacion import ExportacionesPostgres
+        from crianzapp.infrastructure.db.instrumentos import InstrumentosPostgres
+        from crianzapp.presentation.instrumentos import registrar as registrar_instrumentos
+
+        registrar_instrumentos(
+            app,
+            InstrumentosPostgres(base.motor, synthetic),
+            ExportacionesPostgres(base.motor, synthetic, configuracion.secret_key),
+        )
     registrar_editorial(app, Editorial(EditorialPostgres(base.motor), almacen, vision), almacen, recurso_de)
     # Sin asistente inyectado, el chat se muestra como no disponible (ADR-010): se habilita
     # cuando estén los controles de Julián (rate limit, cuota, redacción, lista blanca).

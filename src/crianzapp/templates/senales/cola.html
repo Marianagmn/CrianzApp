@@ -17,7 +17,8 @@
       <td>{{ categorias[senal.categoria] }}</td>
       <td><time datetime="{{ senal.creada.isoformat() }}">{{ senal.creada.strftime('%d/%m/%Y %H:%M %Z') }}</time></td>
       <td>
-        <form data-api="{{ url_for('senales_api.transicion', senal=senal.id) }}" data-recargar>
+        <form method="post" data-api="{{ url_for('senales_api.transicion', senal=senal.id) }}" data-recargar>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           {{ resumen_errores() }}
           <input type="hidden" name="accion" data-json value="{{ accion }}">
           <button class="boton boton--secundario" type="submit">{{ {'asignar': 'Asignarme', 'atender': 'Marcar revisada', 'cerrar': 'Cerrar'}[accion] }}</button>

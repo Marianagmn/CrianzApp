@@ -90,6 +90,27 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
         estado = "inscrita" if resultado.creada else "ya estaba inscrita"
         click.echo(f"Cuenta {estado}. Participante: {resultado.participant_id}")
 
+    @grupo.command("programar-instrumento")
+    @click.argument("codigo")
+    @click.option("--cohorte", "codigo_cohorte", required=True)
+    @click.option("--etapa", type=click.Choice(("pre", "post", "seguimiento")), required=True)
+    @click.option("--desde", type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S%z"]), required=True)
+    @click.option("--hasta", type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S%z"]), required=True)
+    def programar_instrumento(codigo: str, codigo_cohorte: str, etapa: str, desde: datetime, hasta: datetime) -> None:
+        """Mantenimiento: registra en pruebas una ventana y fija la definición de su versión."""
+        from crianzapp.infrastructure.db.instrumentos import programar
+        from crianzapp.infrastructure.instrumentos import cargar
+
+        if entorno() is not Entorno.PRUEBAS:
+            raise click.ClickException("La programación está habilitada en el entorno de pruebas.")
+        engine = motor(VARIABLE_MANTENIMIENTO)
+        try:
+            with engine.begin() as conn:
+                programar(conn, cohorte(engine, codigo_cohorte), cargar(codigo), etapa, desde, hasta)
+        except ValueError as error:
+            raise click.ClickException(str(error)) from None
+        click.echo("Instrumento programado.")
+
     @grupo.command("senales-inactividad")
     @click.option("--estudio", required=True, type=click.UUID)
     @operador_opcion

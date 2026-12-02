@@ -39,7 +39,8 @@
 {% if vista.asistencia and vista.sesiones and vista.integrantes %}
 <section aria-labelledby="titulo-asistencia" class="formulario" data-zona-formulario>
   <h2 id="titulo-asistencia">Registrar asistencia</h2>
-  <form data-api="{{ url_for('tablero_api.asistencia') }}" data-mensaje-exito="Cambios guardados.">
+  <form method="post" data-api="{{ url_for('tablero_api.asistencia') }}" data-mensaje-exito="Cambios guardados.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     <p><label class="campo__etiqueta" for="campo-sesion">Sesión</label>
     <select class="campo__entrada" id="campo-sesion" name="sesion" data-enviar required>

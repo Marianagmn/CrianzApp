@@ -211,7 +211,8 @@ def test_roles_sin_acceso_a_identidad_ni_respuestas_individuales(estudio, role):
     assert staff.get(PARTICIPANTS + str(participant)).status_code == 404
     assert staff.get(ONBOARDING).status_code == 404
     assert put(staff, payload()).status_code == 404
-    assert staff.get("/api/v1/research/exports").status_code == 404
+    assert staff.get("/api/v1/research/exports").status_code == 405
+    assert staff.get(f"/api/v1/research/exports/{uuid4()}").status_code == 404
 
 
 def test_rechaza_mass_assignment_campos_sensibles_y_version(estudio):

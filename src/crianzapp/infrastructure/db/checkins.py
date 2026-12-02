@@ -38,6 +38,40 @@ class Participacion:
         }
 
 
+def participacion_vigente(conn: Connection, cuenta: UUID, synthetic: bool) -> Participacion | None:
+    bloquear_catalogo(conn)
+    actual = conn.execute(
+        text("""
+            SELECT p.id, p.study_id, p.cohort_id, clock_timestamp() AS ahora
+            FROM study_participant p
+            WHERE p.id = study_own_participant(:cuenta) AND p.active AND EXISTS (
+                SELECT 1 FROM role_grant g
+                WHERE g.account_id = :cuenta AND g.role = 'caregiver' AND g.participant_id = p.id
+                  AND g.study_id = p.study_id AND g.cohort_id = p.cohort_id AND g.revoked_at IS NULL
+                  AND g.starts_at <= statement_timestamp()
+                  AND (g.ends_at IS NULL OR g.ends_at > statement_timestamp())
+            )
+        """),
+        {"cuenta": cuenta},
+    ).one_or_none()
+    if actual is None:
+        return None
+    vigentes = {e.purpose for e in elecciones(conn, cuenta, synthetic) if e.accepted and (synthetic or not e.draft)}
+    if Finalidad.SERVICE not in vigentes:
+        return None
+    return Participacion(actual.id, actual.study_id, actual.cohort_id, actual.ahora, Finalidad.RESEARCH in vigentes)
+
+
+def sesion_activa(conn: Connection, session: SesionAutorizada) -> bool:
+    cuenta = conn.execute(
+        text("""
+            SELECT id FROM identity_account WHERE id = :cuenta AND active AND verified_at IS NOT NULL FOR UPDATE
+        """),
+        {"cuenta": session.account_id},
+    ).scalar_one_or_none()
+    return cuenta is not None and sesion_vigente(conn, session)
+
+
 class ActividadPostgres:
     def __init__(
         self,
@@ -51,50 +85,13 @@ class ActividadPostgres:
         self.secret = secret.encode()
         self.evaluar_estres = evaluar_estres
 
-    def _participacion(self, conn: Connection, cuenta: UUID) -> Participacion | None:
-        bloquear_catalogo(conn)
-        actual = conn.execute(
-            text("""
-                SELECT p.id, p.study_id, p.cohort_id, clock_timestamp() AS ahora
-                FROM study_participant p
-                WHERE p.id = study_own_participant(:cuenta) AND p.active AND EXISTS (
-                    SELECT 1 FROM role_grant g
-                    WHERE g.account_id = :cuenta AND g.role = 'caregiver' AND g.participant_id = p.id
-                      AND g.study_id = p.study_id AND g.cohort_id = p.cohort_id AND g.revoked_at IS NULL
-                      AND g.starts_at <= statement_timestamp()
-                      AND (g.ends_at IS NULL OR g.ends_at > statement_timestamp())
-                )
-            """),
-            {"cuenta": cuenta},
-        ).one_or_none()
-        if actual is None:
-            return None
-        vigentes = {
-            e.purpose
-            for e in elecciones(conn, cuenta, self.synthetic)
-            if e.accepted and (self.synthetic or not e.draft)
-        }
-        if Finalidad.SERVICE not in vigentes:
-            return None
-        return Participacion(actual.id, actual.study_id, actual.cohort_id, actual.ahora, Finalidad.RESEARCH in vigentes)
-
-    @staticmethod
-    def _sesion(conn: Connection, session: SesionAutorizada) -> bool:
-        cuenta = conn.execute(
-            text("""
-                SELECT id FROM identity_account WHERE id = :cuenta AND active AND verified_at IS NOT NULL FOR UPDATE
-            """),
-            {"cuenta": session.account_id},
-        ).scalar_one_or_none()
-        return cuenta is not None and sesion_vigente(conn, session)
-
     def inicio(self, conn: Connection, cuenta: UUID) -> None:
-        persona = self._participacion(conn, cuenta)
+        persona = participacion_vigente(conn, cuenta, self.synthetic)
         if persona is not None and persona.investiga:
             self._evento(conn, persona, "inicio_sesion")
 
     def completado(self, conn: Connection, cuenta: UUID, item: UUID, version: UUID, minutos: int) -> None:
-        persona = self._participacion(conn, cuenta)
+        persona = participacion_vigente(conn, cuenta, self.synthetic)
         if persona is None or not persona.investiga:
             return
         apertura: datetime | None = conn.execute(
@@ -112,9 +109,9 @@ class ActividadPostgres:
 
     def ofrecer_inicio(self, session: SesionAutorizada) -> bool:
         with self.motor.begin() as conn:
-            if not self._sesion(conn, session):
+            if not sesion_activa(conn, session):
                 return False
-            persona = self._participacion(conn, session.account_id)
+            persona = participacion_vigente(conn, session.account_id, self.synthetic)
             if persona is None:
                 return False
             dia = persona.ahora.astimezone(BOGOTA).date()
@@ -127,9 +124,9 @@ class ActividadPostgres:
 
     def abrir_modulo(self, session: SesionAutorizada, item: UUID, version: UUID) -> frozenset[TipoCheckin]:
         with self.motor.begin() as conn:
-            if not self._sesion(conn, session):
+            if not sesion_activa(conn, session):
                 return frozenset()
-            persona = self._participacion(conn, session.account_id)
+            persona = participacion_vigente(conn, session.account_id, self.synthetic)
             if (
                 persona is None
                 or not conn.execute(
@@ -182,9 +179,9 @@ class ActividadPostgres:
 
     def responder(self, session: SesionAutorizada, clave: UUID, respuesta: RespuestaCheckin) -> tuple[int, str | None]:
         with self.motor.begin() as conn:
-            if not self._sesion(conn, session):
+            if not sesion_activa(conn, session):
                 return 401, None
-            persona = self._participacion(conn, session.account_id)
+            persona = participacion_vigente(conn, session.account_id, self.synthetic)
             if persona is None or (respuesta.comentario is not None and not persona.investiga):
                 return 403, None
             huella = self._huella(respuesta)

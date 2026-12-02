@@ -23,7 +23,8 @@
   {% for accion, regla in reglas.items() if regla.desde == version.estado and regla.rol.value in mis_roles %}{% set _ = disponibles.append(accion) %}{% endfor %}
   {% if disponibles %}
   {% for accion in disponibles %}
-  <form class="editorial__accion" data-editorial-transicion="{{ url_for('editorial_api.transicion', version=version.id) }}" data-accion="{{ accion.value }}" novalidate>
+  <form method="post" class="editorial__accion" data-editorial-transicion="{{ url_for('editorial_api.transicion', version=version.id) }}" data-accion="{{ accion.value }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if accion.value == "solicitar_cambios" %}
     <div class="campo"><label class="campo__etiqueta" for="nota-{{ loop.index }}">Qué hay que cambiar</label>
       <input class="campo__entrada" id="nota-{{ loop.index }}" name="nota" maxlength="500" required></div>
@@ -36,7 +37,8 @@
   <p>No tienes acciones disponibles para una versión en este estado.</p>
   {% endif %}
   {% if version.estado.value in ("publicada", "retirada") and "content_editor" in mis_roles %}
-  <form data-editorial-nueva="{{ url_for('editorial_api.nueva', item=actual.item.id) }}" novalidate>
+  <form method="post" data-editorial-nueva="{{ url_for('editorial_api.nueva', item=actual.item.id) }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="boton boton--secundario" type="submit">Crear una versión nueva a partir de esta</button>
     <p role="status" data-resultado-editorial></p>
   </form>
@@ -46,7 +48,8 @@
 {% if version.estado.value == "borrador" and "content_editor" in mis_roles %}
 <section aria-labelledby="titulo-editar" class="formulario" data-zona-formulario>
   <h2 id="titulo-editar">Editar el borrador</h2>
-  <form data-editorial-editar="{{ url_for('editorial_api.editar', version=version.id) }}" data-bloques="{{ version.bloques | map('bloque_json') | list | tojson | forceescape }}" novalidate>
+  <form method="post" data-editorial-editar="{{ url_for('editorial_api.editar', version=version.id) }}" data-bloques="{{ version.bloques | map('bloque_json') | list | tojson | forceescape }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     {% include "editorial/_campos_version.html" %}
     <button class="boton" type="submit">Guardar borrador</button>
@@ -56,7 +59,8 @@
 {% if subidas %}
 <section aria-labelledby="titulo-subir" class="formulario">
   <h2 id="titulo-subir">Agregar una infografía (PNG, JPEG o WebP) o un PDF</h2>
-  <form data-editorial-subir="{{ url_for('editorial_api.subir') }}" data-version="{{ url_for('editorial_api.editar', version=version.id) }}" data-bloques="{{ version.bloques | map('bloque_json') | list | tojson | forceescape }}" novalidate>
+  <form method="post" data-editorial-subir="{{ url_for('editorial_api.subir') }}" data-version="{{ url_for('editorial_api.editar', version=version.id) }}" data-bloques="{{ version.bloques | map('bloque_json') | list | tojson | forceescape }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="campo"><label class="campo__etiqueta" for="subir-archivo">Archivo (imágenes hasta 5 MB, PDF hasta 10 MB)</label>
       <input class="campo__entrada" id="subir-archivo" name="archivo" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required></div>
     <div class="campo"><label class="campo__etiqueta" for="subir-titulo">Título o nombre del recurso</label>
@@ -73,7 +77,8 @@
 <section aria-labelledby="titulo-alt-{{ loop.index }}" class="formulario" data-zona-formulario>
   <h2 id="titulo-alt-{{ loop.index }}">Texto alternativo: {{ bloque.titulo }}</h2>
   <p>Estado: <strong>{{ bloque.alt_estado.value }}</strong>.{% if bloque.alt_propuesta %} Propuesta del modelo (revísala antes de aceptarla): «{{ bloque.alt_propuesta }}».{% endif %}</p>
-  <form data-api="{{ url_for('editorial_api.alt_text', version=version.id, indice=version.bloques.index(bloque)) }}" data-recargar novalidate>
+  <form method="post" data-api="{{ url_for('editorial_api.alt_text', version=version.id, indice=version.bloques.index(bloque)) }}" data-recargar novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     <div class="campo"><label class="campo__etiqueta" for="alt-{{ loop.index }}">Descripción revisada por una persona (hasta 250 caracteres)</label>
       <input class="campo__entrada" id="alt-{{ loop.index }}" name="texto" maxlength="250" required value="{{ bloque.alt_text or bloque.alt_propuesta or '' }}"></div>

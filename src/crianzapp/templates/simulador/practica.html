@@ -17,7 +17,8 @@
     <li class="chat__mensaje chat__mensaje--asistente"><p class="chat__autor">Personaje (ficción)</p><p class="chat__texto">{{ escenario.apertura }}</p></li>
   </ol>
   <p class="chat__estado" role="status" data-estado></p>
-  <form class="formulario" data-formulario novalidate>
+  <form method="post" class="formulario" data-formulario novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="campo">
       <label class="campo__etiqueta" for="campo-respuesta">¿Qué le dices o haces?</label>
       <p class="campo__error" id="error-respuesta" hidden></p>

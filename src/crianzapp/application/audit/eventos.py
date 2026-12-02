@@ -40,6 +40,9 @@ class Accion(StrEnum):
     SAFETY_ASSIGN = "safety_assign"
     SAFETY_ACKNOWLEDGE = "safety_acknowledge"
     SAFETY_CLOSE = "safety_close"
+    RESEARCH_EXPORT_CREATE = "research_export_create"
+    RESEARCH_EXPORT_DOWNLOAD = "research_export_download"
+    RESEARCH_EXPORT_REVOKE = "research_export_revoke"
 
 
 class Objeto(StrEnum):
@@ -52,6 +55,7 @@ class Objeto(StrEnum):
     CONTENT_ASSET = "content_asset"
     COHORT = "cohort"
     SAFETY_SIGNAL = "safety_signal"
+    RESEARCH_EXPORT = "research_export"
 
 
 class Motivo(StrEnum):

@@ -25,7 +25,8 @@
   {% if item.id in completados %}
   {{ mensaje("exito", "Ya lo marcaste como completado. Puedes volver a leerlo cuando quieras.") }}
   {% else %}
-  <form data-api="/api/v1/content/modules/{{ item.slug }}/completion" data-recargar data-error404="Este módulo ya no está disponible." novalidate>
+  <form method="post" data-api="/api/v1/content/modules/{{ item.slug }}/completion" data-recargar data-error404="Este módulo ya no está disponible." novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     <button class="boton" type="submit">Marcar como completado</button>
   </form>

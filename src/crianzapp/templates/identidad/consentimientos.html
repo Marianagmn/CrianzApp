@@ -28,8 +28,9 @@
     <summary>Leer el texto completo (versión {{ eleccion.version }})</summary>
     <div class="eleccion__texto" lang="{{ eleccion.language }}">{{ eleccion.content }}</div>
   </details>
-  <form data-api="/api/v1/me/consents" data-recargar novalidate
+  <form method="post" data-api="/api/v1/me/consents" data-recargar novalidate
         data-error409="Este texto cambió mientras lo leías. Recarga la página para ver la versión vigente.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     <input type="hidden" name="purpose" value="{{ eleccion.purpose }}" data-json>
     {% if eleccion.accepted %}
@@ -43,7 +44,8 @@
     {% endif %}
   </form>
   {% if not eleccion.accepted and eleccion.prior_acceptance_version %}
-  <form data-api="/api/v1/me/consents" data-recargar novalidate>
+  <form method="post" data-api="/api/v1/me/consents" data-recargar novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     <input type="hidden" name="purpose" value="{{ eleccion.purpose }}" data-json>
     <input type="hidden" name="version" value="{{ eleccion.prior_acceptance_version }}" data-json>
