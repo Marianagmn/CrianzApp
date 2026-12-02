@@ -30,6 +30,10 @@ class Accion(StrEnum):
     CONTENT_TRANSITION = "content_transition"
     CONTENT_UPLOAD = "content_upload"
     CONTENT_COMPLETE = "content_complete"
+    DASHBOARD_READ = "dashboard_read"
+    DASHBOARD_INDIVIDUAL = "dashboard_individual"
+    DASHBOARD_EXPORT = "dashboard_export"
+    ATTENDANCE_MARK = "attendance_mark"
 
 
 class Objeto(StrEnum):
@@ -40,6 +44,7 @@ class Objeto(StrEnum):
     PARTICIPANT = "participant"
     CONTENT_VERSION = "content_version"
     CONTENT_ASSET = "content_asset"
+    COHORT = "cohort"
 
 
 class Motivo(StrEnum):

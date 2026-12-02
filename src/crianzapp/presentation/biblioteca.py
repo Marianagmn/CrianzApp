@@ -14,13 +14,15 @@ from typing import Any
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from flask import Blueprint, Flask, abort, make_response, render_template, url_for
+from flask import Blueprint, Flask, abort, make_response, render_template, request, url_for
 from flask.typing import ResponseReturnValue
 
+from crianzapp.application.checkins import TipoCheckin
 from crianzapp.application.content.archivos import AlmacenArchivos
 from crianzapp.application.content.biblioteca import Biblioteca, Completitud, ModuloNoDisponible
 from crianzapp.application.privacy.consentimiento import Consentimiento, Finalidad
 from crianzapp.domain.content.modelo import ORDEN_PRINCIPIOS, Principio, Video
+from crianzapp.domain.identity.modelo import SesionAutorizada
 from crianzapp.presentation.auth import principal, principal_sesion
 from crianzapp.presentation.seguridad import permitir_marcos
 from crianzapp.presentation.trazabilidad import error_api
@@ -43,6 +45,7 @@ def registrar(
     consentimiento: Consentimiento,
     almacen: AlmacenArchivos | None = None,
     recurso_de: Callable[[UUID], tuple[Any, bool] | None] | None = None,
+    abrir_modulo: Callable[[SesionAutorizada, UUID, UUID], frozenset[TipoCheckin]] | None = None,
 ) -> None:
     html = Blueprint("biblioteca", __name__)
     api = Blueprint("biblioteca_api", __name__, url_prefix="/api/v1/content")
@@ -113,7 +116,11 @@ def registrar(
         videos = {f"https://{urlsplit(b.url).hostname}" for b in elegido.version.bloques if isinstance(b, Video)}
         if videos:
             permitir_marcos(*videos)  # frame-src solo en esta respuesta y solo con dominios aprobados
-        return privada("biblioteca/modulo.html", modulo=elegido)
+        ofertas: frozenset[TipoCheckin] = frozenset()
+        if abrir_modulo is not None and request.method == "GET":
+            ofertas = abrir_modulo(principal_sesion(), elegido.item.id, elegido.version.id)
+        puede_comentar = TipoCheckin.MODULO in ofertas and consentimiento.vigente(cuidador(), Finalidad.RESEARCH)
+        return privada("biblioteca/modulo.html", modulo=elegido, ofertas=ofertas, puede_comentar=puede_comentar)
 
     @api.post("/modules/<slug>/completion")
     def completar(slug: str) -> ResponseReturnValue:

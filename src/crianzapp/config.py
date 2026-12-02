@@ -81,6 +81,7 @@ class Configuracion:
     intentos_progresivos: int = 5
     # Almacén de recursos editoriales subidos (S5), fuera de la raíz web. Sin él, subir responde 503.
     archivos_dir: Path | None = None
+    tablero_postgres: bool = False
 
     @property
     def database_url_sin_credenciales(self) -> str:
@@ -135,6 +136,7 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
     ip = _leer_entero(variables, "CRIANZAPP_AUTH_LIMITE_IP", 40, problemas)
     intentos = _leer_entero(variables, "CRIANZAPP_AUTH_INTENTOS", 5, problemas)
     archivos = _leer_directorio(variables, "CRIANZAPP_ARCHIVOS_DIR", problemas)
+    tablero = _leer_booleano(variables, "CRIANZAPP_TABLERO_POSTGRES", problemas)
     if inactividad > absoluta:
         problemas.append("La inactividad de sesión no puede superar el límite absoluto.")
     if problemas or entorno is None:
@@ -152,6 +154,7 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
         limite_ip=ip,
         intentos_progresivos=intentos,
         archivos_dir=archivos,
+        tablero_postgres=tablero,
     )
 
 

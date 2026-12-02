@@ -35,6 +35,7 @@ from crianzapp.infrastructure.credenciales import Argon2id, CorreoSintetico
 from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
 from crianzapp.infrastructure.db.asistente import TurnosPostgres
 from crianzapp.infrastructure.db.auditoria import AuditoriaPostgres
+from crianzapp.infrastructure.db.checkins import ActividadPostgres
 from crianzapp.infrastructure.db.consentimiento import ConsentimientosPostgres
 from crianzapp.infrastructure.db.contenido import ContenidoPostgres
 from crianzapp.infrastructure.db.cuotas import CuotasPostgres
@@ -48,6 +49,7 @@ from crianzapp.presentation.asistente import registrar as registrar_asistente
 from crianzapp.presentation.auth import registrar as registrar_identidad
 from crianzapp.presentation.authz import registrar as registrar_autorizacion
 from crianzapp.presentation.biblioteca import registrar as registrar_biblioteca
+from crianzapp.presentation.checkins import registrar as registrar_checkins
 from crianzapp.presentation.editorial import registrar as registrar_editorial
 from crianzapp.presentation.fase4 import FuenteMuro, registrar_booster, registrar_muro
 from crianzapp.presentation.salud import registrar as registrar_salud
@@ -95,7 +97,7 @@ def create_app(
     _exigir_entorno_aislado(
         configuracion.entorno,
         asistente=asistente is not None,
-        tablero=tablero is not None,
+        tablero=tablero is not None or configuracion.tablero_postgres,
         simulador=simulador,
         muro=muro is not None,
         booster=booster is not None,
@@ -115,9 +117,14 @@ def create_app(
     def correlacion() -> UUID:
         return UUID(request_id()) if has_request_context() else uuid4()
 
-    cuentas = IdentidadPostgres(base.motor, correlacion)
-    auditoria = AuditoriaPostgres(base.motor)
     synthetic = configuracion.entorno is Entorno.PRUEBAS
+    actividad = (
+        ActividadPostgres(base.motor, synthetic, configuracion.secret_key)
+        if configuracion.entorno in (Entorno.DESARROLLO, Entorno.PRUEBAS)
+        else None
+    )
+    cuentas = IdentidadPostgres(base.motor, correlacion, actividad.inicio if actividad else None)
+    auditoria = AuditoriaPostgres(base.motor)
     correo = CorreoSintetico("http://localhost") if synthetic else None
     if correo is not None:
         app.extensions["crianzapp.correo_sintetico"] = correo
@@ -132,6 +139,7 @@ def create_app(
         configuracion.limite_ip,
         configuracion.intentos_progresivos,
         auditoria,
+        actividad.ofrecer_inicio if actividad else None,
     )
     if esquema is POR_DEFECTO:
         esquema = cargar_esquema(RUTA_ESQUEMA_ONBOARDING)
@@ -146,7 +154,12 @@ def create_app(
     def recurso_de(recurso: UUID) -> tuple[Any, bool] | None:
         return recurso_publico(base.motor, recurso)
 
-    registrar_biblioteca(app, Biblioteca(ContenidoPostgres(base.motor)), consentimiento, almacen, recurso_de)
+    contenido = ContenidoPostgres(base.motor, actividad.completado if actividad else None)
+    registrar_biblioteca(
+        app, Biblioteca(contenido), consentimiento, almacen, recurso_de, actividad.abrir_modulo if actividad else None
+    )
+    if actividad is not None:
+        registrar_checkins(app, actividad)
     registrar_editorial(app, Editorial(EditorialPostgres(base.motor), almacen, vision), almacen, recurso_de)
     # Sin asistente inyectado, el chat se muestra como no disponible (ADR-010): se habilita
     # cuando estén los controles de Julián (rate limit, cuota, redacción, lista blanca).
@@ -187,7 +200,12 @@ def create_app(
         registrar_muro(app, muro, consentimiento)
     if booster is not None:
         registrar_booster(app, *booster)
-    if tablero is not None:
+    if configuracion.tablero_postgres:
+        from crianzapp.infrastructure.db.tablero import TableroPostgres
+        from crianzapp.presentation.tablero_estudio import registrar as registrar_tablero_estudio
+
+        registrar_tablero_estudio(app, TableroPostgres(base.motor, synthetic))
+    elif tablero is not None:
         from crianzapp.presentation.tablero import registrar as registrar_tablero
 
         registrar_tablero(app, tablero)
@@ -205,7 +223,7 @@ PENDIENTES_DE_CONTROLES: Final = {
         "aprobaciones: corpus (SUP-20), ADR-010, protocolo (SUP-18) y claves rotadas; los controles de S6 "
         "están en infrastructure/salida.construir_asistente_seguro"
     ),
-    "tablero": "S8: autorización por rol, cohorte y asignación, y auditoría de la vista individual",
+    "tablero": "la validación del corte agregado, la autorización del piloto y el aval institucional",
     "simulador": "S11: red-team, límite de memoria y atomicidad del estado por sesión",
     "muro": "S13: API, moderación, reportes y rate limit",
     "booster": "S13: enlaces HMAC con expiración, opt-in por canal y token fuera de los logs",

@@ -32,8 +32,8 @@
   {{ mensaje_resultado() }}
   {% endif %}
 </section>
-{% if api_checkins %}
-{{ checkin.modulo(api_checkins, item.slug) }}
-{{ checkin.practica(api_checkins, item.slug) }}
+{% if api_checkins and ofertas is defined %}
+{% if 'modulo' in ofertas %}{{ checkin.modulo(api_checkins, item.slug, puede_comentar) }}{% endif %}
+{% if 'practica' in ofertas %}{{ checkin.practica(api_checkins, item.slug) }}{% endif %}
 {% endif %}
 {% endblock %}

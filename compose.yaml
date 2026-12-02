@@ -67,6 +67,7 @@ services:
       # Vacía = localhost,127.0.0.1. Agrega aquí otro nombre si abres la app con él.
       CRIANZAPP_HOSTS_PERMITIDOS: ${CRIANZAPP_HOSTS_PERMITIDOS:-}
       CRIANZAPP_ARCHIVOS_DIR: /var/lib/crianzapp/archivos
+      CRIANZAPP_TABLERO_POSTGRES: ${CRIANZAPP_TABLERO_POSTGRES:-false}
     depends_on:
       db:
         condition: service_healthy
