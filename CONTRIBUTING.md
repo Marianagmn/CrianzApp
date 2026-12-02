@@ -73,7 +73,7 @@ En cada `git commit`, sobre los archivos preparados:
 | Hook | Qué hace |
 |---|---|
 | `ruff check` | Lint con las reglas de `pyproject.toml`; corrige lo seguro y te pide volver a preparar |
-| `ruff format` | Formato de los `.py` (no toca Markdown) |
+| `ruff format` | Formato de los `.py` y de los bloques de Python dentro de los `.md` (el texto no cambia), igual que la CI |
 | `gitleaks` | Bloquea el commit si hay un secreto; la salida muestra la regla, nunca el valor |
 
 La primera ejecución tarda un par de minutos: pre-commit prepara ruff y compila gitleaks (descarga Go si no lo tienes).
