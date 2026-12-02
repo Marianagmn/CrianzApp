@@ -2,7 +2,7 @@
 
 # Contraste verificado
 
-82 de 82 parejas cumplen su mínimo (WCAG 2.2: 4,5:1 para texto, 3:1 para componentes, gráficas y foco).
+88 de 88 parejas cumplen su mínimo (WCAG 2.2: 4,5:1 para texto, 3:1 para componentes, gráficas y foco).
 
 | Tema | Primer plano | Fondo | Razón | Mínimo | Criterio | Uso |
 |---|---|---|---:|---:|---|---|
@@ -47,6 +47,9 @@
 | claro | `principio-conexion` | `superficie` | ✅ 5.25 | 3.0 | 1.4.11 | Marcas de gráficas |
 | claro | `principio-correccion` | `fondo` | ✅ 5.48 | 3.0 | 1.4.11 | Marcas de gráficas |
 | claro | `principio-correccion` | `superficie` | ✅ 5.80 | 3.0 | 1.4.11 | Marcas de gráficas |
+| claro | `dato-serie-1` | `superficie` | ✅ 4.13 | 3.0 | 1.4.11 | Serie 1 de las gráficas (validada con dataviz: CVD y croma) |
+| claro | `dato-serie-2` | `superficie` | ✅ 5.03 | 3.0 | 1.4.11 | Serie 2 de las gráficas |
+| claro | `dato-sec-4` | `superficie` | ✅ 4.13 | 3.0 | 1.4.11 | Barras de magnitud (un solo tono) |
 | oscuro | `texto` | `fondo` | ✅ 15.89 | 4.5 | 1.4.3 | Texto de cuerpo |
 | oscuro | `texto` | `superficie` | ✅ 14.49 | 4.5 | 1.4.3 | Texto de cuerpo |
 | oscuro | `texto` | `superficie-hundida` | ✅ 12.97 | 4.5 | 1.4.3 | Texto de cuerpo |
@@ -88,6 +91,9 @@
 | oscuro | `principio-conexion` | `superficie` | ✅ 7.39 | 3.0 | 1.4.11 | Marcas de gráficas |
 | oscuro | `principio-correccion` | `fondo` | ✅ 5.56 | 3.0 | 1.4.11 | Marcas de gráficas |
 | oscuro | `principio-correccion` | `superficie` | ✅ 5.07 | 3.0 | 1.4.11 | Marcas de gráficas |
+| oscuro | `dato-serie-1` | `superficie` | ✅ 5.52 | 3.0 | 1.4.11 | Serie 1 de las gráficas (validada con dataviz: CVD y croma) |
+| oscuro | `dato-serie-2` | `superficie` | ✅ 5.09 | 3.0 | 1.4.11 | Serie 2 de las gráficas |
+| oscuro | `dato-sec-4` | `superficie` | ✅ 5.52 | 3.0 | 1.4.11 | Barras de magnitud (un solo tono) |
 
 ## Principios TBRI con daltonismo simulado
 

@@ -71,6 +71,14 @@
   --color-principio-correccion: #A2427F;
   --color-principio-correccion-texto: #863568;
   --color-principio-correccion-suave: #F6E6F0;
+  --color-dato-serie-1: #0089A0;
+  --color-dato-serie-2: #C2452A;
+  --color-dato-rejilla: #E4DED6;
+  --color-dato-sec-1: #DDF0F2;
+  --color-dato-sec-2: #A8D9DF;
+  --color-dato-sec-3: #5FB6C1;
+  --color-dato-sec-4: #0089A0;
+  --color-dato-sec-5: #005F70;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -107,6 +115,14 @@
     --color-principio-correccion: #C96FAE;
     --color-principio-correccion-texto: #EBAAD2;
     --color-principio-correccion-suave: #36192B;
+    --color-dato-serie-1: #1FA3B0;
+    --color-dato-serie-2: #E26A48;
+    --color-dato-rejilla: #3A3430;
+    --color-dato-sec-1: #23393B;
+    --color-dato-sec-2: #1F5C63;
+    --color-dato-sec-3: #1F8590;
+    --color-dato-sec-4: #1FA3B0;
+    --color-dato-sec-5: #7FD3DB;
   }
 }
 
@@ -143,6 +159,14 @@
   --color-principio-correccion: #C96FAE;
   --color-principio-correccion-texto: #EBAAD2;
   --color-principio-correccion-suave: #36192B;
+  --color-dato-serie-1: #1FA3B0;
+  --color-dato-serie-2: #E26A48;
+  --color-dato-rejilla: #3A3430;
+  --color-dato-sec-1: #23393B;
+  --color-dato-sec-2: #1F5C63;
+  --color-dato-sec-3: #1F8590;
+  --color-dato-sec-4: #1FA3B0;
+  --color-dato-sec-5: #7FD3DB;
 }
 
 @media (prefers-reduced-motion: reduce) {
