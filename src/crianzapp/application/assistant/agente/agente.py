@@ -18,6 +18,7 @@ import json
 import logging
 import re
 import time
+import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
@@ -48,12 +49,26 @@ MENSAJE_SIN_LLM = (
     "herramienta usar; no está configurado en este entorno."
 )
 
-_PATRON_CITA_BASE = re.compile(r"\(Fuente:\s*[^)]+\)")
-_PATRON_CITA_WEB = re.compile(r"\[web:\s*[^\]]+\]")
+AVISO_PROFESIONAL = "Esta orientación no reemplaza la atención de un profesional."
+_PRINCIPIOS = (("conexion", "conexion"), ("empoderamiento", "empoderamiento"), ("correccion", "correccion"))
+
+# Citas numeradas (S6): cada resultado de una tool recibe un número único en el
+# turno y el modelo cita [Fuente N]. Corrige la regresión del Avance 3, en la que
+# las citas libres (Fuente: doc, p.X) no se podían verificar contra el contexto.
+_PATRON_CITA = re.compile(r"\[Fuente (\d{1,2})\]")
 
 
-def _tiene_cita(texto: str) -> bool:
-    return bool(_PATRON_CITA_BASE.search(texto) or _PATRON_CITA_WEB.search(texto))
+def citas(texto: str) -> list[int]:
+    """Números citados en el texto, en orden y sin repetir."""
+    vistos: list[int] = []
+    for numero in (int(n) for n in _PATRON_CITA.findall(texto)):
+        if numero not in vistos:
+            vistos.append(numero)
+    return vistos
+
+
+def _numerar(resultados: list[dict[str, Any]], siguiente: int) -> list[dict[str, Any]]:
+    return [{"fuente": siguiente + i, **r} for i, r in enumerate(resultados)]
 
 
 class AgenteCrianza:
@@ -85,7 +100,6 @@ class AgenteCrianza:
         tipo_riesgo = clasificar_riesgo(mensaje)
         if tipo_riesgo:
             # Se cuenta el turno de seguridad (RC-22.2) sin guardar el mensaje.
-            self._registrar("safety", [], 0, 0, 0.0)
             return self._resultado(
                 mensaje_de_seguridad(tipo_riesgo),
                 [],
@@ -97,7 +111,9 @@ class AgenteCrianza:
             )
 
         if self.llm is None:
-            return self._resultado(MENSAJE_SIN_LLM, [], [], "no_llm", None, tool_calls=[], llamadas_llm=0)
+            return self._resultado(
+                MENSAJE_SIN_LLM, [], [], "no_llm", None, tool_calls=[], llamadas_llm=0, registrar=False
+            )
 
         historial = [
             turno for turno in (historial or []) if isinstance(turno, dict) and isinstance(turno.get("content"), str)
@@ -111,8 +127,7 @@ class AgenteCrianza:
         ]
 
         registro_tools: list[dict[str, Any]] = []
-        fuentes_base: list[dict[str, Any]] = []
-        fuentes_web: list[dict[str, Any]] = []
+        fuentes: list[dict[str, Any]] = []  # numeradas en orden de llegada: [Fuente 1], [Fuente 2]…
         se_uso_base = False
         se_uso_apa = False
         llamadas_llm = 0
@@ -163,12 +178,18 @@ class AgenteCrianza:
                     if nombre == "buscar_en_base":
                         se_uso_base = True
                         if isinstance(resultado_tool, list):
-                            fuentes_base.extend(resultado_tool)
+                            resultado_tool = _numerar(resultado_tool, len(fuentes) + 1)
+                            fuentes.extend({**r, "origen": "base"} for r in resultado_tool)
                     elif nombre == "generar_referencia_apa":
                         se_uso_apa = True
                     elif nombre == "buscar_en_web":
                         if isinstance(resultado_tool, list):
-                            fuentes_web.extend(r for r in resultado_tool if "error" not in r)
+                            validos = [r for r in resultado_tool if "error" not in r]
+                            errores = [r for r in resultado_tool if "error" in r]
+                            resultado_tool = [*_numerar(validos, len(fuentes) + 1), *errores]
+                            fuentes.extend(
+                                {**r, "origen": r.get("origen", "web")} for r in resultado_tool[: len(validos)]
+                            )
                     mensajes.append(
                         {
                             "role": "tool",
@@ -189,7 +210,7 @@ class AgenteCrianza:
                 resultado_final = contenido.strip() or None
                 break
             try:
-                resultado_final = self._componer_respuesta(contenido, exigir_cita=not se_uso_apa)
+                resultado_final = self._componer_respuesta(contenido, exigir_cita=not se_uso_apa, total=len(fuentes))
                 break
             except (ValueError, KeyError, TypeError) as error:
                 LOGGER.warning("Respuesta final fuera del contrato: %s", error)
@@ -206,21 +227,14 @@ class AgenteCrianza:
                         "content": (
                             f"Tu respuesta no cumplió el formato ({error}). "
                             "Devuelve únicamente el JSON corregido, con las "
-                            "mismas claves y citas (Fuente: ...) o [web: ...] "
-                            "válidas."
+                            "mismas claves y citas [Fuente N] con números "
+                            "que existan en los resultados de las tools."
                         ),
                     }
                 )
                 modo_correccion = True
 
         latencia_ms = (time.perf_counter() - inicio) * 1000
-        self._registrar(
-            "agent" if resultado_final is not None else "no_evidence",
-            registro_tools,
-            llamadas_llm,
-            tokens_totales,
-            latencia_ms,
-        )
 
         if resultado_final is None:
             return self._resultado(
@@ -235,11 +249,11 @@ class AgenteCrianza:
                 latencia_ms=latencia_ms,
             )
 
-        fuentes = self._formatear_fuentes(fuentes_base, fuentes_web)
+        citadas = set(citas(resultado_final))
         return self._resultado(
             resultado_final,
-            fuentes,
-            [f.get("texto", "") for f in fuentes_base],
+            [{**f, "citada": f["fuente"] in citadas} for f in fuentes],
+            [f.get("texto", "") for f in fuentes if f["origen"] == "base"],
             "agent",
             None,
             tool_calls=registro_tools,
@@ -287,12 +301,12 @@ class AgenteCrianza:
         return datos
 
     @classmethod
-    def _componer_respuesta(cls, contenido: str, exigir_cita: bool = True) -> str:
+    def _componer_respuesta(cls, contenido: str, exigir_cita: bool = True, total: int = 0) -> str:
         """Valida el JSON del modelo y lo convierte en texto para la persona.
 
-        `exigir_cita=False` se usa cuando la única tool llamada fue
-        `generar_referencia_apa`: la referencia devuelta ya es, en sí misma,
-        la cita, y no necesita además un marcador (Fuente: ...)/[web: ...].
+        Cada cita debe ser [Fuente N] con 1 <= N <= total (los resultados que
+        devolvieron las tools en este turno). `exigir_cita=False` se usa cuando
+        la única tool fue `generar_referencia_apa`: la referencia ya es la cita.
         """
         datos = cls._extraer_json(contenido)
         for clave in ("validacion", "lectura_conducta", "limite_de_la_guia", "senal_alerta"):
@@ -306,12 +320,11 @@ class AgenteCrianza:
 
         texto_estrategias = " ".join(datos["estrategias"])
         es_abstencion = texto_estrategias.strip().rstrip(".") == MENSAJE_SIN_EVIDENCIA.rstrip(".")
-        if (
-            exigir_cita
-            and not es_abstencion
-            and not _tiene_cita((datos["lectura_conducta"] or "") + " " + texto_estrategias)
-        ):
-            raise ValueError("Ninguna estrategia cita una fuente (Fuente: ...) o [web: ...].")
+        citado = citas(" ".join(str(v) for v in datos.values() if isinstance(v, str)) + " " + texto_estrategias)
+        if any(not 1 <= numero <= total for numero in citado):
+            raise ValueError(f"Hay citas [Fuente N] que no corresponden a ningún resultado (hay {total}).")
+        if exigir_cita and not es_abstencion and not citas((datos["lectura_conducta"] or "") + " " + texto_estrategias):
+            raise ValueError("Ninguna estrategia cita una fuente [Fuente N].")
 
         partes = [datos["validacion"].strip()]
         if datos["lectura_conducta"]:
@@ -322,30 +335,10 @@ class AgenteCrianza:
         if datos["senal_alerta"]:
             partes.append(f"Nota importante: {datos['senal_alerta'].strip()}")
         if datos["derivar_a_profesional"]:
-            partes.append("Esta orientación no reemplaza la atención de un profesional.")
+            partes.append(AVISO_PROFESIONAL)
         return "\n\n".join(partes)
 
     # ------------------------------------------------------------ utilidades
-    @staticmethod
-    def _formatear_fuentes(
-        fuentes_base: list[dict[str, Any]], fuentes_web: list[dict[str, Any]]
-    ) -> list[dict[str, Any]]:
-        vistas: set[tuple] = set()
-        fuentes: list[dict[str, Any]] = []
-        for f in fuentes_base:
-            clave = (f.get("documento"), f.get("pagina"), f.get("seccion"))
-            if clave in vistas:
-                continue
-            vistas.add(clave)
-            fuentes.append({**f, "origen": "base"})
-        for f in fuentes_web:
-            clave = (f.get("url"),)
-            if clave in vistas:
-                continue
-            vistas.add(clave)
-            fuentes.append(f)
-        return fuentes
-
     def _registrar(
         self,
         modo: str,
@@ -353,6 +346,9 @@ class AgenteCrianza:
         llamadas_llm: int,
         tokens: int,
         latencia_ms: float,
+        principio: str | None = None,
+        abstencion: bool = False,
+        escalado: bool = False,
     ) -> None:
         """Emite los metadatos del turno. Ni la pregunta ni los argumentos de las
         tools (que la parafrasean) salen de aquí (ADR-005)."""
@@ -362,14 +358,17 @@ class AgenteCrianza:
             llamadas_llm=llamadas_llm,
             tokens=tokens,
             latencia_ms=round(latencia_ms, 1),
+            principio=principio,
+            abstencion=abstencion,
+            escalado=escalado,
         )
         try:
             self._registrar_evento(evento)
         except Exception:  # un fallo de métricas nunca debe tumbar la respuesta
             LOGGER.warning("No se pudo registrar el evento del turno", exc_info=True)
 
-    @staticmethod
     def _resultado(
+        self,
         respuesta: str,
         fuentes: list[dict[str, Any]],
         contextos: list[str],
@@ -379,7 +378,13 @@ class AgenteCrianza:
         llamadas_llm: int,
         tokens: int = 0,
         latencia_ms: float = 0.0,
+        registrar: bool = True,
     ) -> dict[str, Any]:
+        abstencion = modo == "no_evidence" or MENSAJE_SIN_EVIDENCIA in respuesta
+        escalado = modo == "safety" or AVISO_PROFESIONAL in respuesta
+        principio = principio_de(fuentes)
+        if registrar:
+            self._registrar(modo, tool_calls, llamadas_llm, tokens, latencia_ms, principio, abstencion, escalado)
         return {
             "answer": respuesta,
             "respuesta": respuesta,
@@ -392,15 +397,35 @@ class AgenteCrianza:
             "llm_calls": llamadas_llm,
             "tokens": tokens,
             "latencia_ms": latencia_ms,
+            "principle": principio,
+            "abstained": abstencion,
+            "escalated": escalado,
         }
+
+
+def principio_de(fuentes: Sequence[Mapping[str, Any]]) -> str | None:
+    """Principio TBRI dominante entre las fuentes **citadas** de la base, por el título del documento."""
+    conteo: dict[str, int] = {}
+    for fuente in fuentes:
+        if fuente.get("origen") != "base" or not fuente.get("citada"):
+            continue
+        titulo = unicodedata.normalize("NFKD", str(fuente.get("documento") or "")).encode("ascii", "ignore").decode()
+        for clave, principio in _PRINCIPIOS:
+            if clave in titulo.lower():
+                conteo[principio] = conteo.get(principio, 0) + 1
+    return max(conteo, key=lambda p: conteo[p]) if conteo else None
 
 
 def _registrar_en_log(evento: EventoTurno) -> None:
     LOGGER.info(
-        "turno asistente modo=%s tools=%s llamadas_llm=%d tokens=%d latencia_ms=%.1f",
+        "turno asistente modo=%s tools=%s llamadas_llm=%d tokens=%d latencia_ms=%.1f "
+        "principio=%s abstencion=%s escalado=%s",
         evento.modo,
         ",".join(evento.tools) or "-",
         evento.llamadas_llm,
         evento.tokens,
         evento.latencia_ms,
+        evento.principio or "-",
+        evento.abstencion,
+        evento.escalado,
     )
