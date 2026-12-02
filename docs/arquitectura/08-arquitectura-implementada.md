@@ -1,6 +1,6 @@
 # 08. Arquitectura implementada (corte semana 6)
 
-- **Estado:** vigente al 2026-12-02. Incluye lo fusionado en `main` y lo que está en los PR abiertos #37 a #46 (hasta S10).
+- **Estado:** vigente al 2026-12-02. Incluye lo fusionado en `main` y lo que está en los PR abiertos #37 a #48 (hasta S12).
 - **Para qué:** explicar qué existe hoy, cómo se conecta y quién es dueño de cada parte. El diseño objetivo de octubre está en [03](03-arquitectura-y-api.md); las decisiones, en los [ADR](#7-decisiones).
 - **Cómo se mantiene:** cada PR que agrega un módulo, una tabla, una ruta o una decisión actualiza la sección correspondiente. Las tablas de rutas y de tablas salen del código (`app.url_map` y `migrations/`), no de memoria.
 
@@ -106,6 +106,8 @@ flowchart TB
 | `infrastructure/content/recomendador.py`, `infrastructure/knowledge/{vectores,clasificador_principios,sentimiento}.py` | Mariana | Recomendación de módulos publicados, principio TBRI por turno y sentimiento del micro-feedback (S7, S10) |
 | `domain/safety/riesgo.py` (v2) y puerto `EmisorSenales` | Mariana (Julián: `SafetySignal` y cola) | Detector de riesgo con prioridad en recall; señal con solo la categoría (S9) |
 | `application/dashboard`, `presentation/{tablero,graficas}.py`, `templates/tablero` | Mariana (Julián: autorización, auditoría y export) | Métricas RC-19/20/21/22 con supresión k = 5 y gráficas SVG accesibles (S8–S10) |
+| `domain/simulador`, `infrastructure/simulador.py`, `recursos/simulador`, `presentation/simulador.py` | Mariana (Julián: red-team) | Role-play guionizado con rúbrica TBRI, detrás de bandera (S11, ADR-011) |
+| `domain/gimnasio`, `recursos/gimnasio`, `templates/gimnasio` | Mariana (Julián: motor de reglas y retos diarios) | Banco de ítems, corrección e insignias (S12) |
 | `domain/instruments`, `infrastructure/instrumentos.py`, `recursos/instrumentos/*.yaml`, `templates/instrumentos`, `templates/checkin` | Mariana (Julián: API, programación y consentimiento) | Motor de escalas (SUS, NPS, UES-SF, WAI-SR, chatbot) y check-ins de 1 clic (S7, S10) |
 
 ## 4. Flujos principales
@@ -242,6 +244,7 @@ erDiagram
 | API del estudio (Julián, con `@requiere`) | `GET/PUT /api/v1/me/onboarding`, `GET /api/v1/participants/{id}`, `GET /api/v1/program/sessions` |
 | API de producto (Mariana) | `POST /api/v1/content/modules/{slug}/completion`, `POST /api/v1/assistant/messages`, `DELETE /api/v1/assistant/conversation` |
 | Equipo (solo con una fuente inyectada) | `/equipo/tablero` (S8) |
+| Fase 4 (solo con bandera) | `/practicar`, `/practicar/<id>` y `POST /api/v1/simulador/{id}/{turnos,pista}` (S11) |
 | Operación | `/health/live`, `/health/ready` |
 
 - El contrato está en [openapi-s3-s4.yaml](openapi-s3-s4.yaml).
@@ -262,6 +265,7 @@ erDiagram
 | [006](adr/ADR-006-canales-diferidos.md) / [008](adr/ADR-008-alcance-ampliado-por-cliente.md) | Canales diferidos; alcance ampliado detrás de banderas en la fase 4 | Aceptadas | Fase 4 aislada |
 | [007](adr/ADR-007-stack-y-herramientas.md) | Stack y herramientas: Python 3.12, uv, pip-compile con hashes, ruff, mypy, bandit, pip-audit, gitleaks | Aceptada | Dependencias reproducibles y con al menos dos semanas de antigüedad |
 | [009](adr/ADR-009-sesion-en-servidor.md) | Sesión opaca en el servidor, no JWT | Aceptada (2026-12-02) | Revocación inmediata (cambio de privilegios, logout); el costo es una consulta por petición |
+| [011](adr/ADR-011-limites-role-play.md) | Role-play guionizado, sin texto generado por IA | Propuesta | Determinista y auditable; el texto del personaje es fijo |
 | [010](adr/ADR-010-historial-servidor-ttl.md) | Historial del chat en memoria con TTL | Propuesta | Sin texto en disco. Con muchos workers se cambia por Redis sin tocar el agente |
 
 Otras decisiones técnicas, registradas en su documento:
@@ -281,4 +285,4 @@ Otras decisiones técnicas, registradas en su documento:
 | Navegador | axe-core 4.14.1 en tema claro y oscuro, 375 px, teclado, CLS, recorridos JS con la API interceptada | `tests/e2e` (Chromium con Playwright) |
 | CI (5 checks obligatorios) | ruff, pytest, bandit, pip-audit, gitleaks | `.github/workflows/ci.yml` |
 
-Al corte de S10: **913 pruebas en verde**. Se omiten 16 porque necesitan el corpus real, que no se versiona.
+Al corte de S12: **949 pruebas en verde**. Se omiten 16 porque necesitan el corpus real, que no se versiona.
