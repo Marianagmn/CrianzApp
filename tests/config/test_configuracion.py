@@ -250,3 +250,29 @@ def test_hosts_permitidos_se_normalizan():
     config = cargar_configuracion(variables(CRIANZAPP_HOSTS_PERMITIDOS=" CrianzApp.Example , staging.example "))
 
     assert config.hosts_permitidos == ("crianzapp.example", "staging.example")
+
+
+def test_zona_horaria_por_defecto_es_la_del_estudio():
+    assert str(cargar_configuracion(variables()).zona_horaria) == "America/Bogota"
+
+
+def test_zona_horaria_invalida_se_rechaza():
+    assert "CRIANZAPP_ZONA_HORARIA" in problemas(CRIANZAPP_ZONA_HORARIA="Marte/Olympus")
+
+
+def test_sin_base_de_zonas_bogota_usa_un_desfase_fijo(monkeypatch):
+    """La imagen slim puede no traer tzdata; Colombia no tiene horario de verano."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfoNotFoundError
+
+    import crianzapp.config as config
+
+    def sin_tzdata(nombre):
+        raise ZoneInfoNotFoundError(nombre)
+
+    monkeypatch.setattr(config, "ZoneInfo", sin_tzdata)
+
+    zona = config.resolver_zona("America/Bogota")
+    assert zona.utcoffset(datetime(2027, 7, 1)) == timedelta(hours=-5)
+    with pytest.raises(ZoneInfoNotFoundError):
+        config.resolver_zona("Europe/Madrid")
