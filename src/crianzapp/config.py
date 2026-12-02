@@ -24,8 +24,10 @@ import os
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import timedelta, timezone, tzinfo
 from enum import StrEnum
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 LONGITUD_MINIMA_SECRETO = 32
 # Valores de ejemplo o triviales que nunca deben usarse como clave, en ningún entorno.
@@ -78,6 +80,8 @@ class Configuracion:
     sesion_absoluta: int = 43_200
     limite_ip: int = 40
     intentos_progresivos: int = 5
+    # Zona del estudio: define qué es «hoy», cuándo termina una semana y la ventana de un check-in.
+    zona_horaria: tzinfo = field(default_factory=lambda: resolver_zona(ZONA_POR_DEFECTO))
 
     @property
     def database_url_sin_credenciales(self) -> str:
@@ -131,6 +135,7 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
     absoluta = _leer_entero(variables, "CRIANZAPP_SESION_ABSOLUTA", 43_200, problemas)
     ip = _leer_entero(variables, "CRIANZAPP_AUTH_LIMITE_IP", 40, problemas)
     intentos = _leer_entero(variables, "CRIANZAPP_AUTH_INTENTOS", 5, problemas)
+    zona = _leer_zona(variables, problemas)
     if inactividad > absoluta:
         problemas.append("La inactividad de sesión no puede superar el límite absoluto.")
     if problemas or entorno is None:
@@ -147,7 +152,32 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
         sesion_absoluta=absoluta,
         limite_ip=ip,
         intentos_progresivos=intentos,
+        zona_horaria=zona or resolver_zona(ZONA_POR_DEFECTO),
     )
+
+
+ZONA_POR_DEFECTO = "America/Bogota"
+# Colombia no tiene horario de verano desde 1993: si la imagen no trae la base de zonas
+# (tzdata), un desfase fijo da el mismo resultado. Para otra zona, sin tzdata es un error.
+_DESFASES_FIJOS = {"America/Bogota": timezone(timedelta(hours=-5), "America/Bogota")}
+
+
+def resolver_zona(nombre: str) -> tzinfo:
+    try:
+        return ZoneInfo(nombre)
+    except (ZoneInfoNotFoundError, ValueError):
+        if nombre in _DESFASES_FIJOS:
+            return _DESFASES_FIJOS[nombre]
+        raise
+
+
+def _leer_zona(variables: Mapping[str, str], problemas: list[str]) -> tzinfo | None:
+    nombre = variables.get("CRIANZAPP_ZONA_HORARIA", "").strip() or ZONA_POR_DEFECTO
+    try:
+        return resolver_zona(nombre)
+    except (ZoneInfoNotFoundError, ValueError):
+        problemas.append("CRIANZAPP_ZONA_HORARIA no es una zona IANA válida (p. ej. America/Bogota).")
+        return None
 
 
 def cargar_url_base_de_datos(variables: Mapping[str, str] | None = None) -> str:
