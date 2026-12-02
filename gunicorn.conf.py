@@ -19,3 +19,6 @@ access_log_format = '%(h)s "%(m)s %(U)s %(H)s" %(s)s %(b)s %(L)ss'
 preload_app = False
 # Sin socket de control (gunicornc): no se administra en caliente y sería superficie extra.
 control_socket_disable = True
+# Gunicorn no interpreta X-Forwarded-*: lo decide la app según desde qué red llega la conexión
+# (docs/seguridad/proxies-y-hosts.md).
+secure_scheme_headers: dict[str, str] = {}
