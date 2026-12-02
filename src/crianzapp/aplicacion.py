@@ -212,6 +212,10 @@ def configuracion_de(app: Flask) -> Configuracion:
 
 
 def _registrar_comandos(app: Flask) -> None:
+    from crianzapp.presentation.cli_estudio import registrar as registrar_cli_estudio
+
+    registrar_cli_estudio(app, lambda: configuracion_de(app).entorno)
+
     @app.cli.command("verificar")
     def verificar() -> None:
         """Muestra el entorno y la base configurada (sin credenciales) y si la app está lista."""
