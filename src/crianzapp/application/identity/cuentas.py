@@ -7,6 +7,7 @@ from hashlib import sha256
 from typing import Protocol
 from uuid import UUID, uuid4
 
+from crianzapp.application.audit.eventos import Accion, Objeto
 from crianzapp.domain.identity.modelo import Cuenta, normalizar_email, token_valido, validar_password
 
 
@@ -35,9 +36,10 @@ class CuentasTx(Protocol):
     def verify_account(self, id: UUID) -> None: ...
     def credential(self, id: UUID, password_hash: str, *, changed: bool) -> None: ...
     def start_session(self, id: UUID, token_digest: str, csrf_secret: str, lifetime: int) -> None: ...
-    def end_session(self, token_digest: str) -> None: ...
+    def end_session(self, token_digest: str) -> UUID | None: ...
     def invalidate_recovery(self, id: UUID) -> None: ...
     def revoke_sessions(self, id: UUID) -> None: ...
+    def audit(self, action: Accion, kind: Objeto, actor: UUID) -> None: ...
 
 
 class CuentasStore(Protocol):
@@ -83,6 +85,7 @@ class Identidad:
             if account is None or not account.habilitada:
                 return
             tx.issue(account.id, "recovery", digest(token), 1_800)
+            tx.audit(Accion.RECOVERY, Objeto.ACCOUNT, account.id)
         self.mail.send(email, "recovery", token)
 
     def consumir(self, purpose: str, token: str, password: str | None = None) -> bool:
@@ -103,9 +106,12 @@ class Identidad:
                 return False
             if password_hash is None:
                 tx.verify_account(account_id)
+                tx.audit(Accion.VERIFY, Objeto.ACCOUNT, account_id)
             else:
                 tx.credential(account_id, password_hash, changed=True)
                 tx.revoke_sessions(account_id)
+                tx.audit(Accion.RESET, Objeto.ACCOUNT, account_id)
+                tx.audit(Accion.SESSION_REVOCATION, Objeto.ACCOUNT, account_id)
             return True
 
     def login(self, email: str, password: str, previous: str | None) -> SesionNueva | None:
@@ -126,11 +132,13 @@ class Identidad:
             if self.passwords.needs_rehash(account.password_hash):
                 tx.credential(account.id, self.passwords.hash(password), changed=False)
             tx.start_session(account.id, digest(new.token), new.csrf_secret, self.absolute)
+            tx.audit(Accion.LOGIN, Objeto.SESSION, account.id)
         return new
 
     def logout(self, token: str) -> None:
         with self.store.transaction() as tx:
-            tx.end_session(digest(token))
+            if (account_id := tx.end_session(digest(token))) is not None:
+                tx.audit(Accion.LOGOUT, Objeto.SESSION, account_id)
 
     def cambiar(self, account_id: UUID, current: str, password: str) -> bool:
         validar_password(current)
@@ -146,4 +154,6 @@ class Identidad:
             tx.credential(account_id, password_hash, changed=True)
             tx.invalidate_recovery(account_id)
             tx.revoke_sessions(account_id)
+            tx.audit(Accion.CREDENTIAL_CHANGE, Objeto.ACCOUNT, account_id)
+            tx.audit(Accion.SESSION_REVOCATION, Objeto.ACCOUNT, account_id)
         return True

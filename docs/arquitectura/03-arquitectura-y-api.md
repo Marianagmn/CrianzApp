@@ -219,3 +219,22 @@ Prefijo `/api/v1`; JSON UTF-8; fechas RFC 3339 UTC; UUID; esquema OpenAPI versio
 - **Contexto:** correo, SMS, WhatsApp y foro tienen implicaciones de consentimiento, proveedor, costo, operación y moderación.
 - **Decisión:** MVP solo puede considerar email transaccional no sensible después de aprobación; WhatsApp/SMS y foro requieren informe de factibilidad/gate.
 - **Consecuencias:** menor complejidad; recordatorios no esenciales no deben bloquear MVP; toda expansión tendrá ADR propio.
+
+### Árbol implementado en S3–S4
+
+```text
+src/crianzapp/
+  domain/identity/        cuenta, correo, contraseña y forma del token
+  domain/authorization/   roles, grants y evaluación de alcance
+  application/identity/   ciclo de cuenta, credenciales y sesiones
+  application/privacy/    vigencia de consentimiento
+  application/authorization/  acceso al estudio, onboarding y puerto del catálogo
+  application/audit/      eventos estructurados
+  infrastructure/db/     almacenamiento, transacciones y permisos PostgreSQL
+  presentation/auth/      API same-origin, Flask-Login y vistas de identidad
+  presentation/authz.py   decorador y rutas privadas de estudio
+```
+
+Los contratos activos de [S3](../seguridad/autenticacion.md) y
+[S4](../seguridad/integracion-estudio.md) amplían este diseño. La ruta
+canónica de consentimiento es `/api/v1/me/consents`.

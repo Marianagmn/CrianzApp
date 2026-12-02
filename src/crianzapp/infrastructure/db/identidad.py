@@ -2,24 +2,27 @@
 
 import hmac
 import secrets
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import Connection, Engine, text
 
+from crianzapp.application.audit.eventos import Accion, Evento, Objeto
 from crianzapp.application.identity.cuentas import CuentasTx, digest
 from crianzapp.domain.identity.modelo import Cuenta
+from crianzapp.infrastructure.db.auditoria import insertar
 
 
 class IdentidadPostgres:
-    def __init__(self, engine: Engine) -> None:
+    def __init__(self, engine: Engine, correlation: Callable[[], UUID] = uuid4) -> None:
         self.engine = engine
+        self.correlation = correlation
 
     @contextmanager
     def transaction(self) -> Iterator[CuentasTx]:
         with self.engine.begin() as connection:
-            yield TransaccionCuentas(connection)
+            yield TransaccionCuentas(connection, self.correlation)
 
     def invitacion_sintetica(self, email: str) -> str:
         if not email.endswith("@example.com"):
@@ -97,8 +100,9 @@ class IdentidadPostgres:
 
 
 class TransaccionCuentas:
-    def __init__(self, connection: Connection) -> None:
+    def __init__(self, connection: Connection, correlation: Callable[[], UUID]) -> None:
         self.connection = connection
+        self.correlation = correlation
 
     def account(self, *, email: str | None = None, id: UUID | None = None, lock: bool = False) -> Cuenta | None:
         query = (
@@ -193,8 +197,14 @@ class TransaccionCuentas:
             {"id": id, "digest": token_digest, "csrf": csrf_secret, "lifetime": lifetime},
         )
 
-    def end_session(self, token_digest: str) -> None:
-        self.connection.execute(text("DELETE FROM identity_session WHERE digest = :digest"), {"digest": token_digest})
+    def end_session(self, token_digest: str) -> UUID | None:
+        account: UUID | None = self.connection.execute(
+            text("DELETE FROM identity_session WHERE digest = :digest RETURNING account_id"), {"digest": token_digest}
+        ).scalar_one_or_none()
+        return account
+
+    def audit(self, action: Accion, kind: Objeto, actor: UUID) -> None:
+        insertar(self.connection, Evento(action, kind, actor, self.correlation()))
 
     def invalidate_recovery(self, id: UUID) -> None:
         self.connection.execute(

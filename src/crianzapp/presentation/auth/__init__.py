@@ -13,6 +13,7 @@ from flask_wtf.csrf import generate_csrf
 from jinja2 import TemplateNotFound
 from sqlalchemy.exc import SQLAlchemyError
 
+from crianzapp.application.audit.eventos import Accion, Motivo, Objeto
 from crianzapp.application.identity.cuentas import Identidad
 from crianzapp.application.privacy.consentimiento import (
     Consentimiento,
@@ -21,6 +22,7 @@ from crianzapp.application.privacy.consentimiento import (
     VersionNoVigente,
 )
 from crianzapp.domain.identity.modelo import normalizar_email, validar_password
+from crianzapp.infrastructure.db.auditoria import AuditoriaPostgres
 from crianzapp.infrastructure.db.identidad import IdentidadPostgres
 from crianzapp.presentation.auth.sesiones import SesionesPostgres, sesion_web
 from crianzapp.presentation.trazabilidad import error_api, request_id
@@ -74,6 +76,7 @@ def registrar(
     idle: int,
     ip_limit: int,
     failures: int,
+    audit: AuditoriaPostgres,
 ) -> None:
     app.session_interface = SesionesPostgres(store, idle)
     login_manager = LoginManager(app)
@@ -98,9 +101,15 @@ def registrar(
         if identity.mail is None:
             abort(503)
 
+    def auditar_login(ip: str, action: Accion, reason: Motivo) -> None:
+        if store.limit(key, f"audit|{action.value}|{ip}", 1, 60):
+            audit.denegacion(action, Objeto.ACCOUNT, None, UUID(request_id()), reason)
+
     def limite(action: str) -> str:
         ip = request.remote_addr or "unknown"
         if not store.limit(key, f"{action}|ip|{ip}", ip_limit, 600):
+            if action == "login":
+                auditar_login(ip, Accion.LOGIN_LIMIT, Motivo.RATE_LIMIT)
             abort(429)
         return ip
 
@@ -149,13 +158,16 @@ def registrar(
         validar_password(password)
         scope = f"login|pair|{email}|{ip}"
         if not store.limit(key, scope, failures, 600, progressive=True):
+            auditar_login(ip, Accion.LOGIN_LIMIT, Motivo.RATE_LIMIT)
             return error_api(401)
         # El límite distribuido es mayor que el de pareja y usa la misma respuesta neutra.
         if not store.limit(key, f"login|account|{email}", ip_limit * 2, 600):
+            auditar_login(ip, Accion.LOGIN_LIMIT, Motivo.RATE_LIMIT)
             return error_api(401)
         actual = sesion_web()
         new = identity.login(email, password, actual.token)
         if new is None:
+            auditar_login(ip, Accion.LOGIN_FAILED, Motivo.CREDENTIAL_REJECTED)
             return error_api(401)
         store.reset_limit(key, scope)
         actual.iniciar(new)

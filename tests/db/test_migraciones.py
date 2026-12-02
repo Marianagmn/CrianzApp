@@ -14,7 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
-CABEZA = "0002"
+CABEZA = "0003"
 
 
 def _motor(url):
@@ -138,3 +138,12 @@ def test_la_app_solo_puede_leer_la_version_del_esquema(alembic, url_postgres, ro
         }
 
     assert permisos == {"SELECT"}
+
+
+def test_upgrade_desde_s2_preserva_la_linea_de_migracion(alembic, url_postgres):
+    command.upgrade(alembic, "0001")
+    assert _revision_aplicada(url_postgres) == "0001"
+    command.upgrade(alembic, "head")
+    assert _revision_aplicada(url_postgres) == CABEZA
+    command.downgrade(alembic, "0002")
+    assert _revision_aplicada(url_postgres) == "0002"

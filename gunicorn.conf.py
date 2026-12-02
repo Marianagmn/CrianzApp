@@ -14,7 +14,7 @@ worker_tmp_dir = "/dev/shm"  # noqa: S108 (memoria compartida del contenedor, no
 accesslog = "-"
 errorlog = "-"
 # Formato del log de acceso sin la query string: puede llevar datos que no deben quedar en logs.
-access_log_format = '%(h)s "%(m)s %(U)s %(H)s" %(s)s %(b)s %(L)ss'
+access_log_format = '%(h)s "%(m)s %(U)s %(H)s" %(s)s %(b)s %(L)ss request_id=%({x-request-id}o)s'
 # La app crea la configuración en cada worker; no se comparte estado entre procesos.
 preload_app = False
 # Sin socket de control (gunicornc): no se administra en caliente y sería superficie extra.

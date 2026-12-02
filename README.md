@@ -133,3 +133,15 @@ El resto se trabaja en carga compartida y equitativa; las reglas están en el [p
 ## Origen
 
 El asistente viene del repositorio `AsistenteCrianza` (avances 2 y 3 del curso de IA): RAG con evaluación Ragas y luego un agente con tool calling y búsqueda web controlada. Su incorporación está en el [plan de migración](docs/plan/migracion-chatbot.md).
+
+## Identidad y estudio
+
+El backend de S3 y S4 tiene contratos para integrar las plantillas Jinja,
+la caracterización y el catálogo del programa. Las pruebas usan cuentas
+`example.com`, PostgreSQL desechable y consentimiento marcado BORRADOR.
+
+- [Autenticación y consentimiento](docs/seguridad/autenticacion.md)
+- [Matriz de permisos y rutas](docs/seguridad/matriz-permisos.md)
+- [Integración de onboarding y cohortes](docs/seguridad/integracion-estudio.md)
+- [Auditoría de seguridad](docs/seguridad/auditoria.md)
+- [Diccionario de datos](docs/datos/diccionario.md)

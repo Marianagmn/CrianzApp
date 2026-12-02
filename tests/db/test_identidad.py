@@ -1,48 +1,22 @@
 """T-AUTH y T-CONSENT con PostgreSQL, cookies reales del cliente y correo sintético."""
 
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
-from alembic import command
-from alembic.config import Config
-from sqlalchemy import event, text
+from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 
 from crianzapp import create_app
 from crianzapp.config import cargar_configuracion
 from crianzapp.infrastructure.credenciales import Argon2id
-from crianzapp.infrastructure.db import base_de_datos, crear_motor
+from crianzapp.infrastructure.db import base_de_datos
 from crianzapp.infrastructure.db.identidad import IdentidadPostgres
 
 PASSWORD = uuid4().hex
 NEW_PASSWORD = uuid4().hex
-ROOT = Path(__file__).resolve().parents[2]
 AUTH = "/api/v1/auth/"
 ME = "/api/v1/me"
-
-
-@pytest.fixture
-def identidad_app(url_postgres, variables, rol_app, monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", url_postgres)
-    monkeypatch.setenv("CRIANZAPP_ENTORNO", "pruebas")
-    admin = crear_motor(url_postgres)
-    cfg = Config(str(ROOT / "alembic.ini"))
-    command.upgrade(cfg, "head")
-    web = create_app(cargar_configuracion(variables))
-    engine = base_de_datos(web).motor
-
-    @event.listens_for(engine, "connect")
-    def app_role(raw, _record):
-        with raw.cursor() as cursor:
-            cursor.execute("SET ROLE crianzapp_app")
-        raw.commit()
-
-    yield web, admin
-    engine.dispose()
-    command.downgrade(cfg, "0001")
-    admin.dispose()
 
 
 def csrf(client):

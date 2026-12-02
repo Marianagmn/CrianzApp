@@ -98,6 +98,17 @@ jobs:
     name: e2e
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a  # 16.16
+        env:
+          POSTGRES_USER: crianzapp
+          POSTGRES_PASSWORD: solo-ci
+          POSTGRES_DB: crianzapp_pruebas
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U crianzapp -d crianzapp_pruebas"
+          --health-interval 5s --health-timeout 3s --health-retries 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -117,6 +128,8 @@ jobs:
       - name: Accesibilidad y CSP en un navegador real
         env:
           CRIANZAPP_EXIGIR_E2E: "1"
+          CRIANZAPP_PRUEBAS_DATABASE_URL: postgresql://crianzapp:solo-ci@127.0.0.1:5432/crianzapp_pruebas
+          CRIANZAPP_EXIGIR_POSTGRES: "1"
         run: python -m pytest -m e2e -rA
 
   docker:
