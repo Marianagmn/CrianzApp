@@ -29,6 +29,7 @@ from crianzapp.application.dashboard.metricas import FuenteTablero
 from crianzapp.application.identity.cuentas import Identidad
 from crianzapp.application.privacy.consentimiento import Consentimiento
 from crianzapp.config import Configuracion, ConfiguracionInvalida, Entorno, cargar_configuracion
+from crianzapp.domain.identity.modelo import SesionAutorizada
 from crianzapp.infrastructure.archivos import AlmacenLocal
 from crianzapp.infrastructure.credenciales import Argon2id, CorreoSintetico
 from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
@@ -36,6 +37,7 @@ from crianzapp.infrastructure.db.asistente import TurnosPostgres
 from crianzapp.infrastructure.db.auditoria import AuditoriaPostgres
 from crianzapp.infrastructure.db.consentimiento import ConsentimientosPostgres
 from crianzapp.infrastructure.db.contenido import ContenidoPostgres
+from crianzapp.infrastructure.db.cuotas import CuotasPostgres
 from crianzapp.infrastructure.db.editorial import EditorialPostgres, recurso_publico
 from crianzapp.infrastructure.db.estudio import EstudioPostgres, OperadorGrants
 from crianzapp.infrastructure.db.identidad import IdentidadPostgres
@@ -168,7 +170,13 @@ def create_app(
             clasificador=ClasificadorCentroides.desde_archivo(),
             vistos=vistos,
         )
-    registrar_asistente(app, chat, consentimiento)
+
+    def sesion_vigente(sesion: SesionAutorizada) -> bool:
+        with cuentas.transaction() as tx:
+            cuenta = tx.account(id=sesion.account_id)
+            return cuenta is not None and cuenta.habilitada and tx.session_valid(sesion)
+
+    registrar_asistente(app, chat, consentimiento, CuotasPostgres(base.motor), sesion_vigente)
     if simulador:  # fase 4, detrás de bandera (ADR-008, ADR-011)
         from crianzapp.infrastructure.simulador import cargar as cargar_escenarios
         from crianzapp.presentation.simulador import registrar as registrar_simulador
@@ -193,8 +201,9 @@ def create_app(
 # entrada de aquí, con pruebas, en el mismo PR.
 PENDIENTES_DE_CONTROLES: Final = {
     "asistente": (
-        "S6: rate limit, cuota, redacción, lista blanca de salida, timeouts y circuit breaker; "
-        "S9: EmisorSenales con SafetySignal (sin él, una señal de riesgo del chat no llega a nadie)"
+        "S9: EmisorSenales con SafetySignal (sin él, una señal de riesgo del chat no llega a nadie) y "
+        "aprobaciones: corpus (SUP-20), ADR-010, protocolo (SUP-18) y claves rotadas; los controles de S6 "
+        "están en infrastructure/salida.construir_asistente_seguro"
     ),
     "tablero": "S8: autorización por rol, cohorte y asignación, y auditoría de la vista individual",
     "simulador": "S11: red-team, límite de memoria y atomicidad del estado por sesión",

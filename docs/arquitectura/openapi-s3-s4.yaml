@@ -182,6 +182,11 @@ paths:
                         seccion: {type: string}
                         titulo: {type: string}
                         url: {type: string}
+        '401': {description: Sesión ausente, vencida o revocada durante el turno}
+        '403': {description: Consentimiento de servicio ausente o retirado}
+        '409': {description: La conversación cambió durante el turno}
+        '429': {description: Cuota agotada o un turno de la cuenta ya está en curso}
+        '503': {description: Asistente no disponible}
         default: {$ref: '#/components/responses/Error'}
   /assistant/conversation:
     delete:

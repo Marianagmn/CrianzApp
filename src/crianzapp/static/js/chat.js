@@ -8,6 +8,7 @@ const MENSAJES_ERROR = {
   400: "Revisa tu pregunta: debe tener entre 1 y " + (raiz?.dataset.maximo ?? "1000") + " caracteres.",
   401: "Tu sesión se cerró. Vuelve a ingresar.",
   403: "Para usar el asistente, acepta el uso del servicio en tus consentimientos.",
+  409: "La conversación cambió en otra pestaña. Puedes volver a enviar tu pregunta.",
   429: "Hiciste muchas preguntas seguidas. Espera unos minutos e inténtalo de nuevo.",
   503: "El asistente no está disponible en este momento.",
 };
