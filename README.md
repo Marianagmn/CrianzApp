@@ -4,7 +4,7 @@ Plataforma web de apoyo a un programa de parentalidad basado en **TBRI®** (Inte
 
 Trabajo de grado de **Mariana Alejandra Gordillo Meneses** y **Julián David Cristancho Niño**.
 
-> **Estado:** S1–S3 en `main`. S4–S16 se consolidan en un PR de integración en revisión ([registro](docs/plan/integracion-s4-s16.md)); varias piezas siguen sintéticas o deshabilitadas fuera de desarrollo y pruebas, y las responsabilidades de seguridad de S5–S16 están pendientes ([estado](docs/plan/estado.md), [inventario](docs/plan/inventario-julian-s5-s16.md)). No es una versión publicada.
+> **Estado:** S1–S4 completas y la parte de Mariana de S5–S16 integrada en `main` (#53, [registro](docs/plan/integracion-s4-s16.md)). Varias piezas siguen sintéticas o deshabilitadas fuera de desarrollo y pruebas, y las responsabilidades de seguridad de S5–S16 están pendientes, empezando por la [inscripción de participantes](docs/seguridad/inscripcion-participantes.md) ([estado](docs/plan/estado.md), [inventario](docs/plan/inventario-julian-s5-s16.md)). No es una versión publicada.
 >
 > **Datos:** solo datos sintéticos hasta contar con el aval de ética institucional. CrianzApp no es un servicio de diagnóstico ni de atención de crisis.
 

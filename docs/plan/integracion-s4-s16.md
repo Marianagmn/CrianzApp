@@ -1,6 +1,6 @@
 # Integración S4–S16: consolidación y estabilización de la base
 
-- **Fecha:** 2026-12-02. **Rama:** `integration/s4-s16-base` → `main`. **Revisión:** Mariana (`Marianagmn`). Julián no aprueba ni fusiona este PR.
+- **Fecha:** 2026-12-02. **Rama:** `integration/s4-s16-base` → `main`, **#53**. **Revisión:** aprobado y fusionado por Mariana (`Marianagmn`) como `123398e`; el árbol de `main` es idéntico a la punta `909bd0b`. Ocho checks en verde en `main`. #37 y #39–#52 se cerraron después con un comentario que enlaza #53, sin fusionarlos por separado; sus ramas se conservan.
 - **Qué es:** una sola integración del trabajo acumulado de #37 y #39–#52, con las correcciones necesarias para que la base sea segura y reproducible. **No es la v1.0.0** ni declara terminado el proyecto: lo pendiente está en [inventario de Julián](inventario-julian-s5-s16.md) y en el [estado del plan](estado.md).
 
 ## 1. Punto de partida verificado

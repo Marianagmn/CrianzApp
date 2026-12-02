@@ -1,0 +1,57 @@
+# Inscripción de participantes: cuenta, participante, vínculo, grants y cohorte
+
+- **Estado:** PROPUESTA de Julián (2026-12-02). No hay implementación. Es la **primera prioridad** antes de S5–S16 porque la caracterización, el catálogo, los check-ins (S7), el tablero real (S8), `SafetySignal` (S9) y los instrumentos (S10) dependen de que una cuenta esté inscrita.
+- **Decide con:** Mariana (catálogo de cohortes, pantallas y tablero). Las decisiones marcadas como **institucionales** dependen de la investigadora (SUP-05, SUP-17) y no se dan por tomadas.
+- **Datos:** solo sintéticos hasta el aval de ética. Ninguna inscripción real.
+
+## 1. Situación actual (verificada en `main` `123398e`)
+
+| Pieza | Qué existe | Qué falta |
+|---|---|---|
+| `study_participant` (0003) | `id`, `study_id`, `cohort_id`, `active`; `UNIQUE (id, study_id, cohort_id)` | **Sin FK a `program_cohort`**: la cohorte es un UUID sin integridad referencial |
+| `program_cohort` (0005) | `UNIQUE (id, study_id)`, `code` único, `starts_on`, `weeks` | — (ya admite una FK compuesta) |
+| `identity_study_link` (0003) | Uno a uno: `account_id` PK y `participant_id` UNIQUE; la app **no** puede leerla; `study_own_participant()` (SECURITY DEFINER) resuelve la titularidad | Quién y cuándo la escribe |
+| `role_grant` (0003) | FK compuesta a `study_participant`; CHECK: `caregiver` **y `facilitator`** exigen `participant_id` | Grant de cuidador al inscribir; asignación del facilitador |
+| `OperadorGrants` | `asignar` y `revocar` con el rol dueño, revocan sesiones y auditan `GRANT_ASSIGN` | Operación atómica de inscripción |
+| Rutas | `/api/v1/me/onboarding` y `/api/v1/program/sessions` funcionan con PostgreSQL **solo en pruebas**, que insertan con el rol administrador (`tests/db/test_autorizacion.py::aprovisionar`) | Fuera de las pruebas responden 404 a toda cuenta. El servidor de demo tampoco inscribe |
+
+## 2. Propuesta técnica
+
+1. **Operación atómica `inscribir(cuenta, estudio, cohorte, motivo, request_id)`** en la infraestructura, con el rol dueño del esquema (como `OperadorGrants`) y en **una sola transacción**:
+   1. bloquear la cuenta (`FOR UPDATE`) y exigir `active` y `verified_at`;
+   2. comprobar que la cohorte existe en `program_cohort` **para ese estudio** y que la cuenta no tiene vínculo;
+   3. crear `study_participant` con un UUID aleatorio (seudónimo: no derivado de la cuenta ni del correo);
+   4. crear `identity_study_link`;
+   5. crear el grant `caregiver` (`reason_code = 'enrollment'`);
+   6. revocar las sesiones de la cuenta (como cualquier cambio de privilegios, ADR-009);
+   7. insertar `audit_event` sin datos personales (`ENROLLMENT`, objeto `participant`).
+   
+   Idempotente: si la cuenta ya está inscrita en esa cohorte, no crea nada y lo informa; si está en otra, falla (cambiar de cohorte es otra operación).
+2. **Integridad:** migración `0008` con `FOREIGN KEY (cohort_id, study_id) REFERENCES program_cohort (id, study_id)` en `study_participant`, añadida `NOT VALID` y luego `VALIDATE`. Las filas sintéticas de 0003 en las pruebas deben crear antes su cohorte en el catálogo (ajustar `aprovisionar`).
+3. **Pertenencia a cohortes:** la autorización ya resuelve estudio y cohorte desde el participante en el servidor (no desde la petición). Con la FK, toda cohorte de un participante existe y pertenece a su estudio. Añadir pruebas de que un `cohort_id` de otro estudio se rechaza en la base.
+4. **Retiro:** `retirar(participante)` pone `active = false`, revoca los grants vigentes de ese participante y las sesiones, y audita. No borra respuestas (retención: decisión pendiente).
+5. **Interfaz de operación:** primero un comando `flask inscribir-sintetico` restringido a desarrollo y pruebas (como `sembrar-programa`), y el servidor de demo lo usa para inscribir las cuentas `demo-N@example.com`. La vía para datos reales (pantalla del facilitador o del equipo) se decide después y requiere los avales.
+6. **Fuera del alcance de la app web:** `crianzapp_app` sigue sin `INSERT` en `study_participant`, `identity_study_link` y `role_grant` (`PRIVILEGIOS_APP` lo verifica).
+
+## 3. Decisiones que coordinar con Mariana
+
+| # | Decisión | Opciones | Propuesta de Julián | Afecta a |
+|---|---|---|---|---|
+| D1 | **Momento de la inscripción** | a) al crear la invitación (la invitación lleva la cohorte); b) después del registro, por operación del equipo | b) para no guardar la cohorte junto al correo antes de que exista la cuenta | Invitaciones (S3), demo |
+| D2 | **Requisito de consentimiento** | Inscribir sin consentimiento y bloquear el acceso por finalidad (como hoy) o exigir `research` antes de inscribir | Inscribir y seguir bloqueando por finalidad dentro de cada operación (lo que ya hace S4) | Caracterización, instrumentos |
+| D3 | **Asignación del facilitador** | a) por participante (CHECK actual); b) por cohorte (cambiar el CHECK de `role_grant`) | Decidir antes de S8: el tablero agrega por cohorte y el mapa de calor es individual. b) con permiso individual solo si hay asignación | S8, S9 |
+| D4 | **Cambio de cohorte** | Prohibido, o retiro + inscripción nueva con nuevo seudónimo, o traslado auditado conservando el seudónimo | Traslado auditado conservando el seudónimo (no rompe las series del tablero) | S8 |
+| D5 | **FK de cohorte** | Ahora (0008) o cuando exista la inscripción real | Ahora, junto con la operación atómica | Pruebas de S4 y 0005 |
+| D6 | **Quién inscribe con datos reales** | Equipo de investigación, facilitador o admin técnico | Investigadora o facilitador con grant explícito; nunca el admin técnico (T-AGG) | Matriz de permisos |
+| D7 | **Retención al retirar** (institucional) | Conservar, seudonimizar o borrar respuestas | Pendiente de la investigadora y del protocolo | S10 (export), S14 (backup) |
+| D8 | **Custodia del enlace de identidad** (pendiente desde S4) | Clave en la plataforma, en un gestor de secretos o tabla sin cifrar con rol restringido | Decidir antes de staging (S15) | S14, S15 |
+
+## 4. Pruebas mínimas
+
+- Inscribir crea exactamente participante, vínculo, grant `caregiver` y un `audit_event`, en una transacción (un fallo intermedio no deja restos).
+- Cuenta no verificada o inactiva, cohorte inexistente, cohorte de otro estudio y cuenta ya inscrita en otra cohorte → rechazo sin escritura.
+- Doble inscripción concurrente de la misma cuenta → un solo participante.
+- Tras inscribir: las sesiones anteriores quedan revocadas; con consentimiento `research`, `GET /api/v1/me/onboarding` responde 200 y `PUT` guarda; sin él, 404 como hoy.
+- Retirar: `active = false`, grants revocados, el cuidador recibe 404 en sus recursos del estudio.
+- `crianzapp_app` no puede insertar en `study_participant`, `identity_study_link` ni `role_grant` (matriz de privilegios).
+- El comando sintético falla en staging y producción.

@@ -5,13 +5,15 @@
 - **Mariana**, semanas 1 a 16 adelantadas con los supuestos vigentes;
 - la **demo 1** lista para presentar.
 
-**Integración (2026-12-02):** `main` está en `bae359e` (#36 y #38) con la cabeza de Alembic en `0002a`. Todo lo demás (#37 y #39–#52) se consolida en un único PR, `integration/s4-s16-base` → `main`, con un merge normal que conserva los commits originales y las correcciones de CI y seguridad ([registro de la integración](integracion-s4-s16.md)). La cabeza de Alembic de esa rama es `0007`. Los PR originales siguen abiertos hasta comprobar en `main` que su contenido quedó incorporado; entonces se cierran con un enlace al PR consolidado, **no** se describen como fusionados por separado.
+**Integración (2026-12-02):** #37 y #39–#52 entraron en `main` mediante **#53** (squash `123398e`, aprobado y fusionado por Mariana), con las correcciones de CI y seguridad ([registro de la integración](integracion-s4-s16.md)). Se verificó que la punta de cada PR original es ancestro de la punta de #53, cuyo árbol es idéntico a `main`; después se cerraron **sin fusionar por separado**, con un comentario que enlaza #53. Sus ramas se conservan.
+
+**Línea base de desarrollo (`main` `123398e`):** 880 pytest + 129 e2e = **1009 aprobadas**, 0 fallidas, **16 omitidas** (corpus TBRI, SUP-20), cobertura **90 %**, cabeza de Alembic **`0007`**. Ocho checks en verde en `main` ([CI 46914781175](https://github.com/Marianagmn/CrianzApp/actions/runs/46914781175), [Seguridad 46914781176](https://github.com/Marianagmn/CrianzApp/actions/runs/46914781176)). Siguiente paso de Julián: [inscripción de participantes](../seguridad/inscripcion-participantes.md) (prioridad 0) y luego el [inventario S5–S16](inventario-julian-s5-s16.md).
 
 Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](plan-de-trabajo.md) y la arquitectura resultante en [08](../arquitectura/08-arquitectura-implementada.md).
 
 **Leyenda:**
 - ✅ en `main`;
-- 🔵 en el PR de integración S4–S16, esperando la revisión de Mariana (el PR original sigue abierto como referencia);
+- 🔵 en un PR abierto, esperando revisión del otro (hoy no hay ninguno);
 - 🟡 depende de una acción de una persona (indicada);
 - ⏳ es de una semana posterior.
 
@@ -22,19 +24,19 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 | S1 Fundaciones | ✅ | ✅ | 🟡 Enviar los supuestos a la investigadora (Mariana) |
 | S2 Esqueleto | ✅ | ✅ | — |
 | S3 Cuentas y consentimiento | ✅ #38 | ✅ #36 | 🟡 **Demo 1**: guion, servidor de demo y acta listos ([demo-1](../demos/demo-1.md)) |
-| S4 Roles, onboarding y auditoría | 🔵 #39 | 🔵 #37 (la aprobación de Mariana quedó descartada por GitHub al cambiar la base; contenido íntegro en #39) | — |
-| S5 Biblioteca | 🔵 #40 | ⏳ (flujo editorial, subidas, CSP de video) | 🟡 3 micro-módulos reales (investigadora) |
-| S6 Chat integrado | 🔵 #41 | ⏳ (controles del asistente; el chat queda en 503) | — |
-| S7 Recomendación y check-ins | 🔵 #43 | ⏳ (API de check-ins y telemetría) | 🟡 **Demo 2**: guion y acta ([demo-2](../demos/demo-2.md)) |
-| S8 Tablero | 🔵 #44 | ⏳ (autorización, supresión complementaria, asistencia, export) | — |
-| S9 Escalamiento | 🔵 #45 | ⏳ (`SafetySignal` y cola) | 🟡 Firma del protocolo (SUP-18) |
-| S10 Encuestas y sentimiento | 🔵 #46 | ⏳ (guardado, programación, export, pentest 1) | 🟡 **Demo 3**: guion y acta ([demo-3](../demos/demo-3.md)) |
-| S11 Simulador | 🔵 #47 | ⏳ (red-team, memoria y atomicidad) | 🟡 Revisión de los 6 escenarios (SUP-12, [documento](../contenido/escenarios-simulador.md)) |
-| S12 Gimnasio | 🔵 #48 | ⏳ (motor de reglas y API) | — |
-| S13 Muro y boosters | 🔵 #49 | ⏳ (API, moderación, HMAC, opt-in) | 🟡 **Demo 4**: guion y acta, firma de SUP-11 y SUP-12 ([demo-4](../demos/demo-4.md)) |
-| S14 Endurecimiento | 🔵 #50 | ⏳ (pentest 2, SBOM, restauración) | — |
-| S15 Usabilidad | 🔵 #51 | ⏳ (staging, monitoreo, runbook) | 🟡 Aplicar la prueba con 5–8 personas |
-| S16 Cierre | 🔵 #52 | ⏳ (capítulos de seguridad) | 🟡 Tag v1.0.0 solo cuando la [lista](../cierre/publicacion-v1.md) esté completa: hoy no lo está |
+| S4 Roles, onboarding y auditoría | ✅ #39 (vía #53) | ✅ #37 (vía #53) | — |
+| S5 Biblioteca | ✅ #40 (vía #53) | ⏳ (flujo editorial, subidas, CSP de video) | 🟡 3 micro-módulos reales (investigadora) |
+| S6 Chat integrado | ✅ #41 (vía #53) | ⏳ (controles del asistente; el chat queda en 503) | — |
+| S7 Recomendación y check-ins | ✅ #43 (vía #53) | ⏳ (API de check-ins y telemetría) | 🟡 **Demo 2**: guion y acta ([demo-2](../demos/demo-2.md)) |
+| S8 Tablero | ✅ #44 (vía #53) | ⏳ (autorización, supresión complementaria, asistencia, export) | — |
+| S9 Escalamiento | ✅ #45 (vía #53) | ⏳ (`SafetySignal` y cola) | 🟡 Firma del protocolo (SUP-18) |
+| S10 Encuestas y sentimiento | ✅ #46 (vía #53) | ⏳ (guardado, programación, export, pentest 1) | 🟡 **Demo 3**: guion y acta ([demo-3](../demos/demo-3.md)) |
+| S11 Simulador | ✅ #47 (vía #53) | ⏳ (red-team, memoria y atomicidad) | 🟡 Revisión de los 6 escenarios (SUP-12, [documento](../contenido/escenarios-simulador.md)) |
+| S12 Gimnasio | ✅ #48 (vía #53) | ⏳ (motor de reglas y API) | — |
+| S13 Muro y boosters | ✅ #49 (vía #53) | ⏳ (API, moderación, HMAC, opt-in) | 🟡 **Demo 4**: guion y acta, firma de SUP-11 y SUP-12 ([demo-4](../demos/demo-4.md)) |
+| S14 Endurecimiento | ✅ #50 (vía #53) | ⏳ (pentest 2, SBOM, restauración) | — |
+| S15 Usabilidad | ✅ #51 (vía #53) | ⏳ (staging, monitoreo, runbook) | 🟡 Aplicar la prueba con 5–8 personas |
+| S16 Cierre | ✅ #52 (vía #53) | ⏳ (capítulos de seguridad) | 🟡 Tag v1.0.0 solo cuando la [lista](../cierre/publicacion-v1.md) esté completa: hoy no lo está |
 
 ## S1 · Fundaciones
 
@@ -75,19 +77,19 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 
 | Entregable | Quién | Estado | Evidencia |
 |---|---|---|---|
-| Roles, `@requiere` con denegación por defecto, `AuditEvent` de solo inserción, identidad separada del seudónimo | Julián | 🔵 | #37 (aprobación de Mariana descartada al cambiar la base; contenido en el PR de integración), [matriz de permisos](../seguridad/matriz-permisos.md), [auditoría](../seguridad/auditoria.md) |
-| Caracterización multipaso con YAML versionado | Mariana | 🔵 | #39. Fuera de las pruebas da 404: falta la inscripción (participante, vínculo y grant), ver [inventario](inventario-julian-s5-s16.md#transversales-no-asignados-a-una-semana) |
+| Roles, `@requiere` con denegación por defecto, `AuditEvent` de solo inserción, identidad separada del seudónimo | Julián | ✅ | #37 (vía #53; la aprobación original quedó descartada al cambiar la base y la revisión se hizo en #53), [matriz de permisos](../seguridad/matriz-permisos.md), [auditoría](../seguridad/auditoria.md) |
+| Caracterización multipaso con YAML versionado | Mariana | ✅ (vía #53) | #39. Fuera de las pruebas da 404: falta la inscripción (participante, vínculo y grant), ver [inventario](inventario-julian-s5-s16.md#transversales-no-asignados-a-una-semana) |
 | Generador de datos sintéticos | Mariana | ✅ | #21 |
-| `Cohort` y `ProgramSession` (migración 0005) con sembrado | Mariana | 🔵 | #39 |
-| Diccionario de datos v1 | Ambos | ✅ y 🔵 | [diccionario](../datos/diccionario.md) (filas de 0005 a 0007 en los PR) |
+| `Cohort` y `ProgramSession` (migración 0005) con sembrado | Mariana | ✅ (vía #53) | #39 |
+| Diccionario de datos v1 | Ambos | ✅ | [diccionario](../datos/diccionario.md) (filas de 0001 a 0007) |
 
 ## S5 · Biblioteca
 
 | Entregable | Quién | Estado | Evidencia |
 |---|---|---|---|
-| `ContentItem`, `ContentVersion`, cinco formatos y completar | Mariana | 🔵 | #40 |
-| Alt-text con visión y revisión humana | Mariana | 🔵 | #40, [alt-text](../ia/alt-text-vision.md) |
-| Guía editorial y 3 módulos de ejemplo | Mariana | 🔵 | #40, [guía editorial](../contenido/guia-editorial.md) |
+| `ContentItem`, `ContentVersion`, cinco formatos y completar | Mariana | ✅ (vía #53) | #40 |
+| Alt-text con visión y revisión humana | Mariana | ✅ (vía #53) | #40, [alt-text](../ia/alt-text-vision.md) |
+| Guía editorial y 3 módulos de ejemplo | Mariana | ✅ (vía #53) | #40, [guía editorial](../contenido/guia-editorial.md) |
 | Flujo editorial (RF-17), subidas seguras, nh3 y CSP de video | Julián | ⏳ S5 | Contrato listo en `problemas_para_publicar()` |
 | «Listo cuando»: un módulo por principio publicado con el flujo editorial completo | Ambos | ⏳ | Depende del flujo editorial |
 
@@ -95,10 +97,10 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 
 | Entregable | Quién | Estado | Evidencia |
 |---|---|---|---|
-| Chat en la app, historial en el servidor con TTL (ADR-010) | Mariana | 🔵 | #41 |
-| Citas `[Fuente N]` | Mariana | 🔵 código · 🟡 medición | #41. **La corrida real de Ragas** necesita la clave de Groq y el corpus aprobado ([evaluación](../ia/evaluacion.md)) |
-| Gobernanza del corpus y `flask corpus rebuild` (M3) | Mariana | 🔵 | #41, [gobernanza](../ia/gobernanza-corpus.md) |
-| `AssistantTurn` sin texto | Mariana define; Julián confirma ADR-005 | 🔵 | #41 |
+| Chat en la app, historial en el servidor con TTL (ADR-010) | Mariana | ✅ (vía #53) | #41 |
+| Citas `[Fuente N]` | Mariana | ✅ código · 🟡 medición | #41. **La corrida real de Ragas** necesita la clave de Groq y el corpus aprobado ([evaluación](../ia/evaluacion.md)) |
+| Gobernanza del corpus y `flask corpus rebuild` (M3) | Mariana | ✅ (vía #53) | #41, [gobernanza](../ia/gobernanza-corpus.md) |
+| `AssistantTurn` sin texto | Mariana define; Julián confirma ADR-005 | ✅ código · 🟡 confirmación de ADR-005 | #41 |
 | Rate limit, cuota, redacción, lista blanca, timeouts y circuit breaker | Julián | ⏳ S6 | El chat queda apagado (503) hasta tenerlos |
 | Suite de prompt injection v1 | Julián ataca, Mariana corrige | ⏳ S6 | — |
 
@@ -106,20 +108,20 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 
 | Semana | Entregable de Mariana | Estado | Evidencia | Qué falta de otros |
 |---|---|---|---|---|
-| S7 | Recomendación de módulos (RC-08, RC-09) | 🔵 | [recomendación](../ia/recomendacion.md) | — |
-| S7 | Clasificador de principio (RC-22.1): macro-F1 0,781 (meta 0,80) | 🔵 | [clasificador](../ia/clasificador-principios.md) | Etiquetas y 30 preguntas de la investigadora; corrida zero-shot con clave de Groq |
-| S7 | Interfaz de check-in de 1 clic (oculta hasta que exista la API) | 🔵 | [métricas](../datos/metricas-adherencia.md) §4 | API `POST /api/v1/checkins` y telemetría (Julián) |
-| S8 | Métricas y gráficas del tablero, supresión k = 5 por celda, con fuente sintética | 🔵 | [variables](../dashboard/variables.md) | Autorización, supresión complementaria, auditoría, asistencia y export (Julián). **No apto para datos reales** |
-| S9 | Detector de riesgo v2 y señal sin texto; RC-22.2 y 22.3 | 🔵 | [detector](../ia/detector-riesgo.md) | `SafetySignal` y cola (Julián); casos de expertos |
-| S10 | Motor de instrumentos (SUS, NPS, UES-SF, WAI-SR, chatbot) | 🔵 | [instrumentos](../instrumentos/README.md) | Textos con licencia (SUP-01, SUP-10); guardado y programación (Julián) |
-| S10 | Sentimiento del micro-feedback | 🔵 | [sentimiento](../ia/sentimiento.md) | Muestra real etiquetada: **todavía no hay una cifra válida** |
-| S11 | Simulador guionizado con 6 escenarios y rúbrica (ADR-011) | 🔵 | [simulador](../ia/simulador.md) | Red-team (Julián); revisión de escenarios (investigadora) |
-| S12 | Banco del gimnasio, corrección, insignias SVG y progreso | 🔵 | [gamificación](../funcionalidades/gamificacion.md) | Motor de reglas y retos diarios (Julián, lidera S12) |
-| S13 | Feed del muro (solo lectura sin API), avatares anónimos y reglas para firma | 🔵 | [muro](../funcionalidades/muro.md) | Moderación, API y rate limit (Julián, lidera el muro) |
-| S13 | Aterrizaje del booster y RC-19.4 | 🔵 | [boosters](../funcionalidades/boosters.md) | Enlaces HMAC, token fuera de los logs y opt-in (Julián, [propuesta](../seguridad/enlaces-firmados.md)) |
-| S14 | Evaluación final de IA y proyección de embeddings | 🔵 | [evaluación final](../ia/evaluacion-final.md) | Ragas y zero-shot: clave de Groq y corpus |
-| S15 | Guion de usabilidad, consentimiento de la prueba y análisis SUS (probado con un CSV inventado) | 🔵 | [usabilidad](../validacion/usabilidad.md) | Aplicar la prueba (**no aplicada**); staging (Julián) |
-| S16 | CHANGELOG, manuales, capítulo de IA, guion de video, retrospectiva y lista de publicación | 🔵 | [cierre](../cierre/publicacion-v1.md) | Fusionar todo y crear el tag; capítulos de seguridad (Julián) |
+| S7 | Recomendación de módulos (RC-08, RC-09) | ✅ (vía #53) | [recomendación](../ia/recomendacion.md) | — |
+| S7 | Clasificador de principio (RC-22.1): macro-F1 0,781 (meta 0,80) | ✅ (vía #53) | [clasificador](../ia/clasificador-principios.md) | Etiquetas y 30 preguntas de la investigadora; corrida zero-shot con clave de Groq |
+| S7 | Interfaz de check-in de 1 clic (oculta hasta que exista la API) | ✅ (vía #53) | [métricas](../datos/metricas-adherencia.md) §4 | API `POST /api/v1/checkins` y telemetría (Julián) |
+| S8 | Métricas y gráficas del tablero, supresión k = 5 por celda, con fuente sintética | ✅ (vía #53) | [variables](../dashboard/variables.md) | Autorización, supresión complementaria, auditoría, asistencia y export (Julián). **No apto para datos reales** |
+| S9 | Detector de riesgo v2 y señal sin texto; RC-22.2 y 22.3 | ✅ (vía #53) | [detector](../ia/detector-riesgo.md) | `SafetySignal` y cola (Julián); casos de expertos |
+| S10 | Motor de instrumentos (SUS, NPS, UES-SF, WAI-SR, chatbot) | ✅ (vía #53) | [instrumentos](../instrumentos/README.md) | Textos con licencia (SUP-01, SUP-10); guardado y programación (Julián) |
+| S10 | Sentimiento del micro-feedback | ✅ (vía #53) | [sentimiento](../ia/sentimiento.md) | Muestra real etiquetada: **todavía no hay una cifra válida** |
+| S11 | Simulador guionizado con 6 escenarios y rúbrica (ADR-011) | ✅ (vía #53) | [simulador](../ia/simulador.md) | Red-team (Julián); revisión de escenarios (investigadora) |
+| S12 | Banco del gimnasio, corrección, insignias SVG y progreso | ✅ (vía #53) | [gamificación](../funcionalidades/gamificacion.md) | Motor de reglas y retos diarios (Julián, lidera S12) |
+| S13 | Feed del muro (solo lectura sin API), avatares anónimos y reglas para firma | ✅ (vía #53) | [muro](../funcionalidades/muro.md) | Moderación, API y rate limit (Julián, lidera el muro) |
+| S13 | Aterrizaje del booster y RC-19.4 | ✅ (vía #53) | [boosters](../funcionalidades/boosters.md) | Enlaces HMAC, token fuera de los logs y opt-in (Julián, [propuesta](../seguridad/enlaces-firmados.md)) |
+| S14 | Evaluación final de IA y proyección de embeddings | ✅ (vía #53) | [evaluación final](../ia/evaluacion-final.md) | Ragas y zero-shot: clave de Groq y corpus |
+| S15 | Guion de usabilidad, consentimiento de la prueba y análisis SUS (probado con un CSV inventado) | ✅ (vía #53) | [usabilidad](../validacion/usabilidad.md) | Aplicar la prueba (**no aplicada**); staging (Julián) |
+| S16 | CHANGELOG, manuales, capítulo de IA, guion de video, retrospectiva y lista de publicación | ✅ (vía #53) | [cierre](../cierre/publicacion-v1.md) | Fusionar todo y crear el tag; capítulos de seguridad (Julián) |
 
 Supuestos usados para adelantar: SUP-02, 03, 04, 06, 13 y 16 (tipo E, por adoptar), más SUP-05, 10 y 17 en borrador.
 
@@ -140,7 +142,7 @@ Supuestos usados para adelantar: SUP-02, 03, 04, 06, 13 y 16 (tipo E, por adopta
 
 | Responsable | Pendiente | Bloquea |
 |---|---|---|
-| Mariana | Revisar el PR de integración S4–S16 (Julián no lo aprueba ni lo fusiona) | Empezar S5–S16 de Julián sobre una base común |
+| Ambos | Decisiones D1–D8 de la [inscripción de participantes](../seguridad/inscripcion-participantes.md) (momento, consentimiento, asignación del facilitador por participante o por cohorte, cambio de cohorte, FK, quién inscribe) | Caracterización y catálogo fuera de las pruebas; S7–S10 |
 | Ambos | Aceptar o comentar ADR-010 y ADR-011 (Propuesta); ADR-009 queda aceptada al fusionar (la aprobó Mariana en `2493440`) | Decisiones de S6 y S11 |
 | Mariana | Enviar el comunicado de supuestos; sincronizar el backlog; agendar la demo 1 | Aceptar ADR-009; hitos con la investigadora |
 | Dueñas de las cuentas | Rotar las claves del Avance 3 | Cierre del control de secretos de S1 |
@@ -150,6 +152,6 @@ Supuestos usados para adelantar: SUP-02, 03, 04, 06, 13 y 16 (tipo E, por adopta
 
 ## Orden de integración
 
-**Vigente (2026-12-02):** un único PR `integration/s4-s16-base` → `main` con #37 y #39–#52 ([registro](integracion-s4-s16.md)). Mariana lo revisa y lo fusiona; después, en una sesión autorizada, se verifica `main`, se comprueba que cada cambio original quedó incorporado y se cierran #37 y #39–#52 con un comentario que enlaza al PR consolidado. Las ramas no se borran sin coordinar.
+**Hecho (2026-12-02):** #53 (`integration/s4-s16-base`, con #37 y #39–#52) se fusionó en `main` como `123398e` ([registro](integracion-s4-s16.md)). Se verificó `main` y se cerraron #37 y #39–#52 con un comentario que enlaza #53. Las ramas de esos PR no se han borrado: su limpieza se coordina aparte. Desde aquí, cada entrega va en su propio PR contra `main`.
 
 *Histórico (reemplazado):* la propuesta anterior era fusionar #37 → #38 → #39 → … → #52 uno a uno con squash, cambiando la base del siguiente cada vez. Se descartó porque cada squash reescribe la base de la rama siguiente y repetía los conflictos de S2.
