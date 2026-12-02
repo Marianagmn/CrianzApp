@@ -891,6 +891,27 @@ form[aria-busy="true"] {
   text-align: left;
 }
 
+/* ---------- Cuestionarios (S10) ---------- */
+
+.cuestionario__item {
+  margin: var(--espacio-4) 0;
+  padding: 0;
+  border: 0;
+}
+
+.cuestionario__pregunta {
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+.cuestionario__escala {
+  display: grid;
+  gap: var(--espacio-1);
+}
+
+.cuestionario__escala--larga {
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+}
+
 /* ---------- Consentimiento por capas ---------- */
 
 .eleccion {

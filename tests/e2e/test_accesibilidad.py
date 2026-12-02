@@ -34,6 +34,9 @@ PAGINAS = [
     "/_checkin",
     # Tablero (S8)
     "/_tablero",
+    # Cuestionarios (S10)
+    "/_instrumento/sus",
+    "/_instrumento/nps",
 ]
 TEMAS = ["light", "dark"]
 

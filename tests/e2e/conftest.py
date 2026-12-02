@@ -110,6 +110,18 @@ def servidor():
             k=metricas.K_MINIMO,
             motor=(motor := metricas.motor_ia(datos)),
             principios=graficas.barras(motor.por_principio),
+            sentimiento=graficas.barras(metricas.distribucion_sentimiento(datos)),
+        )
+
+    # Cuestionarios (S10): cualquier instrumento del motor, con la API interceptada.
+    @app.get("/_instrumento/<codigo>")
+    def instrumento(codigo):
+        from crianzapp.infrastructure.instrumentos import cargar
+
+        return render_template(
+            "instrumentos/cuestionario.html",
+            instrumento=cargar(codigo),
+            api=f"/api/v1/instrumentos/{codigo}/respuestas",
         )
 
     # Biblioteca sin sesión ni base: el primer módulo de ejemplo (tiene infografía) y el índice.
