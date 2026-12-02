@@ -21,12 +21,14 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
-from urllib.parse import SplitResult, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
 LONGITUD_MINIMA_SECRETO = 32
 # Valores de ejemplo o triviales que nunca deben usarse como clave, en ningún entorno.
 SECRETOS_TRIVIALES = frozenset({"changeme", "change-me", "cambiar", "cambiame", "secret", "secreto", "dev", "test"})
 ESQUEMAS_BD = frozenset({"postgresql", "postgresql+psycopg"})
+# Parámetros de conexión que llevarían un secreto en la URL. La contraseña va en usuario:contraseña@.
+PARAMETROS_SECRETOS_BD = frozenset({"password", "sslpassword"})
 MAXIMO_PROXIES = 3
 VERDADERO = frozenset({"1", "true", "si", "sí", "yes"})
 FALSO = frozenset({"", "0", "false", "no"})
@@ -63,8 +65,8 @@ class Configuracion:
 
     @property
     def database_url_sin_credenciales(self) -> str:
-        """La URL de la base con la contraseña oculta, para logs y mensajes."""
-        return _ocultar_contrasena(urlsplit(self.database_url))
+        """Para logs y mensajes: motor, host, puerto y base; nada de usuario, contraseña ni parámetros."""
+        return _describir_bd(self.database_url)
 
     @property
     def nombre_cookie_sesion(self) -> str:
@@ -181,6 +183,10 @@ def _validar_url_bd(url: str, entorno: Entorno | None, problemas: list[str]) -> 
     if not partes.hostname or not base:
         problemas.append("DATABASE_URL debe incluir el host y el nombre de la base.")
         return ""
+    if any(nombre.lower() in PARAMETROS_SECRETOS_BD for nombre, _ in parse_qsl(partes.query)):
+        # SQLAlchemy muestra los parámetros de la URL tal cual en repr() y en errores.
+        problemas.append("DATABASE_URL no debe llevar contraseñas en sus parámetros: van en usuario:contraseña@host.")
+        return ""
     if entorno is Entorno.PRUEBAS and not ("prueba" in base or "test" in base):
         # Las pruebas crean y borran datos: nunca deben apuntar a una base real por accidente.
         problemas.append("En el entorno pruebas, el nombre de la base debe contener «prueba» o «test».")
@@ -188,11 +194,8 @@ def _validar_url_bd(url: str, entorno: Entorno | None, problemas: list[str]) -> 
     return urlunsplit(partes._replace(scheme="postgresql+psycopg"))
 
 
-def _ocultar_contrasena(partes: SplitResult) -> str:
-    if partes.password is None:
-        return urlunsplit(partes)
-    usuario = partes.username or ""
-    servidor = partes.hostname or ""
-    if partes.port:
-        servidor = f"{servidor}:{partes.port}"
-    return urlunsplit(partes._replace(netloc=f"{usuario}:***@{servidor}"))
+def _describir_bd(url: str) -> str:
+    """Solo motor, host, puerto y base: sin usuario, contraseña ni parámetros de conexión."""
+    partes = urlsplit(url)
+    puerto = f":{partes.port}" if partes.port else ""
+    return f"{partes.scheme}://{partes.hostname}{puerto}{partes.path}"
