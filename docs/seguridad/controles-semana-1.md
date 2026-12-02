@@ -48,9 +48,9 @@ Ruleset en `main` aplicado en dos fases ([`gobierno-repositorio.md`](gobierno-re
 
 ### Cómo se verifica
 
-- [ ] Fase 1: `GET /repos/Marianagmn/CrianzApp/rules/branches/main` muestra `pull_request`, `non_fast_forward` y `deletion`
-- [ ] Fase 2: además `required_status_checks` con los 5 checks
-- [ ] Evidencia en `docs/seguridad/gobierno-repositorio.md`
+- [x] Fase 1: `GET /repos/Marianagmn/CrianzApp/rules/branches/main` muestra `pull_request`, `non_fast_forward` y `deletion` (2026-12-01)
+- [x] Fase 2: además `required_status_checks` con los 5 checks (2026-12-01)
+- [x] Evidencia en `docs/seguridad/gobierno-repositorio.md` §1
 
 **Depende de:** permiso de administración de Mariana (fase 1); CTRL-S1-03 y CTRL-S1-04 integrados en `main` (fase 2).
 
@@ -75,7 +75,7 @@ Probabilidad: Media · Impacto: Alto. Un secreto que llega a un commit de un rep
 
 - [x] `pre-commit run --all-files` en verde (local, 2026-11-28)
 - [x] Prueba negativa en un repo temporal con un secreto sintético → código 1 (local)
-- [ ] Integrado en `main` (#8)
+- [x] Integrado en `main` (#8)
 
 ## CTRL-S1-03 · CI de calidad
 
@@ -98,7 +98,7 @@ Workflow «CI» con los jobs `ruff` y `pytest` en Python 3.12, permisos de solo 
 
 - [x] Ejecución real en verde en GitHub Actions sobre `sec/pre-commit`: [run 46220467800](https://github.com/Marianagmn/CrianzApp/actions/runs/46220467800), `ruff` y `pytest` (162 pruebas), PR #9
 - [x] actionlint y zizmor sin hallazgos (local)
-- [ ] En verde sobre `main` después de integrar #8 y #9
+- [x] En verde sobre `main` ([CI](https://github.com/Marianagmn/CrianzApp/actions/runs/46680868959), [Seguridad](https://github.com/Marianagmn/CrianzApp/actions/runs/46680869067), `def47e8`)
 
 ## CTRL-S1-04 · CI de seguridad
 
@@ -121,7 +121,7 @@ Workflow «Seguridad» con `bandit` (SAST de scripts, design y src), `pip-audit`
 
 - [x] Ejecución real en verde en GitHub Actions sobre `sec/pre-commit`: [run 46220477982](https://github.com/Marianagmn/CrianzApp/actions/runs/46220477982), `bandit`, `pip-audit` y `gitleaks` (36 commits de todas las ramas, sin hallazgos), PR #10
 - [x] Pruebas negativas (shell=True, urllib3 1.24.1, secreto sintético borrado del historial) → código 1 (local, en directorios temporales)
-- [ ] En verde sobre `main` después de integrar #8 y #10
+- [x] En verde sobre `main` ([CI](https://github.com/Marianagmn/CrianzApp/actions/runs/46680868959), [Seguridad](https://github.com/Marianagmn/CrianzApp/actions/runs/46680869067), `def47e8`)
 
 ## CTRL-S1-05 · Rotar las claves del Avance 3
 
@@ -162,8 +162,8 @@ Rotación con el procedimiento de [`secretos.md`](secretos.md) §3 y verificaci�
 
 ### Cómo se verifica
 
-- [ ] Mariana revisa §10 (asistente y simulador)
-- [ ] Ningún control figura como implementado sin una prueba
+- [x] Mariana revisa §10 (aprobación de #12, 2026-11-30)
+- [x] Ningún control figura como implementado sin una prueba
 
 ## CTRL-S1-07 · CODEOWNERS y reglas de revisión
 
@@ -180,5 +180,5 @@ CODEOWNERS asigna la revisión según las áreas del plan §2; la regla de `main
 
 ### Cómo se verifica
 
-- [ ] La pestaña de CODEOWNERS de GitHub no muestra errores
-- [ ] Un PR de prueba de cada integrante se puede aprobar
+- [x] La pestaña de CODEOWNERS de GitHub no muestra errores (`/codeowners/errors` vacío, 2026-12-01)
+- [x] PR de cada integrante aprobados por el otro sin bloqueo de CODEOWNERS (#8–#14 de Julián, #16–#21 de Mariana)
