@@ -18,6 +18,7 @@ from flask import Flask, render_template, request, url_for
 from werkzeug.routing import BuildError
 
 from crianzapp.presentation.publico import bp as publico_bp
+from crianzapp.presentation.trazabilidad import error_api, es_api
 
 # Navegación principal: (endpoint, texto). El orden es el del menú.
 NAVEGACION = (
@@ -53,9 +54,13 @@ def _contexto_comun() -> dict:
 
 
 def _no_encontrado(_error):
+    if es_api():
+        return error_api(404)
     return render_template("errores/404.html"), 404
 
 
 def _error_interno(_error):
     # Nunca se muestra el detalle del error al usuario; queda en los logs del servidor.
+    if es_api():
+        return error_api(500)
     return render_template("errores/500.html"), 500

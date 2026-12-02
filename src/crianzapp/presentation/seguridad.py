@@ -23,6 +23,7 @@ from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from crianzapp.config import Configuracion
+from crianzapp.presentation.trazabilidad import error_api, es_api
 
 # Solo recursos del propio sitio. Sin 'unsafe-inline', 'unsafe-eval', comodines ni CDN.
 CSP = {
@@ -125,4 +126,6 @@ class _CabecerasReenviadas:
 
 def _csrf_invalido(_error: CSRFError) -> ResponseReturnValue:
     # El motivo exacto (token ausente, vencido o de otra sesión) no se muestra.
+    if es_api():
+        return error_api(400, "invalid_csrf")
     return render_template("errores/400.html"), 400

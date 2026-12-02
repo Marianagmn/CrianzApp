@@ -74,6 +74,11 @@ class Configuracion:
     # Valores aceptados en la cabecera Host (Flask TRUSTED_HOSTS); otro host responde 400.
     hosts_permitidos: tuple[str, ...] = HOSTS_LOCALES
 
+    sesion_inactividad: int = 1_800
+    sesion_absoluta: int = 43_200
+    limite_ip: int = 40
+    intentos_progresivos: int = 5
+
     @property
     def database_url_sin_credenciales(self) -> str:
         """Para logs y mensajes: motor, host, puerto y base; nada de usuario, contraseña ni parámetros."""
@@ -122,6 +127,12 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
     if entorno is not None and entorno.usa_https and debug:
         problemas.append(f"CRIANZAPP_DEBUG no puede estar activo en {entorno.value}.")
 
+    inactividad = _leer_entero(variables, "CRIANZAPP_SESION_INACTIVIDAD", 1_800, problemas)
+    absoluta = _leer_entero(variables, "CRIANZAPP_SESION_ABSOLUTA", 43_200, problemas)
+    ip = _leer_entero(variables, "CRIANZAPP_AUTH_LIMITE_IP", 40, problemas)
+    intentos = _leer_entero(variables, "CRIANZAPP_AUTH_INTENTOS", 5, problemas)
+    if inactividad > absoluta:
+        problemas.append("La inactividad de sesión no puede superar el límite absoluto.")
     if problemas or entorno is None:
         raise ConfiguracionInvalida(problemas)
     return Configuracion(
@@ -132,6 +143,10 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
         proxies_confiables=proxies,
         redes_proxies=redes,
         hosts_permitidos=hosts,
+        sesion_inactividad=inactividad,
+        sesion_absoluta=absoluta,
+        limite_ip=ip,
+        intentos_progresivos=intentos,
     )
 
 
@@ -167,6 +182,14 @@ def _leer_booleano(variables: Mapping[str, str], nombre: str, problemas: list[st
     if valor not in FALSO:
         problemas.append(f"{nombre} debe ser true o false.")
     return False
+
+
+def _leer_entero(variables: Mapping[str, str], nombre: str, defecto: int, problemas: list[str]) -> int:
+    valor = variables.get(nombre, str(defecto)).strip()
+    if re.fullmatch(r"[0-9]{1,6}", valor) and 0 < int(valor) <= 86_400:
+        return int(valor)
+    problemas.append(f"{nombre} debe ser un entero entre 1 y 86400.")
+    return defecto
 
 
 def _leer_proxies(variables: Mapping[str, str], problemas: list[str]) -> int:
