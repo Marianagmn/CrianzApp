@@ -12,6 +12,10 @@ Los formularios incluyen el token CSRF con:
 
 from __future__ import annotations
 
+import ipaddress
+from collections.abc import Iterable
+from wsgiref.types import StartResponse, WSGIApplication, WSGIEnvironment
+
 from flask import Flask, render_template
 from flask_talisman import Talisman
 from flask_wtf.csrf import CSRFError, CSRFProtect
@@ -49,14 +53,11 @@ VISTAS_SIN_REDIRECCION_HTTPS = ("salud.vivo", "salud.listo")
 
 
 def registrar(app: Flask, configuracion: Configuracion) -> None:
-    n = configuracion.proxies_confiables
-    if n:
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=n, x_proto=n, x_host=n, x_port=n)  # type: ignore[method-assign]
-    else:
-        # Sin proxies confiables, ninguna cabecera X-Forwarded-* o Forwarded vale nada. Se
-        # quitan antes de que alguien las lea: Flask-Talisman, por ejemplo, trata
-        # X-Forwarded-Proto: https como HTTPS aunque no lo envíe un proxy.
-        app.wsgi_app = _SinCabecerasReenviadas(app.wsgi_app)  # type: ignore[method-assign]
+    # Cabeceras reenviadas: solo cuentan si la conexión llega desde un proxy configurado.
+    # Ver docs/seguridad/proxies-y-hosts.md.
+    app.wsgi_app = _CabecerasReenviadas(  # type: ignore[method-assign]
+        app.wsgi_app, configuracion.proxies_confiables, configuracion.redes_proxies
+    )
 
     https = configuracion.entorno.usa_https
     csp = dict(CSP)
@@ -86,14 +87,39 @@ def registrar(app: Flask, configuracion: Configuracion) -> None:
     app.register_error_handler(CSRFError, _csrf_invalido)
 
 
-class _SinCabecerasReenviadas:
-    def __init__(self, siguiente) -> None:
-        self.siguiente = siguiente
+Red = ipaddress.IPv4Network | ipaddress.IPv6Network
 
-    def __call__(self, environ, start_response):
+
+class _CabecerasReenviadas:
+    """Aplica ProxyFix solo a conexiones que llegan desde las redes de los proxies.
+
+    Contar proxies no basta: cualquiera que llegue directo al servidor podría enviar
+    X-Forwarded-* y hacerse pasar por el proxy. Si la conexión no viene de una red
+    configurada (o no hay proxies), las cabeceras X-Forwarded-* y Forwarded se quitan
+    antes de que nadie las lea: Flask-Talisman, por ejemplo, trata X-Forwarded-Proto:
+    https como HTTPS sin preguntar quién lo envió.
+    """
+
+    def __init__(self, siguiente: WSGIApplication, proxies: int, redes: tuple[Red, ...]) -> None:
+        self.siguiente = siguiente
+        self.redes = redes
+        self.con_proxy = (
+            ProxyFix(siguiente, x_for=proxies, x_proto=proxies, x_host=proxies, x_port=proxies) if proxies else None
+        )
+
+    def __call__(self, environ: WSGIEnvironment, start_response: StartResponse) -> Iterable[bytes]:
+        if self.con_proxy is not None and self._viene_de_un_proxy(environ.get("REMOTE_ADDR", "")):
+            return self.con_proxy(environ, start_response)
         for clave in [c for c in environ if c.startswith("HTTP_X_FORWARDED_") or c == "HTTP_FORWARDED"]:
             del environ[clave]
         return self.siguiente(environ, start_response)
+
+    def _viene_de_un_proxy(self, direccion: str) -> bool:
+        try:
+            ip = ipaddress.ip_address(direccion)
+        except ValueError:
+            return False
+        return any(ip in red for red in self.redes)
 
 
 def _csrf_invalido(_error: CSRFError):
