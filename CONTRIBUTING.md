@@ -101,7 +101,7 @@ python -m pytest                        # incluye PostgreSQL, Alembic y las E2E
 docker stop crianzapp-pg-pruebas        # se borra sola (--rm)
 ```
 
-El nombre de la base de pruebas debe contener «prueba» o «test»: las pruebas crean y borran datos, y la configuración rechaza cualquier otra base en el entorno `pruebas`. Con `CRIANZAPP_EXIGIR_POSTGRES=1` y `CRIANZAPP_EXIGIR_E2E=1` (así corre la CI) esas pruebas fallan en lugar de omitirse.
+`CRIANZAPP_PRUEBAS_DATABASE_URL` apunta a un **servidor** de pruebas: debe ser local (127.0.0.1, ::1 o localhost), no puede ser igual a `DATABASE_URL` y no se usa si `CRIANZAPP_ENTORNO` es staging o produccion. Cada ejecución crea su propia base `crianzapp_prueba_<aleatorio>`, marcada como desechable, y la borra al terminar; antes de cualquier operación destructiva se comprueba en la base misma que es esa (`tests/db/desechable.py`). Con `CRIANZAPP_EXIGIR_POSTGRES=1` y `CRIANZAPP_EXIGIR_E2E=1` (así corre la CI) esas pruebas fallan en lugar de omitirse.
 
 ### Dependencias
 
