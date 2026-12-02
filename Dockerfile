@@ -28,7 +28,8 @@ USER crianzapp:crianzapp
 EXPOSE 8000
 
 # Sin curl en la imagen: la comprobación usa Python. /health/live no toca la base.
+# Envía como Host el primer host permitido: la app rechaza (400) cualquier otro.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).status == 200 else 1)"]
+  CMD ["python", "-c", "import os, sys, urllib.request as u; h = (os.environ.get('CRIANZAPP_HOSTS_PERMITIDOS') or 'localhost').split(',')[0].strip(); sys.exit(0 if u.urlopen(u.Request('http://127.0.0.1:8000/health/live', headers={'Host': h}), timeout=3).status == 200 else 1)"]
 
 CMD ["gunicorn", "--config", "gunicorn.conf.py", "crianzapp:create_app()"]

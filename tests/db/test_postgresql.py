@@ -18,9 +18,24 @@ def test_la_conexion_tiene_tiempo_maximo_por_consulta(app):
         assert conexion.execute(text("SHOW statement_timeout")).scalar_one() == "15s"
 
 
-def test_comprobacion_y_ready_con_la_base_disponible(app):
-    assert base_de_datos(app).comprobar() is True
-    assert app.test_client().get("/health/ready").get_json() == {"estado": "listo"}
+def test_ready_exige_la_base_y_el_esquema_migrado(app, url_postgres, monkeypatch):
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+
+    monkeypatch.setenv("DATABASE_URL", url_postgres)
+    monkeypatch.setenv("CRIANZAPP_ENTORNO", "pruebas")
+    alembic = Config(str(Path(__file__).resolve().parents[2] / "alembic.ini"))
+    command.downgrade(alembic, "base")
+    cliente = app.test_client()
+
+    assert base_de_datos(app).comprobar() is True  # hay base…
+    assert cliente.get("/health/ready").status_code == 503  # …pero sin migrar: no está lista
+
+    command.upgrade(alembic, "head")
+    assert cliente.get("/health/ready").get_json() == {"estado": "listo"}
+    command.downgrade(alembic, "base")
 
 
 def test_una_sesion_por_peticion_que_se_cierra_al_terminar(app):
@@ -64,3 +79,31 @@ def test_el_motor_no_muestra_la_contrasena(app, url_postgres):
     assert contrasena
     assert contrasena not in repr(base_de_datos(app).motor)
     assert contrasena not in str(base_de_datos(app).motor.url)
+
+
+def test_los_errores_de_conexion_no_muestran_la_contrasena(url_postgres, monkeypatch):
+    """Ni psycopg, ni SQLAlchemy, ni Alembic repiten la contraseña en sus errores (valor sintético)."""
+    import secrets
+    from pathlib import Path
+    from urllib.parse import urlsplit, urlunsplit
+
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import create_engine, pool
+    from sqlalchemy.exc import OperationalError
+
+    secreto = "sintetica-" + secrets.token_hex(8)
+    partes = urlsplit(url_postgres)
+    url_mala = urlunsplit(partes._replace(netloc=f"{partes.username}:{secreto}@{partes.hostname}:{partes.port}"))
+
+    with pytest.raises(OperationalError) as error_motor:
+        create_engine(url_mala, poolclass=pool.NullPool).connect()
+    monkeypatch.setenv("DATABASE_URL", url_mala)
+    monkeypatch.setenv("CRIANZAPP_ENTORNO", "pruebas")
+    with pytest.raises(OperationalError) as error_alembic:
+        command.upgrade(Config(str(Path(__file__).resolve().parents[2] / "alembic.ini")), "head")
+
+    for error in (error_motor, error_alembic):
+        texto = str(error.value) + repr(error.value)
+        assert "password authentication failed" in texto  # el error es útil…
+        assert secreto not in texto  # …y no lleva la contraseña

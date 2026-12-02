@@ -12,7 +12,12 @@ URL_PRUEBAS = f"postgresql://crianzapp_app:{CONTRASENA}@localhost:5432/crianzapp
 
 
 def variables(**cambios: str) -> dict[str, str]:
-    base = {"CRIANZAPP_ENTORNO": "desarrollo", "SECRET_KEY": CLAVE, "DATABASE_URL": URL}
+    base = {
+        "CRIANZAPP_ENTORNO": "desarrollo",
+        "SECRET_KEY": CLAVE,
+        "DATABASE_URL": URL,
+        "CRIANZAPP_HOSTS_PERMITIDOS": "crianzapp.example",
+    }
     base.update(cambios)
     return {k: v for k, v in base.items() if v is not None}
 
@@ -152,7 +157,23 @@ def test_repr_y_url_segura_no_muestran_secretos():
     for texto in (repr(config), str(config), config.database_url_sin_credenciales):
         assert CLAVE not in texto
         assert CONTRASENA not in texto
-    assert ":***@" in config.database_url_sin_credenciales
+        assert "crianzapp_app" not in texto  # tampoco el usuario
+    assert config.database_url_sin_credenciales == "postgresql+psycopg://localhost:5432/crianzapp"
+
+
+def test_la_descripcion_de_la_base_no_incluye_parametros():
+    config = cargar_configuracion(variables(DATABASE_URL=URL + "?sslmode=require&application_name=crianzapp"))
+
+    assert config.database_url_sin_credenciales == "postgresql+psycopg://localhost:5432/crianzapp"
+
+
+@pytest.mark.parametrize("parametro", ["password", "sslpassword", "PASSWORD"])
+def test_contrasenas_en_los_parametros_de_la_url_se_rechazan(parametro):
+    secreto = "sintetico-en-parametro"
+    mensaje = problemas(DATABASE_URL=f"postgresql://crianzapp_app@localhost:5432/crianzapp?{parametro}={secreto}")
+
+    assert "no debe llevar contraseñas en sus parámetros" in mensaje
+    assert secreto not in mensaje
 
 
 def test_los_errores_no_muestran_valores():
@@ -179,9 +200,53 @@ def test_por_defecto_no_se_confia_en_ningun_proxy():
 
 
 def test_proxies_confiables_explicitos():
-    assert cargar_configuracion(variables(CRIANZAPP_PROXIES_CONFIABLES="1")).proxies_confiables == 1
+    config = cargar_configuracion(variables(CRIANZAPP_PROXIES_CONFIABLES="1", CRIANZAPP_PROXIES_REDES="10.0.0.0/8"))
+
+    assert config.proxies_confiables == 1
+    assert [str(r) for r in config.redes_proxies] == ["10.0.0.0/8"]
 
 
 @pytest.mark.parametrize("valor", ["-1", "uno", "4", "1.5"])
 def test_proxies_confiables_invalidos_se_rechazan(valor):
     assert "CRIANZAPP_PROXIES_CONFIABLES" in problemas(CRIANZAPP_PROXIES_CONFIABLES=valor)
+
+
+def test_proxies_sin_redes_se_rechazan():
+    """Contar proxies no basta: sin saber desde dónde llegan, cualquiera podría fingir serlo."""
+    assert "hace falta CRIANZAPP_PROXIES_REDES" in problemas(CRIANZAPP_PROXIES_CONFIABLES="1")
+
+
+@pytest.mark.parametrize("redes", ["no-es-una-red", "10.0.0.1/8", "0.0.0.0/0", "::/0"])
+def test_redes_de_proxies_invalidas_se_rechazan(redes):
+    assert "CRIANZAPP_PROXIES_REDES" in problemas(CRIANZAPP_PROXIES_CONFIABLES="1", CRIANZAPP_PROXIES_REDES=redes)
+
+
+def test_redes_sin_proxies_es_una_configuracion_incoherente():
+    assert "no tiene efecto" in problemas(CRIANZAPP_PROXIES_REDES="10.0.0.0/8")
+
+
+# --- Hosts permitidos -------------------------------------------------------
+
+
+@pytest.mark.parametrize("entorno", ["staging", "produccion"])
+def test_hosts_obligatorios_en_entornos_reales(entorno):
+    assert "Falta CRIANZAPP_HOSTS_PERMITIDOS" in problemas(CRIANZAPP_ENTORNO=entorno, CRIANZAPP_HOSTS_PERMITIDOS="")
+
+
+def test_hosts_por_defecto_en_local():
+    config = cargar_configuracion(variables(CRIANZAPP_HOSTS_PERMITIDOS=""))
+
+    assert config.para_flask()["TRUSTED_HOSTS"] == ["localhost", "127.0.0.1"]
+
+
+@pytest.mark.parametrize(
+    "hosts", ["https://crianzapp.example", "crianzapp.example:443", "*.example", ".example", "crianzapp.example/x", ","]
+)
+def test_hosts_con_esquema_puerto_o_comodin_se_rechazan(hosts):
+    assert "CRIANZAPP_HOSTS_PERMITIDOS" in problemas(CRIANZAPP_HOSTS_PERMITIDOS=hosts)
+
+
+def test_hosts_permitidos_se_normalizan():
+    config = cargar_configuracion(variables(CRIANZAPP_HOSTS_PERMITIDOS=" CrianzApp.Example , staging.example "))
+
+    assert config.hosts_permitidos == ("crianzapp.example", "staging.example")

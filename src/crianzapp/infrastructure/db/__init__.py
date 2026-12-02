@@ -12,8 +12,10 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import cast
 
+from alembic.script import ScriptDirectory
 from flask import Flask, current_app, g
 from sqlalchemy import Engine, MetaData, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -22,6 +24,8 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from crianzapp.presentation.salud import agregar_comprobacion
 
 CLAVE_EXTENSION = "crianzapp.base_de_datos"
+# Migraciones del repositorio (o de /app en la imagen): src/crianzapp/infrastructure/db → raíz.
+DIRECTORIO_MIGRACIONES = Path(__file__).resolve().parents[4] / "migrations"
 _CLAVE_SESION = "crianzapp_sesion_bd"
 
 # Tiempos de espera (segundos o milisegundos, según el parámetro de PostgreSQL).
@@ -65,10 +69,20 @@ def crear_motor(url: str) -> Engine:
     )
 
 
+def revision_esperada(directorio: Path = DIRECTORIO_MIGRACIONES) -> str | None:
+    """La última migración del código: la que el esquema debe tener para que la app funcione."""
+    try:
+        return ScriptDirectory(str(directorio)).get_current_head()
+    except Exception:
+        log.exception("No se encontraron las migraciones en %s", directorio)
+        return None
+
+
 class BaseDeDatos:
-    def __init__(self, motor: Engine) -> None:
+    def __init__(self, motor: Engine, revision: str | None = None) -> None:
         self.motor = motor
         self.fabrica_sesiones = sessionmaker(motor, expire_on_commit=False)
+        self.revision = revision
 
     def comprobar(self) -> bool:
         """True si PostgreSQL responde a una consulta técnica inocua."""
@@ -81,12 +95,29 @@ class BaseDeDatos:
             return False
         return True
 
+    def comprobar_esquema(self) -> bool:
+        """True si la base tiene aplicada la última migración del código."""
+        if self.revision is None:
+            return False
+        try:
+            with self.motor.connect() as conexion:
+                aplicada = conexion.execute(text("SELECT version_num FROM alembic_version")).scalar_one_or_none()
+        except SQLAlchemyError as error:
+            log.warning("No se pudo leer la versión del esquema (%s)", type(error).__name__)
+            return False
+        if aplicada != self.revision:
+            log.warning("El esquema está en %s y el código espera %s", aplicada, self.revision)
+            return False
+        return True
+
 
 def registrar(app: Flask, url: str) -> BaseDeDatos:
-    base = BaseDeDatos(crear_motor(url))
+    base = BaseDeDatos(crear_motor(url), revision_esperada())
     app.extensions[CLAVE_EXTENSION] = base
     app.teardown_appcontext(_cerrar_sesion)
     agregar_comprobacion(app, "base_de_datos", base.comprobar)
+    # La app no arranca a servir con un esquema viejo o sin migrar (p. ej. migraciones pendientes).
+    agregar_comprobacion(app, "esquema", base.comprobar_esquema)
     return base
 
 

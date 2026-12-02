@@ -22,9 +22,13 @@ REVOKE ALL ON SCHEMA public FROM PUBLIC;
 ALTER SCHEMA public OWNER TO crianzapp_migraciones;
 GRANT USAGE ON SCHEMA public TO crianzapp_app;
 
--- Todo lo que creen las migraciones queda disponible para la app, sin permisos de esquema.
-ALTER DEFAULT PRIVILEGES FOR ROLE crianzapp_migraciones IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO crianzapp_app;
+-- Sin permisos por defecto sobre tablas: cada migración concede, tabla por tabla, solo lo
+-- que la app necesita (una tabla de auditoría, por ejemplo, solo INSERT y SELECT). Así
+-- alembic_version y cualquier tabla técnica nueva nacen sin permisos para la app.
+-- Ver docs/seguridad/permisos-bd.md.
+--
+-- Secuencias sí: USAGE permite que la app genere identificadores al insertar, sin poder
+-- reiniciarlas ni cambiarlas (eso exigiría UPDATE o ser dueño).
 ALTER DEFAULT PRIVILEGES FOR ROLE crianzapp_migraciones IN SCHEMA public
   GRANT USAGE, SELECT ON SEQUENCES TO crianzapp_app;
 SQL
