@@ -35,6 +35,13 @@
           {% for endpoint, texto, url in navegacion %}
           <li><a href="{{ url }}"{% if endpoint == endpoint_actual %} aria-current="page"{% endif %}>{{ texto }}</a></li>
           {% endfor %}
+          {#- Cuenta: «Mi cuenta» con sesión, «Ingresar» sin ella; solo si la pantalla existe (S3). -#}
+          {%- set con_sesion = current_user is defined and current_user.is_authenticated %}
+          {%- set cuenta = ("identidad.inicio", "Mi cuenta") if con_sesion else ("identidad.login", "Ingresar") %}
+          {%- set url_cuenta = url_si_existe(cuenta[0]) %}
+          {% if url_cuenta %}
+          <li><a href="{{ url_cuenta }}"{% if cuenta[0] == endpoint_actual %} aria-current="page"{% endif %}>{{ cuenta[1] }}</a></li>
+          {% endif %}
         </ul>
       </nav>
       {% endif %}

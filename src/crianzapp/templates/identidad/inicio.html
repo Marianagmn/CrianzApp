@@ -1,0 +1,42 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import campo, resumen_errores %}
+{% from "componentes/estados.html" import mensaje %}
+{% block titulo %}Mi cuenta{% endblock %}
+{% block contenido %}
+<h1>Mi cuenta</h1>
+
+{%- set aceptadas = choices | selectattr("accepted") | list %}
+{%- set servicio = choices | selectattr("purpose", "equalto", "service") | selectattr("accepted") | list %}
+<section aria-labelledby="titulo-consentimientos">
+  <h2 id="titulo-consentimientos">Tus consentimientos</h2>
+  {% if not servicio %}
+  {{ mensaje("aviso", "Para empezar el programa, revisa y acepta el uso del servicio.", titulo="Falta un paso") }}
+  {% endif %}
+  <p>Aceptaste {{ aceptadas | length }} de {{ choices | length }} finalidades. Puedes cambiarlas cuando quieras.</p>
+  <p><a class="boton boton--secundario" href="{{ url_for('identidad.consentimientos') }}">Revisar mis consentimientos</a></p>
+</section>
+
+<section aria-labelledby="titulo-clave" class="formulario">
+  <h2 id="titulo-clave">Cambiar la contraseña</h2>
+  <form data-api="/api/v1/auth/password" novalidate
+        data-exito="{{ url_si_existe('identidad.login') or '/' }}"
+        data-error401="La contraseña actual no es correcta.">
+    {{ resumen_errores() }}
+    <p>Al cambiarla se cierran todas tus sesiones y tendrás que ingresar de nuevo.</p>
+    {{ campo("current_password", "Contraseña actual", tipo="password", autocomplete="current-password", maximo=128) }}
+    {{ campo("password", "Contraseña nueva", tipo="password", autocomplete="new-password", minimo=15, maximo=128,
+             ayuda="Al menos 15 caracteres.") }}
+    {{ campo("confirmacion", "Repite la contraseña nueva", tipo="password", autocomplete="new-password", enviar=False) }}
+    <div class="acciones"><button class="boton" type="submit">Cambiar contraseña</button></div>
+  </form>
+</section>
+
+<section aria-labelledby="titulo-salir">
+  <h2 id="titulo-salir">Cerrar sesión</h2>
+  <p>Si usas un equipo compartido, cierra la sesión al terminar.</p>
+  <form data-api="/api/v1/auth/logout" data-exito="{{ url_si_existe('publico.inicio') or '/' }}" novalidate>
+    {{ resumen_errores() }}
+    <button class="boton boton--secundario" type="submit">Cerrar sesión</button>
+  </form>
+</section>
+{% endblock %}
