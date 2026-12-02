@@ -1,0 +1,13 @@
+{#- Avatar generado (modo anónimo): forma y tono de la paleta de datos; decorativo (aria-hidden). -#}
+{% macro dibujo(a) -%}
+<svg class="avatar avatar--tono-{{ a.tono }}" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+  <rect class="avatar__fondo" width="40" height="40" rx="20"/>
+  <g transform="rotate({{ a.rotacion }} 20 20)">
+  {% if a.forma == "circulo" %}<circle class="avatar__forma" cx="20" cy="20" r="9"/>
+  {% elif a.forma == "cuadrado" %}<rect class="avatar__forma" x="12" y="12" width="16" height="16" rx="2"/>
+  {% elif a.forma == "triangulo" %}<path class="avatar__forma" d="M20 10 L30 28 L10 28 Z"/>
+  {% else %}<path class="avatar__forma" d="M20 9 L31 20 L20 31 L9 20 Z"/>{% endif %}
+  </g>
+  {% for x, y in a.puntos %}<circle class="avatar__punto" cx="{{ x }}" cy="{{ y }}" r="1.6"/>{% endfor %}
+</svg>
+{%- endmacro %}
