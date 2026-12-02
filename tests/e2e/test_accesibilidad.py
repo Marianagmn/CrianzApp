@@ -39,6 +39,10 @@ PAGINAS = [
     "/_instrumento/nps",
     # Simulador (S11)
     "/_practicar/correccion-golpe-hermano",
+    # Gimnasio (S12)
+    "/_gimnasio/reto/nc01",
+    "/_gimnasio/reto/vf02",
+    "/_gimnasio/progreso",
 ]
 TEMAS = ["light", "dark"]
 

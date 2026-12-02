@@ -1,0 +1,11 @@
+{% extends "identidad/_base.html" %}
+{% import "gimnasio/_insignias.html" as ins %}
+{% block titulo %}Tu progreso{% endblock %}
+{% block contenido %}
+<h1>Tu progreso</h1>
+<p>Las insignias celebran tu práctica. No hay ranking: nadie más ve tu progreso.</p>
+<ul class="insignias">
+  {% for i in insignias %}{{ ins.insignia(i, i.codigo in obtenidas, avances.get(i.codigo, 0)) }}{% endfor %}
+</ul>
+{% if url_si_existe('gimnasio.reto') %}<p><a class="boton" href="{{ url_si_existe('gimnasio.reto') }}">Hacer el reto de hoy</a></p>{% endif %}
+{% endblock %}

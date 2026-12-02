@@ -17,7 +17,9 @@ def test_base_css_no_tiene_colores_escritos_a_mano():
 
 def test_toda_variable_usada_existe_en_tokens():
     usadas = set(re.findall(r"var\((--[a-z0-9-]+)\)", SIN_COMENTARIOS))
-    definidas = set(re.findall(r"(--[a-z0-9-]+):", TOKENS))
+    # Tokens del sistema y variables locales de componente declaradas en base.css (p. ej. --insignia-color),
+    # que a su vez solo pueden tomar valores de tokens (lo verifica la prueba de colores escritos a mano).
+    definidas = set(re.findall(r"(--[a-z0-9-]+):", TOKENS)) | set(re.findall(r"(--[a-z0-9-]+):", SIN_COMENTARIOS))
 
     assert usadas
     assert usadas <= definidas, usadas - definidas

@@ -928,6 +928,75 @@ form[aria-busy="true"] {
   margin-top: var(--espacio-2);
 }
 
+/* ---------- Gimnasio e insignias (S12) ---------- */
+
+.reto__texto {
+  font-size: var(--fuente-tamano-lg);
+}
+
+.reto__veredicto {
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+.insignias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--espacio-4);
+  padding: 0;
+  list-style: none;
+}
+
+.insignia {
+  display: flex;
+  gap: var(--espacio-3);
+  align-items: flex-start;
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+}
+
+.insignia__dibujo {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+}
+
+.insignia__aro {
+  fill: var(--color-superficie);
+  stroke: var(--insignia-color);
+  stroke-width: 4;
+}
+
+.insignia__forma {
+  fill: var(--insignia-color);
+}
+
+.insignia--bloqueada .insignia__aro {
+  stroke-dasharray: 6 4;
+}
+
+.insignia--bloqueada .insignia__forma {
+  fill: none;
+  stroke: var(--insignia-color);
+  stroke-width: 3;
+}
+
+.insignia--conexion { --insignia-color: var(--color-principio-conexion); }
+.insignia--empoderamiento { --insignia-color: var(--color-principio-empoderamiento); }
+.insignia--correccion { --insignia-color: var(--color-principio-correccion); }
+.insignia--general { --insignia-color: var(--color-primario); }
+
+.insignia__nombre,
+.insignia__estado {
+  margin: 0;
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+.insignia__avance {
+  width: 100%;
+  accent-color: var(--insignia-color);
+}
+
 /* ---------- Consentimiento por capas ---------- */
 
 .eleccion {

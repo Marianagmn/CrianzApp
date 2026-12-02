@@ -133,6 +133,33 @@ def servidor():
         escenario = next(e for e in escenarios if e.id == id_)
         return render_template("simulador/practica.html", escenario=escenario, maximo=500, borrador=borrador)
 
+    # Gimnasio (S12): reto y progreso con datos de ejemplo; la API se intercepta.
+    @app.get("/_gimnasio/reto/<id_>")
+    def gimnasio_reto(id_):
+        from crianzapp.domain.gimnasio.banco import cargar as cargar_banco
+        from crianzapp.domain.gimnasio.banco import para_el_cliente
+
+        banco = cargar_banco()
+        return render_template(
+            "gimnasio/reto.html",
+            item=para_el_cliente(banco.item(id_)),
+            necesidades=banco.necesidades,
+            api="/api/v1/gimnasio/respuestas",
+            borrador=banco.borrador,
+        )
+
+    @app.get("/_gimnasio/progreso")
+    def gimnasio_progreso():
+        from crianzapp.domain.gimnasio.banco import cargar as cargar_banco
+
+        banco = cargar_banco()
+        return render_template(
+            "gimnasio/progreso.html",
+            insignias=banco.insignias,
+            obtenidas={"primer-paso"},
+            avances={"guardian-conexion": 3, "maestro-regulacion": 1},
+        )
+
     # Biblioteca sin sesión ni base: el primer módulo de ejemplo (tiene infografía) y el índice.
     @app.get("/_modulo")
     def modulo():
