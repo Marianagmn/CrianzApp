@@ -47,7 +47,7 @@ flowchart TB
   subgraph compose[compose.yaml]
     db[(db<br/>postgres:16 por digest)]
     mig[migraciones<br/>alembic upgrade head<br/>rol dueño del esquema]
-    app[app<br/>gunicorn · 2 workers<br/>usuario no root · FS de solo lectura<br/>rol crianzapp_app]
+    app[app<br/>gunicorn · 1 proceso × 4 hilos<br/>usuario no root · FS de solo lectura<br/>rol crianzapp_app]
   end
   mig -->|antes de app| db
   app --> db
