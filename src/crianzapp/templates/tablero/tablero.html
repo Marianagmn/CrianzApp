@@ -35,6 +35,16 @@
   {{ g.barras(estres, "Estrés en el último check-in (SUP-03)", "grafica-estres", nota="Personas por banda. Alto = 4 o 5 en la escala de 1 a 5.") }}
 </section>
 
+<section aria-labelledby="titulo-ia">
+  <h2 id="titulo-ia">Asistente de IA (RC-22)</h2>
+  <dl class="tablero__cifras">
+    <div class="tablero__cifra"><dt>Consultas al asistente</dt><dd>{{ motor.turnos }}</dd></div>
+    <div class="tablero__cifra"><dt>Escalamiento a una persona (RC-22.2)</dt><dd>{{ motor.escalamiento_pct | porcentaje }}</dd></div>
+    <div class="tablero__cifra"><dt>Resueltas por la IA (RC-22.3)</dt><dd>{{ motor.autonomia_pct | porcentaje }}</dd></div>
+  </dl>
+  {{ g.barras(principios, "Consultas por principio TBRI (RC-22.1)", "grafica-principios", nota="Solo se guarda la etiqueta del principio, nunca el texto de la consulta.") }}
+</section>
+
 <section aria-labelledby="titulo-individual">
   <h2 id="titulo-individual">Vista individual</h2>
   {{ g.calor(calor, "grafica-calor") }}

@@ -108,6 +108,8 @@ def servidor():
             estres=graficas.barras(metricas.distribucion_estres(datos)),
             calor=graficas.calor(metricas.mapa_de_calor(datos, corte)),
             k=metricas.K_MINIMO,
+            motor=(motor := metricas.motor_ia(datos)),
+            principios=graficas.barras(motor.por_principio),
         )
 
     # Biblioteca sin sesión ni base: el primer módulo de ejemplo (tiene infografía) y el índice.

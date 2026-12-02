@@ -99,3 +99,27 @@ def test_geometria_de_las_graficas():
     for serie in linea["series"]:
         assert all(linea["x0"] <= p.x <= linea["x1"] for p in serie["puntos"])
     assert any(f["texto"] == "Oculto: menos de 5 personas" and f["largo"] == 0 for f in barras["filas"])
+
+
+def test_motor_ia_escalamiento_y_autonomia_a_mano():
+    def turno(modo, principio, abstencion=False, escalado=False):
+        return m.TurnoIA("P-0001", datetime(2027, 1, 5), modo, principio, abstencion, escalado)
+
+    turnos = (
+        [turno("agent", "conexion")] * 6
+        + [turno("no_evidence", None, abstencion=True)] * 2
+        + [turno("safety", None, escalado=True)]
+        + [turno("agent", "correccion", escalado=True)]
+        + [turno("no_llm", None)] * 5
+    )
+
+    motor = m.motor_ia(_datos(PERSONAS, [], turnos=tuple(turnos)))
+
+    assert motor.turnos == 10  # no_llm no cuenta
+    assert motor.escalamiento_pct == 20.0
+    assert motor.autonomia_pct == 60.0
+    assert [(b.etiqueta, b.cuenta) for b in motor.por_principio] == [
+        ("Conexión", 6),
+        ("Empoderamiento", 0),
+        ("Corrección", None),
+    ]

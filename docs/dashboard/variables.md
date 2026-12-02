@@ -19,6 +19,9 @@
 | RC-20.1 Asistencia sincrónica | `resumen.asistencia_pct`: asistencias ÷ (personas × sesiones programadas) | Cifra destacada | Facilitador de la cohorte |
 | Estrés (SUP-03) | `distribucion_estres`: último check-in de cada persona, en tres bandas | Barras | Facilitador de la cohorte (agregado) |
 | Actividad individual (RF-15) | `mapa_de_calor`: eventos activos por seudónimo y día, últimos 28 días | Mapa de calor de un tono, 5 niveles | **Solo el facilitador asignado**, con auditoría de cada acceso (Julián) |
+| RC-22.1 Consultas por principio | `motor_ia.por_principio`: turnos con etiqueta por principio | Barras | Facilitador de la cohorte (agregado) |
+| RC-22.2 Escalamiento | `motor_ia.escalamiento_pct`: turnos escalados ÷ turnos con modelo | Cifra destacada | Facilitador de la cohorte (agregado) |
+| RC-22.3 Autonomía de la IA | `motor_ia.autonomia_pct`: turnos `agent` sin abstención ni escalado ÷ turnos con modelo | Cifra destacada | Facilitador de la cohorte (agregado) |
 | RC-19.4 Boosters | — | — | Fase 4 |
 | RC-20.2 Retención | Semanas seguidas activas (derivada de RC-19.2) | Pendiente | — |
 
@@ -51,7 +54,7 @@ Siguen la guía de visualización del proyecto.
 - `tests/tablero/test_metricas.py`: cálculo a mano, supresión, bandas, embudo, mapa de calor y geometría.
 - `tests/e2e/test_tablero.py`:
   - ninguna etiqueta del SVG se tapa con otra, en claro y oscuro;
-  - 4 gráficas y 4 tablas;
+  - 5 gráficas y 5 tablas;
   - una forma de marcador por serie.
   - Con `CRIANZAPP_CAPTURAS=<carpeta>` guarda capturas para revisarlas a ojo.
 - Además, axe (WCAG 2.2 AA) corre sobre `/_tablero`. La prueba de accesibilidad ahora falla si una página responde 500; antes, axe habría revisado la página de error sin avisar.

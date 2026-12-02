@@ -7,10 +7,11 @@ muestra siempre el aviso «Datos sintéticos».
 
 from __future__ import annotations
 
+import random
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, time, timedelta
 
-from crianzapp.application.dashboard.metricas import DatosCohorte, Evento
+from crianzapp.application.dashboard.metricas import DatosCohorte, Evento, TurnoIA
 from crianzapp.sinteticos.generador import DatosSinteticos, generar
 
 MODULOS_EN_RUTA = 12  # uno por semana del programa (supuesto de la ruta, revisable con la investigadora)
@@ -49,7 +50,31 @@ class TableroSintetico:
             sesiones_programadas=len(sesiones),
             asistencias=dict(asistencias),
             modulos_en_ruta=MODULOS_EN_RUTA,
+            turnos=self._turnos(participantes, info.inicio, hasta),
         )
+
+    @staticmethod
+    def _turnos(participantes: tuple[str, ...], inicio: date, hasta: date) -> tuple[TurnoIA, ...]:
+        """Turnos sintéticos del chat: ~2 por persona y semana; 70 % respondidos, 20 % abstención, 3 % escalados."""
+        azar = random.Random(f"turnos-{inicio}")  # noqa: S311  # nosec B311
+        turnos = []
+        for dia in range((hasta - inicio).days + 1):
+            fecha = inicio + timedelta(days=dia)
+            for participante in participantes:
+                if azar.random() > 2 / 7:
+                    continue
+                sorteo = azar.random()
+                modo, abstencion, escalado = (
+                    ("safety", False, True)
+                    if sorteo < 0.03
+                    else ("no_evidence", True, False)
+                    if sorteo < 0.23
+                    else ("agent", False, azar.random() < 0.05)
+                )
+                principio = azar.choices(["conexion", "empoderamiento", "correccion", None], (4, 3, 4, 1))[0]
+                momento = datetime.combine(fecha, time(20))
+                turnos.append(TurnoIA(participante, momento, modo, principio, abstencion, escalado))
+        return tuple(turnos)
 
     def ultima_fecha(self) -> date:
         return max(e.momento.date() for e in self._datos.eventos)

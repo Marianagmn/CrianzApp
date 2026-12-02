@@ -52,5 +52,5 @@ def test_cada_grafica_tiene_su_tabla_y_no_depende_solo_del_color(navegador, serv
     }
     pagina.close()
 
-    assert figuras == tablas == 4
+    assert figuras == tablas == 5
     assert formas == {"circle", "rect"}  # cada serie con su forma, además del color y la leyenda

@@ -29,6 +29,18 @@ class Evento:
 
 
 @dataclass(frozen=True)
+class TurnoIA:
+    """Un AssistantTurn sin texto (ADR-005): lo único que el tablero ve del chat."""
+
+    participante: str
+    momento: datetime
+    modo: str  # agent | no_evidence | safety | no_llm
+    principio: str | None
+    abstencion: bool
+    escalado: bool
+
+
+@dataclass(frozen=True)
 class DatosCohorte:
     cohorte: str
     inicio: date
@@ -38,6 +50,7 @@ class DatosCohorte:
     sesiones_programadas: int = 0
     asistencias: Mapping[str, int] = field(default_factory=dict)  # participante -> sesiones asistidas
     modulos_en_ruta: int = 0
+    turnos: tuple[TurnoIA, ...] = ()
 
 
 class FuenteTablero(Protocol):
@@ -198,3 +211,35 @@ def resumen(datos: DatosCohorte, k: int = K_MINIMO) -> Resumen:
 
 def eventos_de(registros: Iterable[tuple[str, str, datetime, int | None]]) -> tuple[Evento, ...]:
     return tuple(Evento(*r) for r in registros)
+
+
+@dataclass(frozen=True)
+class MotorIA:
+    turnos: int
+    por_principio: tuple[Barra, ...]  # RC-22.1
+    escalamiento_pct: float | None  # RC-22.2 (solo turnos del chat; los check-ins se suman con SafetySignal, S9)
+    autonomia_pct: float | None  # RC-22.3
+
+
+NOMBRES_PRINCIPIO = (("conexion", "Conexión"), ("empoderamiento", "Empoderamiento"), ("correccion", "Corrección"))
+
+
+def motor_ia(datos: DatosCohorte, k: int = K_MINIMO) -> MotorIA:
+    """RC-22: consultas por principio, tasa de escalamiento y autonomía de la IA.
+
+    Autonomía = turnos respondidos por el agente sin abstención ni escalado ÷ turnos con modelo
+    (se excluye `no_llm`). Si la cohorte tiene menos de k personas, todo se oculta.
+    """
+    validos = [t for t in datos.turnos if t.modo != "no_llm"]
+    principios = Counter(t.principio for t in validos if t.principio)
+    if len(datos.participantes) < k or not validos:
+        ocultas = tuple(Barra(nombre, None) for _, nombre in NOMBRES_PRINCIPIO)
+        return MotorIA(len(validos) if len(datos.participantes) >= k else 0, ocultas, None, None)
+    escalados = sum(t.escalado for t in validos)
+    autonomos = sum(t.modo == "agent" and not t.abstencion and not t.escalado for t in validos)
+    return MotorIA(
+        turnos=len(validos),
+        por_principio=tuple(Barra(nombre, suprimir(principios[clave], k)) for clave, nombre in NOMBRES_PRINCIPIO),
+        escalamiento_pct=round(100 * escalados / len(validos), 1),
+        autonomia_pct=round(100 * autonomos / len(validos), 1),
+    )

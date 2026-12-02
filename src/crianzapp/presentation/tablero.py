@@ -48,6 +48,8 @@ def registrar(app: Flask, fuente: FuenteTablero, hasta: date | None = None, sint
                 embudo=graficas.barras(metricas.embudo_completitud(datos)),
                 estres=graficas.barras(metricas.distribucion_estres(datos)),
                 calor=graficas.calor(metricas.mapa_de_calor(datos, corte)),
+                motor=(motor := metricas.motor_ia(datos)),
+                principios=graficas.barras(motor.por_principio),
                 k=metricas.K_MINIMO,
             )
         )

@@ -18,7 +18,7 @@
 | **RC-20.1** Asistencia sincrónica | Sesiones con asistencia marcada | Sesiones programadas de la cohorte hasta la fecha | Acumulado | Registro del facilitador (SUP-07, Julián, S8) | Catálogo listo (0005) |
 | **RC-20.2** Retención longitudinal | Semanas seguidas con al menos un día activo, desde la semana 1 | — | Hasta el postest | Derivada de RC-19.2a | Pendiente de RC-19.2a |
 | **RC-22.1** Consultas por principio | Turnos con `principle` = P | Turnos con principio | Semana | `assistant_turn` (S6–S7) | **Calculable** |
-| **RC-22.2** Tasa de escalamiento | Turnos con `escalated` + check-ins que disparan alerta (SUP-03) | Turnos + check-ins | Semana | `assistant_turn`, `SafetySignal` (S9) | Parcial |
+| **RC-22.2** Tasa de escalamiento | Turnos con `escalated` + check-ins que disparan alerta (SUP-03) | Turnos + check-ins | Semana | `assistant_turn`, `SafetySignal` (S9) | Calculable para el chat (tablero); los check-ins se suman con la señal de Julián |
 | **RC-22.3** Autonomía de la IA | Turnos `mode = agent` sin abstención ni escalado | Turnos con mode ≠ `no_llm` | Semana | `assistant_turn` | **Calculable** |
 
 ## 2. Casos borde
