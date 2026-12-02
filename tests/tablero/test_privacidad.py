@@ -6,7 +6,7 @@ import pytest
 
 from crianzapp.application.dashboard.metricas import DatosCohorte, Evento, TurnoIA
 from crianzapp.application.dashboard.privacidad import informe
-from crianzapp.presentation.tablero_estudio import _celda
+from crianzapp.presentation.csv_seguro import celda
 
 AHORA = datetime(2026, 11, 9, tzinfo=UTC)
 
@@ -42,4 +42,4 @@ def test_la_semana_solo_publica_si_hay_apoyo_en_ambos_lados():
 
 @pytest.mark.parametrize("valor", ["=dato", " +dato", "@dato", "-dato", "\tdato", "\rdato", "\ndato"])
 def test_csv_neutraliza_celdas_activas(valor):
-    assert _celda(valor) == "'" + valor
+    assert celda(valor) == "'" + valor

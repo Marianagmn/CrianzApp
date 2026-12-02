@@ -26,7 +26,8 @@
 <section aria-labelledby="titulo-publicar" class="formulario" data-muro-publicar data-api="{{ api_publicar }}">
   <h2 id="titulo-publicar">Compartir</h2>
   {{ mensaje("info", "No escribas nombres, colegios, direcciones ni datos que permitan reconocer a nadie. Si algo te preocupa de la seguridad de un niño o una niña, usa las líneas 123 o 141.", titulo="Antes de publicar") }}
-  <form novalidate>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <fieldset class="campo">
       <legend class="campo__etiqueta">¿Qué quieres compartir?</legend>
       {% for clave, nombre in tipos.items() %}<label class="opcion"><input type="radio" name="tipo" value="{{ clave }}"{% if loop.first %} checked{% endif %}> {{ nombre }}</label>{% endfor %}

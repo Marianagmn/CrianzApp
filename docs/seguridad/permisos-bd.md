@@ -113,3 +113,10 @@ rol de mantenimiento. `dashboard_release` admite lectura e inserción.
 `study_attendance` admite lectura e inserción, con actualización acotada
 a la marca, su fecha y la cuenta que la anotó. Las funciones de consulta
 del tablero están revocadas de PUBLIC.
+
+## Instrumentos y permisos de exportación (0013)
+
+Solo mantenimiento puede publicar definiciones y programar ventanas.
+`crianzapp_app` lee ambas tablas, lee e inserta `instrument_response`
+y `research_export`, y solo actualiza `revoked_at` del permiso de exportación.
+El rol no lee directamente el vínculo privado de identidad.

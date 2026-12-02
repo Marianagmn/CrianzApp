@@ -138,6 +138,29 @@ paths:
       responses:
         '204': {description: Caracterización guardada}
         default: {$ref: '#/components/responses/Error'}
+  /team/signals/{senal}/transition:
+    post:
+      operationId: actualizarSenal
+      description: Acción auditada del facilitador asignado sobre una señal del entorno de pruebas.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: senal, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accion]
+              properties:
+                accion: {type: string, enum: [asignar, atender, cerrar]}
+      responses:
+        '204': {description: Acción aplicada o repetida}
+        '404': {description: Señal fuera de alcance}
+        '409': {description: Transición inválida}
+        default: {$ref: '#/components/responses/Error'}
   /team/attendance:
     post:
       operationId: registrarAsistencia
@@ -162,6 +185,72 @@ paths:
         '204': {description: Asistencia registrada}
         '404': {description: Sesión o participante fuera del alcance}
         '409': {description: Corte de publicación cerrado}
+        default: {$ref: '#/components/responses/Error'}
+  /instrumentos/{codigo}/respuestas:
+    post:
+      operationId: guardarInstrumento
+      description: Cuestionario programado. Requiere consentimiento de investigación y de servicio.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: codigo, in: path, required: true, schema: {type: string}}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version, respuestas]
+              properties:
+                version: {type: string}
+                respuestas: {type: object, additionalProperties: {type: integer}}
+      responses:
+        '200': {description: Reintento idempotente}
+        '201': {description: Respuestas guardadas y puntuadas}
+        '409': {description: Fuera de ventana, versión distinta o respuesta previa}
+        default: {$ref: '#/components/responses/Error'}
+  /research/exports:
+    post:
+      operationId: crearExportacionInstrumentos
+      description: Crea un permiso de descarga de 15 minutos para la investigadora del estudio sintético.
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [estudio]
+              properties:
+                estudio: {type: string, format: uuid}
+      responses:
+        '201': {description: Permiso creado con su enlace y expiración}
+        default: {$ref: '#/components/responses/Error'}
+  /research/exports/{permiso}:
+    get:
+      operationId: descargarInstrumentos
+      security: [{Session: []}]
+      parameters:
+        - {name: permiso, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: CSV seudonimizado para el estudio
+          content:
+            text/csv: {schema: {type: string}}
+        '404': {description: Permiso ausente, fuera de alcance, vencido o revocado}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: revocarExportacionInstrumentos
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: permiso, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: Permiso revocado}
         default: {$ref: '#/components/responses/Error'}
   /checkins:
     post:

@@ -43,6 +43,7 @@ from crianzapp.infrastructure.db.editorial import EditorialPostgres, recurso_pub
 from crianzapp.infrastructure.db.estudio import EstudioPostgres, OperadorGrants
 from crianzapp.infrastructure.db.identidad import IdentidadPostgres
 from crianzapp.infrastructure.db.programa import CatalogoProgramaPostgres
+from crianzapp.infrastructure.db.senales import SenalesPostgres
 from crianzapp.infrastructure.esquema_onboarding import cargar_esquema
 from crianzapp.presentation import registrar as registrar_presentacion
 from crianzapp.presentation.asistente import registrar as registrar_asistente
@@ -54,6 +55,7 @@ from crianzapp.presentation.editorial import registrar as registrar_editorial
 from crianzapp.presentation.fase4 import FuenteMuro, registrar_booster, registrar_muro
 from crianzapp.presentation.salud import registrar as registrar_salud
 from crianzapp.presentation.seguridad import registrar as registrar_seguridad
+from crianzapp.presentation.senales import registrar as registrar_senales
 from crianzapp.presentation.trazabilidad import registrar as registrar_trazabilidad
 from crianzapp.presentation.trazabilidad import request_id
 
@@ -118,8 +120,9 @@ def create_app(
         return UUID(request_id()) if has_request_context() else uuid4()
 
     synthetic = configuracion.entorno is Entorno.PRUEBAS
+    senales = SenalesPostgres(base.motor, synthetic) if synthetic else None
     actividad = (
-        ActividadPostgres(base.motor, synthetic, configuracion.secret_key)
+        ActividadPostgres(base.motor, synthetic, configuracion.secret_key, senales.evaluar_estres if senales else None)
         if configuracion.entorno in (Entorno.DESARROLLO, Entorno.PRUEBAS)
         else None
     )
@@ -160,6 +163,17 @@ def create_app(
     )
     if actividad is not None:
         registrar_checkins(app, actividad)
+    if senales is not None:
+        registrar_senales(app, senales)
+        from crianzapp.infrastructure.db.exportacion import ExportacionesPostgres
+        from crianzapp.infrastructure.db.instrumentos import InstrumentosPostgres
+        from crianzapp.presentation.instrumentos import registrar as registrar_instrumentos
+
+        registrar_instrumentos(
+            app,
+            InstrumentosPostgres(base.motor, synthetic),
+            ExportacionesPostgres(base.motor, synthetic, configuracion.secret_key),
+        )
     registrar_editorial(app, Editorial(EditorialPostgres(base.motor), almacen, vision), almacen, recurso_de)
     # Sin asistente inyectado, el chat se muestra como no disponible (ADR-010): se habilita
     # cuando estén los controles de Julián (rate limit, cuota, redacción, lista blanca).
@@ -182,6 +196,7 @@ def create_app(
             recomendador=RecomendadorLexico(repositorio),
             clasificador=ClasificadorCentroides.desde_archivo(),
             vistos=vistos,
+            senales=senales,
         )
 
     def sesion_vigente(sesion: SesionAutorizada) -> bool:
@@ -219,9 +234,8 @@ def create_app(
 # entrada de aquí, con pruebas, en el mismo PR.
 PENDIENTES_DE_CONTROLES: Final = {
     "asistente": (
-        "S9: EmisorSenales con SafetySignal (sin él, una señal de riesgo del chat no llega a nadie) y "
-        "aprobaciones: corpus (SUP-20), ADR-010, protocolo (SUP-18) y claves rotadas; los controles de S6 "
-        "están en infrastructure/salida.construir_asistente_seguro"
+        "S9: validar el escalamiento y confirmar un equipo de atención, junto con las aprobaciones de "
+        "corpus (SUP-20), ADR-010, protocolo (SUP-18) y claves rotadas"
     ),
     "tablero": "la validación del corte agregado, la autorización del piloto y el aval institucional",
     "simulador": "S11: red-team, límite de memoria y atomicidad del estado por sesión",

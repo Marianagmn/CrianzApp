@@ -1,6 +1,6 @@
 # Seguridad del asistente (S6)
 
-- **Estado:** controles implementados y probados con dobles; **el asistente real sigue apagado**. `create_app` lo rechaza en staging y producción (`PENDIENTES_DE_CONTROLES`) hasta tener `SafetySignal` (S9) y las aprobaciones: corpus (SUP-20), ADR-010, protocolo (SUP-18) y claves de Groq y Tavily rotadas. Durante S6 no se hizo ninguna llamada real a Groq ni a Tavily.
+- **Estado:** controles implementados y probados con dobles; **el asistente real sigue apagado**. `create_app` lo rechaza en staging y producción (`PENDIENTES_DE_CONTROLES`) hasta validar el funcionamiento con `SafetySignal` (S9) y reunir las aprobaciones: corpus (SUP-20), ADR-010, protocolo (SUP-18) y claves de Groq y Tavily rotadas. Durante S6 no se hizo ninguna llamada real a Groq ni a Tavily.
 - **Composición segura:** `infrastructure/salida.construir_asistente_seguro` arma el agente de Mariana con todos los controles. Hoy no la usa ningún entorno.
 
 ## 1. Controles

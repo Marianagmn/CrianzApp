@@ -1,13 +1,11 @@
 """Tablero PostgreSQL para el equipo, con el mismo corte en HTML y CSV."""
 
-import csv
 from collections.abc import Iterable, Iterator
 from functools import partial
-from io import StringIO
 from typing import Any
 from uuid import UUID
 
-from flask import Blueprint, Flask, Response, abort, make_response, render_template, request
+from flask import Blueprint, Flask, abort, make_response, render_template, request
 from flask.typing import ResponseReturnValue
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -15,16 +13,8 @@ from crianzapp.application.dashboard import metricas as m
 from crianzapp.infrastructure.db.tablero import TableroPostgres, VistaTablero
 from crianzapp.presentation import graficas
 from crianzapp.presentation.auth import entrada, principal_sesion
+from crianzapp.presentation.csv_seguro import descargar_csv
 from crianzapp.presentation.trazabilidad import error_api, request_id
-
-
-def _celda(valor: object) -> str:
-    if valor is None:
-        return ""
-    texto = str(valor)
-    if texto.startswith(("\t", "\r", "\n")) or texto.lstrip().startswith(("=", "+", "-", "@")):
-        return "'" + texto
-    return texto
 
 
 def _filas(codigo: str, datos: dict[str, Any]) -> Iterator[Iterable[object]]:
@@ -87,18 +77,7 @@ def registrar(app: Flask, fuente: TableroPostgres) -> None:
         vista = _vista(exportar=True)
         if vista.informe is None:
             abort(404)
-        buffer = StringIO(newline="")
-        escritor = csv.writer(buffer, quoting=csv.QUOTE_ALL)
-        escritor.writerows(tuple(map(_celda, fila)) for fila in _filas(vista.codigo, vista.informe))
-        return Response(
-            buffer.getvalue(),
-            content_type="text/csv; charset=utf-8",
-            headers={
-                "Content-Disposition": "attachment; filename=tablero.csv",
-                "Cache-Control": "no-store",
-                "Referrer-Policy": "no-referrer",
-            },
-        )
+        return descargar_csv("tablero.csv", _filas(vista.codigo, vista.informe))
 
     @api.post("/attendance")
     def asistencia() -> ResponseReturnValue:

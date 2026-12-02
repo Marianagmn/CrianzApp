@@ -37,6 +37,9 @@ class OperadorPostgres:
         )
         return Inscripcion(UUID(str(fila.participant)), bool(fila.created))
 
+    def senales_inactividad(self, operador: UUID, estudio: UUID, request: UUID) -> int:
+        return int(self._uno("SELECT study_signal_inactivity(:op, :e, :r)", op=operador, e=estudio, r=request))
+
     def retirar(self, operador: UUID, participante: UUID, request: UUID) -> bool:
         return bool(self._uno("SELECT study_withdraw(:op, :p, :req)", op=operador, p=participante, req=request))
 

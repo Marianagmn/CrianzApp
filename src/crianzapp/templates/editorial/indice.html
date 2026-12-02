@@ -37,7 +37,8 @@ Quien escribe una versión no puede aprobarla.</p>
 {% if "content_editor" in roles|map(attribute="value")|list %}
 <section aria-labelledby="titulo-crear" class="formulario" data-zona-formulario>
   <h2 id="titulo-crear">Nuevo micro-módulo</h2>
-  <form data-editorial-crear novalidate>
+  <form method="post" data-editorial-crear novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     <div class="campo"><label class="campo__etiqueta" for="crear-slug">Identificador en la URL (minúsculas y guiones)</label>
       <input class="campo__entrada" id="crear-slug" name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80"></div>
