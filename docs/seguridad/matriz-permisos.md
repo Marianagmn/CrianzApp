@@ -77,3 +77,12 @@ participante, y una cuenta inscrita no puede recibir un grant de facilitador.
 
 Los agregados requieren el corte de publicación. Se revalidan el
 consentimiento y la pertenencia para cada persona incluida.
+
+## Señales (S9)
+
+`/equipo/senales` y `POST /api/v1/team/signals/{id}/transition` requieren
+facilitador asignado al participante, cohorte, consentimiento y sesión
+vigentes. La asignación y las transiciones se auditan. El tablero de
+cohorte, el rol técnico y el operador carecen de acceso a señales
+individuales. La tarea sintética de inactividad exige al operador un
+grant de estudio.

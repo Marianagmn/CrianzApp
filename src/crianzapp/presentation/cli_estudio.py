@@ -90,6 +90,17 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
         estado = "inscrita" if resultado.creada else "ya estaba inscrita"
         click.echo(f"Cuenta {estado}. Participante: {resultado.participant_id}")
 
+    @grupo.command("senales-inactividad")
+    @click.option("--estudio", required=True, type=click.UUID)
+    @operador_opcion
+    def senales_inactividad(estudio: UUID, operador: str) -> None:
+        """Crea señales de seguimiento sintéticas. Repetir la tarea conserva un registro por episodio."""
+        if entorno() is not Entorno.PRUEBAS:
+            raise click.ClickException("La tarea está habilitada en el entorno de pruebas.")
+        s = servicio()
+        creadas = ejecutar(lambda: s.senales_inactividad(s.cuenta(operador), estudio, uuid4()))
+        click.echo(f"Señales creadas: {creadas}.")
+
     @grupo.command("retirar")
     @click.argument("participante", type=click.UUID)
     @operador_opcion

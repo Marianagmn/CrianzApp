@@ -34,6 +34,12 @@ class Accion(StrEnum):
     DASHBOARD_INDIVIDUAL = "dashboard_individual"
     DASHBOARD_EXPORT = "dashboard_export"
     ATTENDANCE_MARK = "attendance_mark"
+    SAFETY_EMIT = "safety_emit"
+    SAFETY_READ = "safety_read"
+    SAFETY_TRANSITION = "safety_transition"
+    SAFETY_ASSIGN = "safety_assign"
+    SAFETY_ACKNOWLEDGE = "safety_acknowledge"
+    SAFETY_CLOSE = "safety_close"
 
 
 class Objeto(StrEnum):
@@ -45,6 +51,7 @@ class Objeto(StrEnum):
     CONTENT_VERSION = "content_version"
     CONTENT_ASSET = "content_asset"
     COHORT = "cohort"
+    SAFETY_SIGNAL = "safety_signal"
 
 
 class Motivo(StrEnum):

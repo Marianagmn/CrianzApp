@@ -13,6 +13,7 @@
 </form>
 
 {% if vista.asignados %}
+{% if url_si_existe('senales.cola') %}<p><a href="{{ url_for('senales.cola') }}">Cola de señales</a></p>{% endif %}
 <nav aria-label="Participantes asignados">
   <ul>
     {% for p in vista.asignados %}

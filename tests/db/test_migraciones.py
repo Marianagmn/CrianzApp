@@ -14,7 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
-CABEZA = "0011"
+CABEZA = "0012"
 
 
 def _motor(url):
@@ -186,6 +186,7 @@ def test_upgrade_desde_0004_de_s4_llega_a_la_cabeza(alembic, url_postgres):
 # Privilegios exactos de crianzapp_app en la cabeza (docs/seguridad/permisos-bd.md).
 # Una tabla nueva sin entrada aquí hace fallar la prueba: sus permisos se revisan a propósito.
 PRIVILEGIOS_APP = {
+    "safety_signal": {"SELECT", "INSERT"},
     "dashboard_admin_scope": {"SELECT"},
     "dashboard_release": {"SELECT", "INSERT"},
     "study_attendance": {"SELECT", "INSERT"},
@@ -217,6 +218,7 @@ PRIVILEGIOS_APP = {
 }
 # UPDATE solo por columna, nunca sobre la tabla completa.
 UPDATE_POR_COLUMNA = {
+    "safety_signal": {"assigned_to", "assigned_at", "acknowledged_at", "closed_at"},
     "study_attendance": {"attended", "marked_by", "marked_at"},
     "content_version": {
         "blocks",

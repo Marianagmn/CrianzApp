@@ -13,12 +13,14 @@ import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime
 from typing import Any, Protocol
 from uuid import UUID
 
 from crianzapp.application.assistant.puertos import AssistantPort
 from crianzapp.application.assistant.seguridad import redactar
 from crianzapp.application.content.recomendacion import Recomendador
+from crianzapp.application.escalamiento import CATEGORIAS_RIESGO, SenalNoDisponible, aviso_escalamiento
 
 MAX_CARACTERES_MENSAJE = 1000
 TTL_SEGUNDOS = 30 * 60  # inactividad: después de 30 minutos el historial se olvida
@@ -64,16 +66,13 @@ class ClasificadorPrincipio(Protocol):
     def clasificar(self, texto: str) -> str | None: ...
 
 
-CATEGORIAS_RIESGO = frozenset({"autolesion", "riesgo_adulto", "abuso"})
-
-
 class EmisorSenales(Protocol):
     """Puerto hacia la cola del facilitador (SafetySignal, RC-15, Julián S9).
 
     Recibe solo la cuenta, la categoría y el origen: **nunca** el texto del mensaje.
     """
 
-    def emitir(self, account: UUID, categoria: str, origen: str) -> None: ...
+    def emitir(self, account: UUID, categoria: str, origen: str) -> bool: ...
 
 
 class RegistroTurnos(Protocol):
@@ -175,10 +174,16 @@ class Chat:
         if turno.principio is None and self.clasificador is not None and turno.modo != "safety":
             # Sin fuentes citadas, el principio sale del clasificador; solo se guarda la etiqueta (RC-22.1).
             turno = replace(turno, principio=self.clasificador.clasificar(texto))
-        self.registro.registrar(account, turno)
+        aviso = resultado.get("notice")
         categoria = resultado.get("risk_category")
         if self.senales is not None and turno.modo == "safety" and categoria in CATEGORIAS_RIESGO:
-            self.senales.emitir(account, categoria, "chat")
+            try:
+                registrada = bool(self.senales.emitir(account, categoria, "chat"))
+            except SenalNoDisponible:
+                registrada = False
+            aviso = " ".join(filter(None, (aviso, aviso_escalamiento(registrada, datetime.now(UTC)))))
+            turno = replace(turno, escalado=registrada)
+        self.registro.registrar(account, turno)
         if resultado.get("mode") != "safety":  # un mensaje de riesgo no se reinyecta en el contexto
             self.historial.agregar(clave, redactar(texto)[0], redactar(respuesta)[0])
         fuentes = [
@@ -198,7 +203,7 @@ class Chat:
             respuesta,
             fuentes,
             str(resultado.get("mode")),
-            resultado.get("notice"),
+            aviso,
             tuple(recomendaciones),
         )
 

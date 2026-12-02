@@ -2,6 +2,7 @@
 
 import hmac
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from uuid import UUID
@@ -38,10 +39,17 @@ class Participacion:
 
 
 class ActividadPostgres:
-    def __init__(self, motor: Engine, synthetic: bool, secret: str) -> None:
+    def __init__(
+        self,
+        motor: Engine,
+        synthetic: bool,
+        secret: str,
+        evaluar_estres: Callable[[Connection, UUID, UUID, UUID], None] | None = None,
+    ) -> None:
         self.motor = motor
         self.synthetic = synthetic
         self.secret = secret.encode()
+        self.evaluar_estres = evaluar_estres
 
     def _participacion(self, conn: Connection, cuenta: UUID) -> Participacion | None:
         bloquear_catalogo(conn)
@@ -224,6 +232,8 @@ class ActividadPostgres:
                     "sentimiento": clasificar(respuesta.comentario) if respuesta.comentario else None,
                 },
             )
+            if self.evaluar_estres is not None and respuesta.tipo is TipoCheckin.ESTRES and respuesta.valor is not None:
+                self.evaluar_estres(conn, persona.participante, persona.estudio, persona.cohorte)
             return 201, None
 
     def _huella(self, respuesta: RespuestaCheckin) -> bytes:
