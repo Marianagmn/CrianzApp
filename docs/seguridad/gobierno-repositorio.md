@@ -6,19 +6,29 @@
 
 ## 1. Estado verificado
 
-Consultado con la API pública de GitHub el **2026-11-28**:
+Consultado con la API de GitHub el **2026-12-01**, con la sesión de Julián (permisos `push`, sin `admin`). Estados: ✅ verificado y aplicado · ❌ pendiente · ❓ no verificable con los permisos de Julián (lo confirma Mariana).
 
 | Qué | Resultado | Estado |
 |---|---|---|
-| Protección de `main` (`/branches/main`) | `protected: false` | ❌ Sin aplicar |
-| Rulesets que afectan a `main` (`/rules/branches/main`) | ninguno | ❌ Sin aplicar |
-| Reporte privado de vulnerabilidades | `enabled: false` | ❌ Desactivado, aunque `SECURITY.md` pide usarlo |
-| Errores de CODEOWNERS (`/codeowners/errors`) | ninguno | ✅ Correcto |
-| Aprobaciones en los PR #1 a #7 | ninguna; todos fusionados con merge commit | Registro histórico |
-| Métodos de fusión (`/repos`, con la sesión de Julián) | merge commit, rebase y squash **permitidos** | ❌ Falta dejar solo squash |
-| Permisos de Julián en el repositorio | `push: true`, `admin: false` | Confirma que la configuración la hace Mariana |
-| Secret scanning, push protection, Dependabot | no visibles sin permisos de administración | ❓ Lo verifica Mariana |
-| Checks de CI ejecutados en GitHub Actions | `ruff` y `pytest` en #9 ([run 46220467800](https://github.com/Marianagmn/CrianzApp/actions/runs/46220467800)); `bandit`, `pip-audit` y `gitleaks` en #10 ([run 46220477982](https://github.com/Marianagmn/CrianzApp/actions/runs/46220477982); gitleaks escaneó 36 commits de todas las ramas, sin hallazgos) | ✅ Corrieron en verde sobre `sec/pre-commit`; todavía **no** están en `main` |
+| Protección de `main` (`/branches/main`) | `protected: true` | ✅ |
+| Ruleset de `main`: PR obligatorio (`/rules/branches/main`) | 1 aprobación, descartar aprobaciones obsoletas, **aprobación del último push**, conversaciones resueltas, sin *code owner review* | ✅ Fase 1 |
+| Ruleset de `main`: checks obligatorios | `ruff`, `pytest`, `bandit`, `pip-audit`, `gitleaks` (sin exigir rama actualizada) | ✅ Fase 2 |
+| Ruleset de `main`: force push y borrado | `non_fast_forward` y `deletion` | ✅ |
+| Métodos de fusión | Solo squash (en el ruleset y en el repositorio: merge y rebase desactivados) | ✅ |
+| Borrado automático de ramas al fusionar | Activado | ✅ |
+| Reporte privado de vulnerabilidades | `enabled: true` | ✅ |
+| Dependabot alerts | La API responde con la lista de alertas (vacía) | ✅ Activo |
+| Secret scanning y push protection | `/secret-scanning/alerts` responde 404 con los permisos de Julián | ❓ Mariana: Settings → Advanced Security |
+| Permisos por defecto de GitHub Actions | `/actions/permissions/workflow` responde 403 con los permisos de Julián | ❓ Mariana: Settings → Actions → General. Los workflows ya declaran `contents: read` |
+| Errores de CODEOWNERS | ninguno | ✅ |
+| CI en `main` | `CI` y `Seguridad` en verde sobre `def47e8` ([CI](https://github.com/Marianagmn/CrianzApp/actions/runs/46680868959), [Seguridad](https://github.com/Marianagmn/CrianzApp/actions/runs/46680869067)) | ✅ |
+
+### Historial
+
+| Fecha | Qué cambió |
+|---|---|
+| 2026-11-28 | Primera verificación: `main` sin protección ni rulesets, reporte privado apagado, tres métodos de fusión permitidos. Los PR #1 a #7 se habían fusionado sin una aprobación registrada |
+| 2026-11-28 → 12-01 | Mariana aplica las fases 1 y 2, deja solo squash, activa el reporte privado, Dependabot y el borrado automático de ramas. Los PR #8 a #24 se integran con aprobación independiente |
 
 ## 2. CODEOWNERS en un equipo de dos
 
