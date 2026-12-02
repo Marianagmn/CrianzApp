@@ -16,6 +16,14 @@
   <p><a class="boton boton--secundario" href="{{ url_for('identidad.consentimientos') }}">Revisar mis consentimientos</a></p>
 </section>
 
+{% if url_si_existe('onboarding.caracterizacion') %}
+<section aria-labelledby="titulo-familia">
+  <h2 id="titulo-familia">Sobre tu familia</h2>
+  <p>Unas pocas preguntas de opción múltiple para conocer a quienes participan. Puedes cambiarlas después.</p>
+  <p><a class="boton boton--secundario" href="{{ url_si_existe('onboarding.caracterizacion') }}">Responder o revisar</a></p>
+</section>
+{% endif %}
+
 <section aria-labelledby="titulo-clave" class="formulario">
   <h2 id="titulo-clave">Cambiar la contraseña</h2>
   <form data-api="/api/v1/auth/password" novalidate

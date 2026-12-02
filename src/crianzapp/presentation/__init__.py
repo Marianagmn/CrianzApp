@@ -17,6 +17,7 @@ from datetime import date
 from flask import Flask, render_template, request, url_for
 from werkzeug.routing import BuildError
 
+from crianzapp.presentation.onboarding import bp as onboarding_bp
 from crianzapp.presentation.publico import bp as publico_bp
 from crianzapp.presentation.trazabilidad import error_api, es_api
 
@@ -31,6 +32,7 @@ NAVEGACION = (
 def registrar(app: Flask) -> None:
     """Registra los blueprints de la capa web, los errores en HTML y el contexto común."""
     app.register_blueprint(publico_bp)
+    app.register_blueprint(onboarding_bp)
     app.register_error_handler(401, _sin_sesion)
     app.register_error_handler(403, _sin_permiso)
     app.register_error_handler(404, _no_encontrado)

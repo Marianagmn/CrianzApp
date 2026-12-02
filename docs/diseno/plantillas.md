@@ -91,6 +91,19 @@ Los formularios de identidad siguen el contrato de Julián ([autenticación](../
 
 Sin sesión, las pantallas privadas responden 401 con una página que invita a ingresar. La API sigue respondiendo JSON. El menú muestra «Ingresar» o «Mi cuenta» según la sesión.
 
+## 3.2 Caracterización multipaso (S4, RC-02, wireframe 1b)
+
+| Ruta | Plantilla | Notas |
+|---|---|---|
+| `/caracterizacion` | `onboarding/caracterizacion.html` | Privada (401 sin sesión), `Cache-Control: no-store`. Se enlaza desde «Mi cuenta» |
+
+- **Las preguntas salen del esquema**, no de la plantilla: `recursos/onboarding/caracterizacion.yaml` define códigos y versión; `onboarding/_preguntas.html` solo da el texto de cada código. Una prueba exige que coincidan exactamente.
+- **Un `<fieldset>` con `<legend>` por pregunta**, solo opciones cerradas (radios de 48 px) y siempre «Prefiero no decirlo». Sin JavaScript se ven todas juntas.
+- `static/js/onboarding.js` muestra un paso a la vez con «Paso N de 4» (`aria-live`), lleva el foco a la pregunta, no avanza sin respuesta y «Atrás» conserva lo marcado. Lee las respuestas guardadas con `GET /api/v1/me/onboarding` y guarda con `PUT` (`version` + `answers`, `X-CSRFToken`).
+- Errores: 409 `onboarding_version` pide recargar; 404 explica que falta el vínculo con un grupo o el consentimiento de investigación (la API no distingue cuál, a propósito).
+- Mientras `draft: true`, la página muestra la etiqueta de borrador SUP-05.
+- En `tests/e2e` la ruta de prueba `/_caracterizacion` sirve la misma plantilla sin sesión, e intercepta la API con `page.route`.
+
 ## 4. Reglas
 
 1. **Nada en línea.** Ni `<script>`, ni `<style>`, ni `style=""`, ni `onclick`. La CSP de Julián no los permitirá. Lo verifican las pruebas en cada página.
@@ -125,5 +138,4 @@ axe-core va como archivo en `tests/e2e/vendor/` (licencia MPL-2.0), con su orige
 
 ## 6. Pendientes de esta capa
 
-- Error 403 y página de sesión vencida, cuando existan la autenticación y los permisos (S3–S4).
 - Que la investigadora revise los textos marcados como provisionales (demo 1).

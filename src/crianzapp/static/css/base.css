@@ -10,6 +10,11 @@
   box-sizing: border-box;
 }
 
+/* Lo oculto con el atributo hidden queda oculto aunque un componente fije display. */
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -562,6 +567,51 @@ form[aria-busy="true"] {
   text-decoration: underline;
   cursor: pointer;
   min-height: var(--interaccion-objetivo-tactil);
+}
+
+/* ---------- Caracterización multipaso ---------- */
+
+.onboarding__paso {
+  margin: var(--espacio-4) 0;
+  padding: 0;
+  border: 0;
+}
+
+.onboarding__pregunta {
+  margin-bottom: var(--espacio-2);
+  font-size: var(--fuente-tamano-lg);
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+.onboarding__progreso {
+  color: var(--color-texto-suave);
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+/* Cada opción es una zona táctil completa de 48 px, con su radio a la vista. */
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 3rem;
+  margin-block: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+  cursor: pointer;
+}
+
+.opcion:has(input:checked) {
+  border: 2px solid var(--color-primario);
+  background: var(--color-primario-suave);
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+.opcion input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-primario);
 }
 
 /* ---------- Consentimiento por capas ---------- */
