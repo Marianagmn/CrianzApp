@@ -105,3 +105,11 @@ directamente (probado en `tests/db/test_inscripcion.py`).
 y `study_activity`. Las tres tablas conservan el alcance de la cohorte en el
 momento del evento, a través de la oferta o del evento de actividad. El vínculo
 privado de identidad sigue siendo accesible solo mediante la función autorizada.
+
+## Tablero y asistencia (0011)
+
+`dashboard_admin_scope` se concede solo para lectura a la app. Escribe el
+rol de mantenimiento. `dashboard_release` admite lectura e inserción.
+`study_attendance` admite lectura e inserción, con actualización acotada
+a la marca, su fecha y la cuenta que la anotó. Las funciones de consulta
+del tablero están revocadas de PUBLIC.

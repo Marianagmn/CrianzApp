@@ -14,7 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
-CABEZA = "0010"
+CABEZA = "0011"
 
 
 def _motor(url):
@@ -186,6 +186,9 @@ def test_upgrade_desde_0004_de_s4_llega_a_la_cabeza(alembic, url_postgres):
 # Privilegios exactos de crianzapp_app en la cabeza (docs/seguridad/permisos-bd.md).
 # Una tabla nueva sin entrada aquí hace fallar la prueba: sus permisos se revisan a propósito.
 PRIVILEGIOS_APP = {
+    "dashboard_admin_scope": {"SELECT"},
+    "dashboard_release": {"SELECT", "INSERT"},
+    "study_attendance": {"SELECT", "INSERT"},
     "checkin_offer": {"SELECT", "INSERT"},
     "checkin_response": {"SELECT", "INSERT"},
     "study_activity": {"SELECT", "INSERT"},
@@ -214,6 +217,7 @@ PRIVILEGIOS_APP = {
 }
 # UPDATE solo por columna, nunca sobre la tabla completa.
 UPDATE_POR_COLUMNA = {
+    "study_attendance": {"attended", "marked_by", "marked_at"},
     "content_version": {
         "blocks",
         "description",
@@ -231,7 +235,13 @@ UPDATE_POR_COLUMNA = {
     "study_onboarding": {"answers", "schema_version", "updated_at"},
 }
 # Funciones SECURITY DEFINER que la app puede ejecutar; el resto, no.
-FUNCIONES_APP = {"study_own_participant(uuid)", "study_facilitator_consent(uuid,uuid,boolean)"}
+FUNCIONES_APP = {
+    "study_own_participant(uuid)",
+    "study_facilitator_consent(uuid,uuid,boolean)",
+    "dashboard_aggregate_role(uuid,uuid)",
+    "dashboard_members(uuid,uuid,boolean)",
+    "dashboard_turns(uuid,uuid,boolean)",
+}
 TODOS = ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER")
 
 

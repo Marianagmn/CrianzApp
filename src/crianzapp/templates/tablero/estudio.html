@@ -1,0 +1,61 @@
+{% extends "identidad/_base.html" %}
+{% import "tablero/_graficas.html" as g %}
+{% from "componentes/formularios.html" import resumen_errores, mensaje_resultado %}
+{% block titulo %}Tablero de la cohorte {{ vista.codigo }}{% endblock %}
+{% block contenido %}
+<h1>Tablero de la cohorte {{ vista.codigo }}</h1>
+<form class="tablero__filtros" method="get" action="{{ url_for('tablero.tablero') }}">
+  <label class="campo__etiqueta" for="filtro-cohorte">Cohorte</label>
+  <select class="campo__entrada tablero__selector" id="filtro-cohorte" name="cohorte">
+    {% for c in vista.cohortes %}<option value="{{ c }}"{% if c == vista.codigo %} selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="boton boton--secundario" type="submit">Ver</button>
+</form>
+
+{% if vista.asignados %}
+<nav aria-label="Participantes asignados">
+  <ul>
+    {% for p in vista.asignados %}
+      <li><a href="{{ url_for('tablero.tablero', cohorte=vista.codigo, participante=p) }}">Participante {{ p[:8] }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+
+{% if calor %}
+<section aria-labelledby="titulo-individual">
+  <h2 id="titulo-individual">Actividad de participante asignado</h2>
+  {{ g.calor(calor, "grafica-calor") }}
+</section>
+{% elif vista.informe %}
+<p>Datos sintéticos hasta el {{ vista.corte.strftime("%d/%m/%Y") }}. Se ocultan cifras que permitan deducir grupos pequeños.</p>
+<p><a class="boton boton--secundario" href="{{ url_for('tablero.exportar', cohorte=vista.codigo) }}">Descargar agregados CSV</a></p>
+{% include "tablero/_indicadores.html" %}
+{% else %}
+<p>El informe agregado de esta cohorte no está disponible.</p>
+{% endif %}
+
+{% if vista.asistencia and vista.sesiones and vista.integrantes %}
+<section aria-labelledby="titulo-asistencia" class="formulario" data-zona-formulario>
+  <h2 id="titulo-asistencia">Registrar asistencia</h2>
+  <form data-api="{{ url_for('tablero_api.asistencia') }}" data-mensaje-exito="Cambios guardados.">
+    {{ resumen_errores() }}
+    <p><label class="campo__etiqueta" for="campo-sesion">Sesión</label>
+    <select class="campo__entrada" id="campo-sesion" name="sesion" data-enviar required>
+      {% for id, fecha in vista.sesiones %}<option value="{{ id }}">{{ fecha.strftime("%d/%m/%Y") }}</option>{% endfor %}
+    </select></p>
+    <p><label class="campo__etiqueta" for="campo-participante">Participante</label>
+    <select class="campo__entrada" id="campo-participante" name="participante" data-enviar required>
+      {% for p in vista.integrantes %}<option value="{{ p }}">{{ p[:8] }}</option>{% endfor %}
+    </select></p>
+    <p><label class="campo__etiqueta" for="campo-estado">Asistencia</label>
+    <select class="campo__entrada" id="campo-estado" name="estado" data-enviar required>
+      <option value="presente">Presente</option>
+      <option value="ausente">Ausente</option>
+    </select></p>
+    <button class="boton" type="submit">Guardar asistencia</button>
+  </form>
+  {{ mensaje_resultado() }}
+</section>
+{% endif %}
+{% endblock %}

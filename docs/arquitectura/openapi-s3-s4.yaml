@@ -138,6 +138,31 @@ paths:
       responses:
         '204': {description: Caracterización guardada}
         default: {$ref: '#/components/responses/Error'}
+  /team/attendance:
+    post:
+      operationId: registrarAsistencia
+      description: >-
+        Registra o corrige una marca de asistencia. Solo para un facilitador de la cohorte
+        con sesión realizada y participante elegible. Disponible en el tablero sintético.
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sesion, participante, estado]
+              properties:
+                sesion: {type: string, format: uuid}
+                participante: {type: string, format: uuid}
+                estado: {type: string, enum: [presente, ausente]}
+      responses:
+        '204': {description: Asistencia registrada}
+        '404': {description: Sesión o participante fuera del alcance}
+        '409': {description: Corte de publicación cerrado}
+        default: {$ref: '#/components/responses/Error'}
   /checkins:
     post:
       operationId: crearCheckin

@@ -106,7 +106,7 @@ function validar(form) {
 
 function datosDe(form, enviador, tokenEnlace) {
   const datos = {};
-  for (const entrada of form.querySelectorAll("input[name]")) {
+  for (const entrada of form.querySelectorAll("input[name], select[name][data-enviar]")) {
     if (entrada.hasAttribute("data-no-enviar") || entrada.type === "hidden") continue;
     datos[entrada.name] = entrada.value;
   }

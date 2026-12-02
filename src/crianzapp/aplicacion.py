@@ -97,7 +97,7 @@ def create_app(
     _exigir_entorno_aislado(
         configuracion.entorno,
         asistente=asistente is not None,
-        tablero=tablero is not None,
+        tablero=tablero is not None or configuracion.tablero_postgres,
         simulador=simulador,
         muro=muro is not None,
         booster=booster is not None,
@@ -200,7 +200,12 @@ def create_app(
         registrar_muro(app, muro, consentimiento)
     if booster is not None:
         registrar_booster(app, *booster)
-    if tablero is not None:
+    if configuracion.tablero_postgres:
+        from crianzapp.infrastructure.db.tablero import TableroPostgres
+        from crianzapp.presentation.tablero_estudio import registrar as registrar_tablero_estudio
+
+        registrar_tablero_estudio(app, TableroPostgres(base.motor, synthetic))
+    elif tablero is not None:
         from crianzapp.presentation.tablero import registrar as registrar_tablero
 
         registrar_tablero(app, tablero)
@@ -218,7 +223,7 @@ PENDIENTES_DE_CONTROLES: Final = {
         "aprobaciones: corpus (SUP-20), ADR-010, protocolo (SUP-18) y claves rotadas; los controles de S6 "
         "están en infrastructure/salida.construir_asistente_seguro"
     ),
-    "tablero": "S8: autorización por rol, cohorte y asignación, y auditoría de la vista individual",
+    "tablero": "la validación del corte agregado, la autorización del piloto y el aval institucional",
     "simulador": "S11: red-team, límite de memoria y atomicidad del estado por sesión",
     "muro": "S13: API, moderación, reportes y rate limit",
     "booster": "S13: enlaces HMAC con expiración, opt-in por canal y token fuera de los logs",
