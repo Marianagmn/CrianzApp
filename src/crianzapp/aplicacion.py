@@ -179,7 +179,10 @@ def create_app(
 # «Funcionalidades deshabilitadas»). Cada semana que implemente sus controles retira su
 # entrada de aquí, con pruebas, en el mismo PR.
 PENDIENTES_DE_CONTROLES: Final = {
-    "asistente": "S6: rate limit, cuota, redacción, lista blanca de salida, timeouts y circuit breaker",
+    "asistente": (
+        "S6: rate limit, cuota, redacción, lista blanca de salida, timeouts y circuit breaker; "
+        "S9: EmisorSenales con SafetySignal (sin él, una señal de riesgo del chat no llega a nadie)"
+    ),
     "tablero": "S8: autorización por rol, cohorte y asignación, y auditoría de la vista individual",
     "simulador": "S11: red-team, límite de memoria y atomicidad del estado por sesión",
     "muro": "S13: API, moderación, reportes y rate limit",
