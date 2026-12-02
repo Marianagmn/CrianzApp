@@ -129,7 +129,7 @@ El resto se trabaja en carga compartida y equitativa; las reglas están en el [p
 | [Arquitectura implementada](docs/arquitectura/08-arquitectura-implementada.md) | **Empieza aquí**: qué existe hoy, cómo se conecta y quién es dueño, con diagramas |
 | [Estado del plan](docs/plan/estado.md) | Lo planeado frente a lo hecho, semana por semana y por persona |
 | [Arquitectura (índice)](docs/arquitectura/00-LEEME.md) | Diseño base, especificación, API, privacidad, roadmap y ADR |
-| [Asistente e IA](docs/ia/asistente.md) | Agente, [evaluación](docs/ia/evaluacion.md), [gobernanza del corpus](docs/ia/gobernanza-corpus.md) y [alt-text](docs/ia/alt-text-vision.md) |
+| [Asistente e IA](docs/ia/asistente.md) | Agente, [evaluación final](docs/ia/evaluacion-final.md), [evaluación de citas](docs/ia/evaluacion.md), [gobernanza del corpus](docs/ia/gobernanza-corpus.md) y [alt-text](docs/ia/alt-text-vision.md) |
 | [Diseño y plantillas](docs/diseno/plantillas.md) | Sistema de diseño, componentes, pantallas y cómo se verifica la accesibilidad |
 | [Demo 1](docs/demos/demo-1.md) | Guion de la demo y acta para la investigadora |
 | [CONTRIBUTING](CONTRIBUTING.md) | Ramas, commits, PR y definición de terminado |

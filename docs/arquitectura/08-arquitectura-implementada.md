@@ -1,6 +1,6 @@
 # 08. Arquitectura implementada (corte semana 6)
 
-- **Estado:** vigente al 2026-12-02. Incluye lo fusionado en `main` y lo que está en los PR abiertos #37 a #48 (hasta S12).
+- **Estado:** vigente al 2026-12-02. Incluye lo fusionado en `main` y lo que está en los PR abiertos #37 a #50 (hasta S14).
 - **Para qué:** explicar qué existe hoy, cómo se conecta y quién es dueño de cada parte. El diseño objetivo de octubre está en [03](03-arquitectura-y-api.md); las decisiones, en los [ADR](#7-decisiones).
 - **Cómo se mantiene:** cada PR que agrega un módulo, una tabla, una ruta o una decisión actualiza la sección correspondiente. Las tablas de rutas y de tablas salen del código (`app.url_map` y `migrations/`), no de memoria.
 
@@ -107,6 +107,7 @@ flowchart TB
 | `domain/safety/riesgo.py` (v2) y puerto `EmisorSenales` | Mariana (Julián: `SafetySignal` y cola) | Detector de riesgo con prioridad en recall; señal con solo la categoría (S9) |
 | `application/dashboard`, `presentation/{tablero,graficas}.py`, `templates/tablero` | Mariana (Julián: autorización, auditoría y export) | Métricas RC-19/20/21/22 con supresión k = 5 y gráficas SVG accesibles (S8–S10) |
 | `domain/simulador`, `infrastructure/simulador.py`, `recursos/simulador`, `presentation/simulador.py` | Mariana (Julián: red-team) | Role-play guionizado con rúbrica TBRI, detrás de bandera (S11, ADR-011) |
+| `domain/muro`, `application/booster.py`, `presentation/fase4.py`, `templates/{muro,booster}` | Mariana (Julián: moderación, HMAC, rate limit) | Feed del muro con solo lo aprobado y aterrizaje de boosters que mide el clic (S13) |
 | `domain/gimnasio`, `recursos/gimnasio`, `templates/gimnasio` | Mariana (Julián: motor de reglas y retos diarios) | Banco de ítems, corrección e insignias (S12) |
 | `domain/instruments`, `infrastructure/instrumentos.py`, `recursos/instrumentos/*.yaml`, `templates/instrumentos`, `templates/checkin` | Mariana (Julián: API, programación y consentimiento) | Motor de escalas (SUS, NPS, UES-SF, WAI-SR, chatbot) y check-ins de 1 clic (S7, S10) |
 
@@ -244,7 +245,7 @@ erDiagram
 | API del estudio (Julián, con `@requiere`) | `GET/PUT /api/v1/me/onboarding`, `GET /api/v1/participants/{id}`, `GET /api/v1/program/sessions` |
 | API de producto (Mariana) | `POST /api/v1/content/modules/{slug}/completion`, `POST /api/v1/assistant/messages`, `DELETE /api/v1/assistant/conversation` |
 | Equipo (solo con una fuente inyectada) | `/equipo/tablero` (S8) |
-| Fase 4 (solo con bandera) | `/practicar`, `/practicar/<id>` y `POST /api/v1/simulador/{id}/{turnos,pista}` (S11) |
+| Fase 4 (solo con bandera) | `/practicar`, `/practicar/<id>` y `POST /api/v1/simulador/{id}/{turnos,pista}` (S11); `/muro` (S13); `/b/<token>` y `/recordatorio` (S13) |
 | Operación | `/health/live`, `/health/ready` |
 
 - El contrato está en [openapi-s3-s4.yaml](openapi-s3-s4.yaml).
@@ -285,4 +286,4 @@ Otras decisiones técnicas, registradas en su documento:
 | Navegador | axe-core 4.14.1 en tema claro y oscuro, 375 px, teclado, CLS, recorridos JS con la API interceptada | `tests/e2e` (Chromium con Playwright) |
 | CI (5 checks obligatorios) | ruff, pytest, bandit, pip-audit, gitleaks | `.github/workflows/ci.yml` |
 
-Al corte de S12: **949 pruebas en verde**. Se omiten 16 porque necesitan el corpus real, que no se versiona.
+Al corte de S14: **971 pruebas en verde**. Se omiten 16 porque necesitan el corpus real, que no se versiona.
