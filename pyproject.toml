@@ -65,7 +65,16 @@ follow_imports = "silent"
 
 [[tool.mypy.overrides]]
 # Paquetes sin anotaciones de tipos publicadas.
-module = ["flask_talisman", "flask_talisman.*", "flask_wtf", "flask_wtf.*", "flask_login", "flask_login.*"]
+module = [
+    "flask_talisman",
+    "flask_talisman.*",
+    "flask_wtf",
+    "flask_wtf.*",
+    "flask_login",
+    "flask_login.*",
+    "groq",
+    "groq.*",
+]
 ignore_missing_imports = true
 
 [tool.coverage.run]
