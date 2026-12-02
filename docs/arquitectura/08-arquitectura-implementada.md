@@ -256,7 +256,7 @@ erDiagram
 | [005](adr/ADR-005-no-transcripciones-por-defecto.md) | No guardar conversaciones | Aceptada (base) | `assistant_turn` sin texto; una prueba revisa la BD y los logs |
 | [006](adr/ADR-006-canales-diferidos.md) / [008](adr/ADR-008-alcance-ampliado-por-cliente.md) | Canales diferidos; alcance ampliado detrás de banderas en la fase 4 | Aceptadas | Fase 4 aislada |
 | [007](adr/ADR-007-stack-y-herramientas.md) | Stack y herramientas: Python 3.12, uv, pip-compile con hashes, ruff, mypy, bandit, pip-audit, gitleaks | Aceptada | Dependencias reproducibles y con al menos dos semanas de antigüedad |
-| [009](adr/ADR-009-sesion-en-servidor.md) | Sesión opaca en el servidor, no JWT | Propuesta | Revocación inmediata (cambio de privilegios, logout); el costo es una consulta por petición |
+| [009](adr/ADR-009-sesion-en-servidor.md) | Sesión opaca en el servidor, no JWT | Aceptada (2026-12-02) | Revocación inmediata (cambio de privilegios, logout); el costo es una consulta por petición |
 | [010](adr/ADR-010-historial-servidor-ttl.md) | Historial del chat en memoria con TTL | Propuesta | Sin texto en disco. Con muchos workers se cambia por Redis sin tocar el agente |
 
 Otras decisiones técnicas, registradas en su documento:

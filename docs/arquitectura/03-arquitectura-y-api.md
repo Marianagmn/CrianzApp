@@ -98,7 +98,7 @@ evaluation/                   golden set, línea base congelada y generador de r
 compose.yaml, Dockerfile      PostgreSQL 16, job de migraciones y app con Gunicorn (no root, solo lectura)
 ```
 
-Decisiones de S2 que dan forma a este árbol: [ADR-009](adr/ADR-009-sesion-en-servidor.md) (sesión en el servidor, **propuesta** hasta su aceptación conjunta), [proxies y hosts](../seguridad/proxies-y-hosts.md) y [permisos en PostgreSQL](../seguridad/permisos-bd.md).
+Decisiones de S2 que dan forma a este árbol: [ADR-009](adr/ADR-009-sesion-en-servidor.md) (sesión en el servidor, aceptada el 2026-12-02), [proxies y hosts](../seguridad/proxies-y-hosts.md) y [permisos en PostgreSQL](../seguridad/permisos-bd.md).
 
 ## 4. Módulos y responsabilidades
 

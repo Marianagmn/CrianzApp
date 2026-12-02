@@ -1,7 +1,7 @@
 # Autenticación y consentimiento
 
 Contrato para RF-01, RF-03 y RC-03. La API comparte origen con la interfaz Jinja.
-ADR-009 sigue en propuesta. RF-01 y HU-01 requieren invitación. El correo se
+ADR-009 está aceptada (2026-12-02). RF-01 y HU-01 requieren invitación. El correo se
 recorta, convierte a minúsculas y valida como ASCII con dominio DNS, con máximo
 de 254 caracteres. La aplicación solo aprovisiona invitaciones sintéticas para
 `example.com` en pruebas. Staging y producción conservan cerrados registro,

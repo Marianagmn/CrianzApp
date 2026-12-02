@@ -48,7 +48,7 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 | Playwright y axe-core (WCAG 2.2 AA) | Mariana | ✅ | #19; job `e2e` en la CI |
 | Configuración que falla cerrada y `create_app` | Julián | ✅ | #28 y #29 |
 | PostgreSQL 16, Alembic, CSP, CSRF, Docker y E2E en la CI | Julián | ✅ | #30 a #34, integrados en #35 |
-| ADR-009 (sesión en el servidor) | Julián | 🟡 propuesta | #27. **Falta que Mariana la revise y que ambos la acepten** |
+| ADR-009 (sesión en el servidor) | Julián | ✅ aceptada | #27; Mariana la aprobó el 2026-12-02 |
 
 ## S3 · Cuentas y consentimiento · Demo 1
 
@@ -95,7 +95,7 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 | Responsable | Pendiente | Bloquea |
 |---|---|---|
 | Julián | Revisar y aprobar #38 → #39 → #40 → #41 (la base de cada uno es el anterior) | Fusionar S3 a S6 de Mariana |
-| Mariana | Revisar ADR-009; enviar el comunicado de supuestos; sincronizar el backlog; agendar la demo 1 | Aceptar ADR-009; hitos con la investigadora |
+| Mariana | Enviar el comunicado de supuestos; sincronizar el backlog; agendar la demo 1 | Aceptar ADR-009; hitos con la investigadora |
 | Dueñas de las cuentas | Rotar las claves del Avance 3 | Cierre del control de secretos de S1 |
 | Investigadora | SUP-05, 08, 17 y 20; 3 micro-módulos | Pasar de borrador a definitivo |
 | Ambos | Dónde vive el corpus (SUP-20); FK `study_participant → program_cohort` | Corrida real de Ragas; integridad referencial del estudio |
