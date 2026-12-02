@@ -1,4 +1,4 @@
-# Estado del plan (corte: 2026-12-02, actualizado hasta S14)
+# Estado del plan (corte: 2026-12-02, actualizado hasta S16)
 
 **Alcance de este corte:**
 - **Julián**, semanas 1 a 4 completas;
@@ -31,6 +31,8 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 | S12 Gimnasio | 🔵 #48 | ⏳ | — |
 | S13 Muro y boosters | 🔵 #49 | ⏳ | 🟡 **Demo 4**: guion y acta, firma de SUP-11 y SUP-12 ([demo-4](../demos/demo-4.md)) |
 | S14 Endurecimiento | 🔵 #50 | ⏳ (pentest 2, SBOM, restauración) | — |
+| S15 Usabilidad | 🔵 #51 | ⏳ (staging, monitoreo, runbook) | 🟡 Aplicar la prueba con 5–8 personas |
+| S16 Cierre | 🔵 #52 | ⏳ (capítulos de seguridad) | 🟡 Tag v1.0.0 tras fusionar ([lista](../cierre/publicacion-v1.md)) |
 
 ## S1 · Fundaciones
 
@@ -98,7 +100,7 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 | Rate limit, cuota, redacción, lista blanca, timeouts y circuit breaker | Julián | ⏳ S6 | El chat queda apagado (503) hasta tenerlos |
 | Suite de prompt injection v1 | Julián ataca, Mariana corrige | ⏳ S6 | — |
 
-## S7 a S14 (parte de Mariana, adelantada con los supuestos vigentes)
+## S7 a S16 (parte de Mariana, adelantada con los supuestos vigentes)
 
 | Semana | Entregable de Mariana | Estado | Evidencia | Qué falta de otros |
 |---|---|---|---|---|
@@ -114,6 +116,8 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 | S13 | Feed del muro, avatares anónimos y reglas para firma | 🔵 | [muro](../funcionalidades/muro.md) | Moderación, API y rate limit (Julián, lidera el muro) |
 | S13 | Aterrizaje del booster y RC-19.4 | 🔵 | [boosters](../funcionalidades/boosters.md) | Enlaces HMAC y opt-in (Julián) |
 | S14 | Evaluación final de IA y proyección de embeddings | 🔵 | [evaluación final](../ia/evaluacion-final.md) | Ragas y zero-shot: clave de Groq y corpus |
+| S15 | Guion de usabilidad, consentimiento de la prueba y análisis SUS | 🔵 | [usabilidad](../validacion/usabilidad.md) | Aplicar la prueba; staging (Julián) |
+| S16 | CHANGELOG, manuales, capítulo de IA, guion de video, retrospectiva y lista de publicación | 🔵 | [cierre](../cierre/publicacion-v1.md) | Fusionar todo y crear el tag; capítulos de seguridad (Julián) |
 
 Supuestos usados para adelantar: SUP-02, 03, 04, 06, 13 y 16 (tipo E, por adoptar), más SUP-05, 10 y 17 en borrador.
 
@@ -131,4 +135,4 @@ Supuestos usados para adelantar: SUP-02, 03, 04, 06, 13 y 16 (tipo E, por adopta
 
 1. **#37** (Julián, S4) a `main` con squash. Ya está aprobado.
 2. **#38** (S3): si hay conflictos con `main`, Mariana actualiza su rama. Necesita la aprobación de Julián.
-3. **#39 → #40 → … → #49 → #50**, en ese orden: cuando entra uno, se cambia la base del siguiente a `main`, se actualiza la rama y se aprueba.
+3. **#39 → #40 → … → #51 → #52**, en ese orden: cuando entra uno, se cambia la base del siguiente a `main`, se actualiza la rama y se aprueba.

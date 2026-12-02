@@ -131,7 +131,9 @@ El resto se trabaja en carga compartida y equitativa; las reglas están en el [p
 | [Arquitectura (índice)](docs/arquitectura/00-LEEME.md) | Diseño base, especificación, API, privacidad, roadmap y ADR |
 | [Asistente e IA](docs/ia/asistente.md) | Agente, [evaluación final](docs/ia/evaluacion-final.md), [evaluación de citas](docs/ia/evaluacion.md), [gobernanza del corpus](docs/ia/gobernanza-corpus.md) y [alt-text](docs/ia/alt-text-vision.md) |
 | [Diseño y plantillas](docs/diseno/plantillas.md) | Sistema de diseño, componentes, pantallas y cómo se verifica la accesibilidad |
-| [Demo 1](docs/demos/demo-1.md) | Guion de la demo y acta para la investigadora |
+| [Demos](docs/demos/demo-1.md) | Guiones y actas de las demos 1 a 4 |
+| [Manuales](docs/manuales/cuidador.md) | Del [cuidador](docs/manuales/cuidador.md) y del [facilitador](docs/manuales/facilitador.md) |
+| [CHANGELOG](CHANGELOG.md) | Cambios hasta la 1.0.0 y [lista de publicación](docs/cierre/publicacion-v1.md) |
 | [CONTRIBUTING](CONTRIBUTING.md) | Ramas, commits, PR y definición de terminado |
 | [SECURITY](SECURITY.md) | Cómo reportar una vulnerabilidad y reglas de datos |
 
