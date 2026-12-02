@@ -1,0 +1,21 @@
+codigo: sus
+nombre: Usabilidad de la plataforma (SUS)
+version: sus-es-borrador-1
+metodo: sus
+minimo: 1
+maximo: 5
+anclas: ["Totalmente en desacuerdo", "Totalmente de acuerdo"]
+borrador: true  # adaptación al español del equipo; usar la versión validada que elija la investigadora (SUP-10)
+fuente: "Brooke, J. (1996). SUS: A 'quick and dirty' usability scale. Usability Evaluation in Industry."
+licencia: "Uso libre con atribución."
+items:
+  - {id: s01, texto: "Creo que me gustaría usar esta plataforma con frecuencia."}
+  - {id: s02, texto: "Encontré la plataforma innecesariamente compleja."}
+  - {id: s03, texto: "Pensé que la plataforma era fácil de usar."}
+  - {id: s04, texto: "Creo que necesitaría ayuda de una persona con conocimientos técnicos para usarla."}
+  - {id: s05, texto: "Las funciones de la plataforma estaban bien integradas."}
+  - {id: s06, texto: "Pensé que la plataforma tenía demasiadas inconsistencias."}
+  - {id: s07, texto: "Imagino que la mayoría de las personas aprendería a usarla muy rápido."}
+  - {id: s08, texto: "Encontré la plataforma muy complicada de usar."}
+  - {id: s09, texto: "Me sentí con mucha confianza al usar la plataforma."}
+  - {id: s10, texto: "Necesité aprender muchas cosas antes de poder usar la plataforma."}
