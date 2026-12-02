@@ -72,6 +72,33 @@ def servidor():
         esquema = app.extensions["crianzapp.esquema_onboarding"]
         return render_template("onboarding/caracterizacion.html", esquema=esquema, orden=list(esquema.campos))
 
+    # Biblioteca sin sesión ni base: el primer módulo de ejemplo (tiene infografía) y el índice.
+    @app.get("/_modulo")
+    def modulo():
+        from crianzapp.domain.content.modelo import Modulo
+        from crianzapp.presentation.biblioteca import NOMBRES
+        from crianzapp.sinteticos.contenido_ejemplo import MODULOS
+
+        return render_template(
+            "biblioteca/modulo.html", modulo=Modulo(*MODULOS[0]), nombres=NOMBRES, completados=frozenset()
+        )
+
+    @app.get("/_biblioteca")
+    def biblioteca():
+        from crianzapp.domain.content.modelo import ORDEN_PRINCIPIOS, Modulo
+        from crianzapp.presentation.biblioteca import DESCRIPCIONES, NOMBRES
+        from crianzapp.sinteticos.contenido_ejemplo import MODULOS
+
+        modulos = [Modulo(*par) for par in MODULOS]
+        por_principio = {p: [m for m in modulos if m.item.principio is p] for p in ORDEN_PRINCIPIOS}
+        return render_template(
+            "biblioteca/indice.html",
+            por_principio=por_principio,
+            descripciones=DESCRIPCIONES,
+            nombres=NOMBRES,
+            completados=frozenset({modulos[0].item.id}),
+        )
+
     http = make_server("127.0.0.1", 0, app, threaded=True)
     hilo = threading.Thread(target=http.serve_forever, daemon=True)
     hilo.start()

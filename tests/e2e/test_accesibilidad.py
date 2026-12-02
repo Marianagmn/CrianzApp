@@ -23,6 +23,10 @@ PAGINAS = [
     "/mi-cuenta",
     # Caracterización (S4): con JavaScript, un paso a la vez
     "/_caracterizacion",
+    # Biblioteca (S5): índice por principio y un módulo con infografía
+    "/biblioteca",
+    "/_biblioteca",
+    "/_modulo",
 ]
 TEMAS = ["light", "dark"]
 
