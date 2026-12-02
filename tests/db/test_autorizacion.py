@@ -10,7 +10,9 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, ProgrammingError
 
+from crianzapp import create_app
 from crianzapp.application.authorization.acceso import SesionPrograma
+from crianzapp.config import cargar_configuracion
 from crianzapp.domain.authorization.modelo import Rol
 from crianzapp.infrastructure.db import base_de_datos
 from crianzapp.infrastructure.db.estudio import OperadorGrants, TransaccionEstudio
@@ -415,14 +417,18 @@ def test_nueva_version_invalida_consulta_individual(estudio):
     assert owner.get(ONBOARDING).status_code == 404
 
 
-def test_matriz_api_exige_politica_a_todas_las_rutas_de_estudio(identidad_app):
+def test_matriz_api_exige_politica_a_todas_las_rutas_de_estudio(variables, esquema_onboarding, catalogo_programa):
     from pathlib import Path
 
     import yaml
 
     from crianzapp.domain.authorization.modelo import Permiso
 
-    web, _ = identidad_app
+    web = create_app(
+        cargar_configuracion(variables | {"CRIANZAPP_TABLERO_POSTGRES": "true"}),
+        esquema=esquema_onboarding,
+        catalogo_programa=catalogo_programa,
+    )
     contrato = Path(__file__).resolve().parents[2] / "docs/arquitectura/openapi-s3-s4.yaml"
     paths = yaml.safe_load(contrato.read_text())["paths"]
     methods = {}
