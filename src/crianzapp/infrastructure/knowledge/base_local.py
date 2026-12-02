@@ -277,6 +277,11 @@ def _tokenizar_relevante(texto: str) -> list[str]:
     return terminos
 
 
+def tokenizar(texto: str) -> list[str]:
+    """Versión pública del tokenizador del índice: la usan el recomendador y el clasificador."""
+    return _tokenizar_relevante(texto)
+
+
 def _terminos_relevantes(texto: str) -> set[str]:
     """Obtiene términos de contenido normalizados y sin duplicados."""
     return set(_tokenizar_relevante(texto))
