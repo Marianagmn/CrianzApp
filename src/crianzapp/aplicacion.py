@@ -72,6 +72,7 @@ def create_app(
     catalogo_programa: CatalogoPrograma | _PorDefecto | None = POR_DEFECTO,
     asistente: AssistantPort | None = None,
     tablero: FuenteTablero | None = None,
+    simulador: bool = False,
 ) -> Flask:
     """Crea una aplicación nueva. Sin argumento, lee y valida las variables de entorno.
 
@@ -143,6 +144,12 @@ def create_app(
             vistos=vistos,
         )
     registrar_asistente(app, chat, consentimiento)
+    if simulador:  # fase 4, detrás de bandera (ADR-008, ADR-011)
+        from crianzapp.infrastructure.simulador import cargar as cargar_escenarios
+        from crianzapp.presentation.simulador import registrar as registrar_simulador
+
+        _version, borrador, escenarios = cargar_escenarios()
+        registrar_simulador(app, escenarios, consentimiento, borrador)
     if tablero is not None:
         from crianzapp.presentation.tablero import registrar as registrar_tablero
 

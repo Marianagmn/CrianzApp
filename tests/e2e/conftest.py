@@ -124,6 +124,15 @@ def servidor():
             api=f"/api/v1/instrumentos/{codigo}/respuestas",
         )
 
+    # Simulador (S11) sin sesión: las pruebas interceptan /api/v1/simulador.
+    @app.get("/_practicar/<id_>")
+    def practicar(id_):
+        from crianzapp.infrastructure.simulador import cargar as cargar_escenarios
+
+        _v, borrador, escenarios = cargar_escenarios()
+        escenario = next(e for e in escenarios if e.id == id_)
+        return render_template("simulador/practica.html", escenario=escenario, maximo=500, borrador=borrador)
+
     # Biblioteca sin sesión ni base: el primer módulo de ejemplo (tiene infografía) y el índice.
     @app.get("/_modulo")
     def modulo():

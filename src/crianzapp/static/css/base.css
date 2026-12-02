@@ -912,6 +912,22 @@ form[aria-busy="true"] {
   grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
 }
 
+/* ---------- Simulador (S11) ---------- */
+
+.simulador__aviso {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: 4px solid var(--color-acento);
+  background: var(--color-superficie-hundida);
+}
+
+.simulador__contexto {
+  font-style: italic;
+}
+
+.simulador__retro {
+  margin-top: var(--espacio-2);
+}
+
 /* ---------- Consentimiento por capas ---------- */
 
 .eleccion {

@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
             }
         ),
         tablero=TableroSintetico(),  # demo 3: /equipo/tablero con datos sintéticos
+        simulador=True,  # demo 4: /practicar (fase 4, detrás de bandera)
     )
     motor = base_de_datos(app).motor
     sembrar_programa(motor)

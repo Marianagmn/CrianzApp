@@ -37,6 +37,8 @@ PAGINAS = [
     # Cuestionarios (S10)
     "/_instrumento/sus",
     "/_instrumento/nps",
+    # Simulador (S11)
+    "/_practicar/correccion-golpe-hermano",
 ]
 TEMAS = ["light", "dark"]
 
