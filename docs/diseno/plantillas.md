@@ -104,6 +104,22 @@ Sin sesión, las pantallas privadas responden 401 con una página que invita a i
 - Mientras `draft: true`, la página muestra la etiqueta de borrador SUP-05.
 - En `tests/e2e` la ruta de prueba `/_caracterizacion` sirve la misma plantilla sin sesión, e intercepta la API con `page.route`.
 
+## 3.3 Biblioteca (S5, RC-05, RC-06)
+
+| Ruta | Plantilla | Notas |
+|---|---|---|
+| `/biblioteca` | `biblioteca/indice.html` | Los tres principios en orden, con sus módulos publicados y «Completado» en texto |
+| `/biblioteca/<principio>` | `biblioteca/principio.html` | Estado vacío si todavía no hay módulos |
+| `/biblioteca/modulo/<slug>` | `biblioteca/modulo.html` | Un bloque por formato. Botón «Marcar como completado» (`formularios.js`, `POST /api/v1/content/modules/<slug>/completion`) |
+
+- Las tres pantallas son privadas (401 sin sesión) y con `no-store`. Sin el consentimiento de servicio responden 403 con `sin_servicio.html`, que enlaza a los consentimientos.
+- El contenido es texto plano escapado por Jinja: un `<script>` en el contenido se muestra como texto (prueba XSS).
+- Cada formato lleva su alternativa:
+  - infografía con `alt` revisado;
+  - video en `iframe` con `title`, `sandbox` y transcripción en un `<details>`;
+  - descargable con tipo y tamaño en el enlace.
+- En `tests/e2e` las rutas de prueba `/_biblioteca` y `/_modulo` muestran los ejemplos sin sesión, para axe en tema claro y oscuro y para el ancho de 375 px.
+
 ## 4. Reglas
 
 1. **Nada en línea.** Ni `<script>`, ni `<style>`, ni `style=""`, ni `onclick`. La CSP de Julián no los permitirá. Lo verifican las pruebas en cada página.

@@ -1,0 +1,12 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/estados.html" import etiqueta_principio, estado_vacio %}
+{% from "biblioteca/_tarjeta.html" import tarjeta %}
+{% block titulo %}{{ nombres[principio] }} · Biblioteca{% endblock %}
+{% block contenido %}
+<nav aria-label="Ruta de navegación"><a href="{{ url_for('biblioteca.indice') }}">Biblioteca</a></nav>
+<h1>{{ etiqueta_principio(principio.value) }}</h1>
+<p>{{ descripcion }}</p>
+{% for modulo in modulos %}{{ tarjeta(modulo, completados, nivel=2) }}{% else %}
+{{ estado_vacio("Aún no hay módulos", "Cuando el equipo publique módulos de este principio, aparecerán aquí.", url_for('biblioteca.indice'), "Volver a la biblioteca") }}
+{% endfor %}
+{% endblock %}

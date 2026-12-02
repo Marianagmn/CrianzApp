@@ -1,5 +1,6 @@
 """T-AUTHZ y T-PRIV con asignaciones sintéticas y el rol real de PostgreSQL."""
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from threading import Event
@@ -405,7 +406,7 @@ def test_matriz_api_exige_politica_a_todas_las_rutas_de_estudio(identidad_app):
     protected = {}
     for rule in web.url_map.iter_rules():
         if rule.rule.startswith("/api/v1/"):
-            route = rule.rule.removeprefix("/api/v1").replace("<participant_id>", "{participant_id}")
+            route = re.sub(r"<(?:\w+:)?(\w+)>", r"{\1}", rule.rule.removeprefix("/api/v1"))
             methods.setdefault(route, set()).update(rule.methods - {"HEAD", "OPTIONS"})
             if rule.endpoint.startswith("authz."):
                 protected[rule.endpoint] = web.view_functions[rule.endpoint].permiso_estudio

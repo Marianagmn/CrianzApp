@@ -138,6 +138,20 @@ paths:
       responses:
         '204': {description: Caracterización guardada}
         default: {$ref: '#/components/responses/Error'}
+  /content/modules/{slug}/completion:
+    post:
+      operationId: completarModulo
+      description: >-
+        Marca un micro-módulo publicado como completado por la cuenta (S5, RC-05).
+        Idempotente. 404 si el módulo no existe, no está publicado o se retiró;
+        403 sin el consentimiento de servicio vigente.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: slug, in: path, required: true, schema: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}}
+      responses:
+        '204': {description: Módulo marcado como completado}
+        default: {$ref: '#/components/responses/Error'}
   /participants/{participant_id}:
     get:
       operationId: consultarParticipante

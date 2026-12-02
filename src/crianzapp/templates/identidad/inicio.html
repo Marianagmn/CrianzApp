@@ -16,6 +16,14 @@
   <p><a class="boton boton--secundario" href="{{ url_for('identidad.consentimientos') }}">Revisar mis consentimientos</a></p>
 </section>
 
+{% if url_si_existe('biblioteca.indice') %}
+<section aria-labelledby="titulo-biblioteca">
+  <h2 id="titulo-biblioteca">Biblioteca</h2>
+  <p>Micro-módulos de 10 a 15 minutos sobre Conexión, Empoderamiento y Corrección.</p>
+  <p><a class="boton boton--secundario" href="{{ url_si_existe('biblioteca.indice') }}">Ir a la biblioteca</a></p>
+</section>
+{% endif %}
+
 {% if url_si_existe('onboarding.caracterizacion') %}
 <section aria-labelledby="titulo-familia">
   <h2 id="titulo-familia">Sobre tu familia</h2>

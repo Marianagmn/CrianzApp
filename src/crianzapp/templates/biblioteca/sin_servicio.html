@@ -1,0 +1,7 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/estados.html" import estado_error %}
+{% block titulo %}Falta un paso · Biblioteca{% endblock %}
+{% block contenido %}
+<h1>Biblioteca</h1>
+{{ estado_error("Falta aceptar el uso del servicio", "Para ver la biblioteca, revisa y acepta el uso del servicio en tus consentimientos.", url_si_existe('identidad.consentimientos'), "Ir a mis consentimientos") }}
+{% endblock %}

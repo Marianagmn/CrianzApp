@@ -26,6 +26,7 @@ NAVEGACION = (
     ("publico.inicio", "Inicio"),
     ("publico.marco_tbri", "Marco TBRI"),
     ("publico.transparencia", "Transparencia de la IA"),
+    ("biblioteca.indice", "Biblioteca"),
 )
 
 
