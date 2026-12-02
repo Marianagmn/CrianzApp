@@ -8,7 +8,7 @@
 
 ## Orden de ejecución propuesto
 
-0. **Inscripción de participantes** (transversal, primera prioridad): operación atómica, FK de cohorte (0008), retiro y comando sintético. Propuesta y decisiones D1–D8 en [inscripción de participantes](../seguridad/inscripcion-participantes.md). Desbloquea la caracterización y el catálogo fuera de las pruebas, y es requisito de S7–S10.
+0. **Inscripción de participantes** — ✅ implementada para datos sintéticos en `feat/s4-inscripcion-participantes` (0008, operador, demo); D1–D6 aplicadas como propuestas, D7–D8 abiertas. Operación atómica, FK de cohorte, retiro, traslado, asignaciones y comando sintético. Propuesta y decisiones D1–D8 en [inscripción de participantes](../seguridad/inscripcion-participantes.md). Desbloquea la caracterización y el catálogo fuera de las pruebas, y es requisito de S7–S10.
 1. S5 → S16 en el orden del plan, salvo que una decisión de §0 obligue a adelantar algo (p. ej. D3 antes de S8).
 
 **Asistente real:** no se habilita en ningún entorno compartido hasta que estén **a la vez** los controles de S6, el escalamiento de S9 (`EmisorSenales` con `SafetySignal` y cola atendida) y las aprobaciones correspondientes (ADR-010, protocolo SUP-18, corpus SUP-20 y claves rotadas). Retirar `asistente` de `PENDIENTES_DE_CONTROLES` exige las tres cosas.
@@ -163,7 +163,7 @@ Leyenda de las columnas: **Hay** = lo que Mariana dejó funcionando; **A medias*
 
 | Pendiente | Por qué importa | Propuesta |
 |---|---|---|
-| **Inscripción** (participante + `identity_study_link` + grant `caregiver`) — **prioridad 0** | Sin ella `/api/v1/me/onboarding` y `/program/sessions` dan 404 a toda cuenta: la caracterización y el catálogo solo funcionan en pruebas, que insertan con el rol administrador. El servidor de demo tampoco inscribe. | [Propuesta](../seguridad/inscripcion-participantes.md): operación atómica con el rol dueño, auditoría, revocación de sesiones, retiro y comando solo sintético. Decisiones D1–D8 con Mariana. |
+| **Inscripción** (participante + `identity_study_link` + grant `caregiver`) — **prioridad 0** | Sin ella `/api/v1/me/onboarding` y `/program/sessions` dan 404 a toda cuenta: la caracterización y el catálogo solo funcionan en pruebas, que insertan con el rol administrador. El servidor de demo tampoco inscribe. | ✅ Implementada (sintética): [inscripción](../seguridad/inscripcion-participantes.md), funciones de 0008 con `crianzapp_operador`, `flask estudio` y consola de la demo. Falta la aceptación de D1–D6 y las decisiones D7–D8 ([custodia](../seguridad/custodia-identidad.md)). |
 | **FK `study_participant.cohort_id → program_cohort`** | Hoy la cohorte es un UUID sin integridad referencial. | FK compuesta `(cohort_id, study_id) → program_cohort (id, study_id)` en 0008, `NOT VALID` + `VALIDATE`, junto con la inscripción (D5); ajustar `aprovisionar` en las pruebas. |
 | **Asignación del facilitador** | El CHECK de `role_grant` exige `participant_id` para `facilitator`: la asignación es por participante, pero el tablero agrega por cohorte. | Decidir D3 antes de S8. |
 | **Revalidación transaccional del consentimiento** | Biblioteca (y lo nuevo) comprueba el consentimiento antes y escribe después. | Mismo patrón que S4: comprobar dentro de la transacción de escritura. |
