@@ -1,0 +1,343 @@
+openapi: 3.1.0
+info:
+  title: CrianzApp, identidad y estudio
+  version: 1.0.0
+  description: Contrato same-origin de S3 y S4 para pruebas sintéticas.
+servers:
+  - url: /api/v1
+paths:
+  /auth/csrf:
+    get:
+      operationId: obtenerCsrf
+      responses:
+        '200': {$ref: '#/components/responses/Csrf'}
+  /auth/register:
+    post:
+      operationId: registrarCuenta
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody: {$ref: '#/components/requestBodies/Register'}
+      responses:
+        '202': {$ref: '#/components/responses/Received'}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/verify:
+    post:
+      operationId: verificarCorreo
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody: {$ref: '#/components/requestBodies/Token'}
+      responses:
+        '204': {description: Correo confirmado}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/login:
+    post:
+      operationId: iniciarSesion
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody: {$ref: '#/components/requestBodies/Login'}
+      responses:
+        '200': {$ref: '#/components/responses/Csrf'}
+        '401': {$ref: '#/components/responses/Error'}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/logout:
+    post:
+      operationId: cerrarSesion
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      responses:
+        '204': {description: Sesión revocada y cookie eliminada}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/recovery:
+    post:
+      operationId: solicitarRecuperacion
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody: {$ref: '#/components/requestBodies/Recovery'}
+      responses:
+        '202': {$ref: '#/components/responses/Received'}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/recovery/confirm:
+    post:
+      operationId: restablecerClave
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody: {$ref: '#/components/requestBodies/Reset'}
+      responses:
+        '204': {description: Token consumido y sesiones revocadas}
+        default: {$ref: '#/components/responses/Error'}
+  /auth/password:
+    post:
+      operationId: cambiarClave
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody: {$ref: '#/components/requestBodies/ChangePassword'}
+      responses:
+        '204': {description: Credencial actualizada y sesiones revocadas}
+        default: {$ref: '#/components/responses/Error'}
+  /me:
+    get:
+      operationId: consultarCuenta
+      security: [{Session: []}]
+      responses:
+        '200':
+          description: Cuenta propia
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [account_id]
+                properties:
+                  account_id: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Error'}
+  /me/consents:
+    get:
+      operationId: consultarConsentimientos
+      security: [{Session: []}]
+      responses:
+        '200':
+          description: Finalidades activas y decisión vigente del titular
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [choices]
+                properties:
+                  choices:
+                    type: array
+                    items: {$ref: '#/components/schemas/Choice'}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: decidirConsentimiento
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody: {$ref: '#/components/requestBodies/Consent'}
+      responses:
+        '204': {description: Decisión registrada o ya vigente}
+        '409': {$ref: '#/components/responses/Error'}
+        default: {$ref: '#/components/responses/Error'}
+  /me/onboarding:
+    get:
+      operationId: consultarCaracterizacion
+      security: [{Session: []}]
+      responses:
+        '200':
+          description: Instantánea de caracterización propia
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [onboarding]
+                properties:
+                  onboarding:
+                    oneOf: [{$ref: '#/components/schemas/Onboarding'}, {type: 'null'}]
+        default: {$ref: '#/components/responses/Error'}
+    put:
+      operationId: guardarCaracterizacion
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Onboarding'}
+      responses:
+        '204': {description: Caracterización guardada}
+        default: {$ref: '#/components/responses/Error'}
+  /participants/{participant_id}:
+    get:
+      operationId: consultarParticipante
+      security: [{Session: []}]
+      parameters:
+        - name: participant_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Identificadores de participante autorizado y cohorte
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [participant_id, cohort_id]
+                properties:
+                  participant_id: {type: string, format: uuid}
+                  cohort_id: {type: string, format: uuid}
+        default: {$ref: '#/components/responses/Error'}
+  /program/sessions:
+    get:
+      operationId: listarSesionesDeCohorte
+      description: Disponible al conectar el catálogo de Mariana.
+      security: [{Session: []}]
+      parameters:
+        - name: participant_id
+          in: query
+          description: El facilitador indica un participante asignado.
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Sesiones de la cohorte autorizada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessions]
+                properties:
+                  sessions:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, number]
+                      properties:
+                        id: {type: string, format: uuid}
+                        number: {type: integer}
+        default: {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    Session:
+      type: apiKey
+      in: cookie
+      name: __Host-crianzapp
+      description: Cookie opaca. En HTTP local se llama crianzapp.
+  parameters:
+    Csrf:
+      name: X-CSRFToken
+      in: header
+      required: true
+      schema: {type: string}
+  responses:
+    Error:
+      description: Error con código, mensaje público y UUID de solicitud.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code, message, request_id]
+                properties:
+                  code: {type: string}
+                  message: {type: string}
+                  request_id: {type: string, format: uuid}
+    Csrf:
+      description: Token CSRF asociado a la sesión vigente.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [csrf_token]
+            properties:
+              csrf_token: {type: string}
+    Received:
+      description: Solicitud recibida sin confirmar la existencia de una cuenta.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [received]
+            properties:
+              received: {const: true}
+  schemas:
+    Email: {type: string, format: email, maxLength: 254}
+    Password: {type: string, minLength: 15, maxLength: 128, writeOnly: true}
+    Token: {type: string, pattern: '^[A-Za-z0-9_-]{43}$', writeOnly: true}
+    Purpose: {type: string, enum: [service, research, contact, whatsapp]}
+    Choice:
+      type: object
+      required: [purpose, version, text_ref, draft, accepted]
+      properties:
+        purpose: {$ref: '#/components/schemas/Purpose'}
+        version: {type: string}
+        text_ref: {type: string}
+        draft: {type: boolean}
+        accepted: {type: boolean}
+    Onboarding:
+      type: object
+      additionalProperties: false
+      required: [version, answers]
+      properties:
+        version: {type: string, maxLength: 40}
+        answers:
+          type: object
+          additionalProperties: false
+          description: El YAML vigente determina las claves obligatorias y sus códigos de opción.
+          properties:
+            rango_edad_cuidador: {type: string}
+            relacion: {type: string}
+            nivel_educativo: {type: string}
+            rango_edad_nino: {type: string}
+  requestBodies:
+    Register:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [email, password, invitation]
+            properties:
+              email: {$ref: '#/components/schemas/Email'}
+              password: {$ref: '#/components/schemas/Password'}
+              invitation: {$ref: '#/components/schemas/Token'}
+    Token:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [token]
+            properties:
+              token: {$ref: '#/components/schemas/Token'}
+    Login:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [email, password]
+            properties:
+              email: {$ref: '#/components/schemas/Email'}
+              password: {$ref: '#/components/schemas/Password'}
+    Recovery:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [email]
+            properties:
+              email: {$ref: '#/components/schemas/Email'}
+    Reset:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [token, password]
+            properties:
+              token: {$ref: '#/components/schemas/Token'}
+              password: {$ref: '#/components/schemas/Password'}
+    ChangePassword:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [current_password, password]
+            properties:
+              current_password: {$ref: '#/components/schemas/Password'}
+              password: {$ref: '#/components/schemas/Password'}
+    Consent:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [purpose, version, accepted]
+            properties:
+              purpose: {$ref: '#/components/schemas/Purpose'}
+              version: {type: string}
+              accepted: {type: boolean}

@@ -57,9 +57,9 @@ tests/
 
 El paquete puede empezar bajo `src/` aprovechando el layout actual. La inclusión de componentes no implica construir todo en MVP. No se crean clases “Manager” universales, repositorios genéricos mágicos ni objetos que concentren el proceso completo.
 
-### 3.1 Árbol real al cierre de S2 (diciembre de 2026)
+### 3.1 Árbol implementado en S3–S4
 
-El árbol de arriba es la propuesta de octubre y se conserva como referencia. Este es el código que existe. ✅ existe · 🔜 llega en la semana indicada.
+El árbol de arriba es la propuesta de octubre y se conserva como referencia. El árbol de implementación para la integración de S3–S4 es el siguiente.
 
 ```text
 src/crianzapp/
@@ -71,18 +71,24 @@ src/crianzapp/
     publico/                  inicio, marco TBRI (RC-01) y transparencia (RC-04) ✅
     salud.py                  /health/live y /health/ready ✅
     seguridad.py              Talisman (CSP con nonce, HSTS, cabeceras), CSRF, proxies por red, hosts permitidos ✅
-    auth/ web/ api/v1/        🔜 S3 en adelante
+    auth/                     rutas API, integración Jinja y sesiones opacas
+    authz.py                  decorador y rutas privadas del estudio
+    trazabilidad.py           correlación y errores uniformes
   application/
     assistant/                agente del Avance 3 detrás de puertos (M1, no activo) ✅
-    identity/ privacy/ …      🔜 S3–S4
+    identity/ privacy/       ciclo de cuenta y consentimiento
+    authorization/ audit/    acceso al estudio, onboarding y eventos estructurados
   domain/
     safety/                   clasificación de riesgo (M1) ✅
+    identity/ authorization/  cuenta, roles, grants y alcance
   infrastructure/
     db/                       motor SQLAlchemy 2 + psycopg 3, sesión por petición, Base, versión del esquema en /ready ✅
+    credenciales.py          Argon2id y buzón sintético
+    esquema_onboarding.py   carga de YAML controlado por el equipo
     knowledge/ llm/ web/      índice, Groq y Tavily (M1; no se cargan al crear la app) ✅
   sinteticos/                 generador de datos sintéticos ✅
   templates/ static/          layout, componentes, errores, CSS y fuentes (Mariana) ✅
-migrations/                   Alembic; 0001 = línea base sin tablas (la app solo lee alembic_version) ✅
+migrations/                   0001 línea base · 0002 identidad e historial · 0003 alcance y auditoría
 compose.yaml, Dockerfile      PostgreSQL 16, migraciones y app con Gunicorn ✅
 docker/postgres/initdb/       roles separados: migraciones (dueño del esquema) y app (permisos tabla por tabla) ✅
 ```
@@ -158,6 +164,10 @@ No se propone entidad `ChildProfile` con nombre/fecha de nacimiento ni puntuaci�
 
 Prefijo `/api/v1`; JSON UTF-8; fechas RFC 3339 UTC; UUID; esquema OpenAPI versionado en implementación; errores uniformes `{ "error": {"code":"...", "message":"...", "request_id":"..."}}`. Nunca incluir stack traces, datos de otros participantes ni detalle que permita enumeración. Autenticación preferida para la propia UI: sesión segura same-site + CSRF para operaciones mutativas; bearer token solo si existe cliente no navegador y con gestión específica. `Idempotency-Key` en operaciones de escritura externas/reintento.
 
+Los contratos activos de [S3](../seguridad/autenticacion.md) y
+[S4](../seguridad/integracion-estudio.md) detallan el estado de integración.
+El [contrato OpenAPI](openapi-s3-s4.yaml) describe las rutas privadas y de cuenta.
+
 | Método/ruta | Actor | Solicitud/respuesta conceptual | Validación/permiso |
 |---|---|---|---|
 | `POST /auth/register` | Visitante | email/invitación/credencial → cuenta y verificación pendiente | rate limit, respuesta neutra; no crea consentimiento de investigación |
@@ -219,22 +229,3 @@ Prefijo `/api/v1`; JSON UTF-8; fechas RFC 3339 UTC; UUID; esquema OpenAPI versio
 - **Contexto:** correo, SMS, WhatsApp y foro tienen implicaciones de consentimiento, proveedor, costo, operación y moderación.
 - **Decisión:** MVP solo puede considerar email transaccional no sensible después de aprobación; WhatsApp/SMS y foro requieren informe de factibilidad/gate.
 - **Consecuencias:** menor complejidad; recordatorios no esenciales no deben bloquear MVP; toda expansión tendrá ADR propio.
-
-### Árbol implementado en S3–S4
-
-```text
-src/crianzapp/
-  domain/identity/        cuenta, correo, contraseña y forma del token
-  domain/authorization/   roles, grants y evaluación de alcance
-  application/identity/   ciclo de cuenta, credenciales y sesiones
-  application/privacy/    vigencia de consentimiento
-  application/authorization/  acceso al estudio, onboarding y puerto del catálogo
-  application/audit/      eventos estructurados
-  infrastructure/db/     almacenamiento, transacciones y permisos PostgreSQL
-  presentation/auth/      API same-origin, Flask-Login y vistas de identidad
-  presentation/authz.py   decorador y rutas privadas de estudio
-```
-
-Los contratos activos de [S3](../seguridad/autenticacion.md) y
-[S4](../seguridad/integracion-estudio.md) amplían este diseño. La ruta
-canónica de consentimiento es `/api/v1/me/consents`.
