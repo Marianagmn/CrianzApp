@@ -22,7 +22,7 @@ Toda página extiende `base.html` y define dos bloques: `titulo` (el `<title>` q
 
 | Qué trae el layout | Para qué |
 |---|---|
-| Atkinson Hyperlegible autoalojada (400 y 700), precargada y con `font-display: swap` | Legibilidad sin depender de un proveedor externo ni abrir la CSP; el texto se ve de inmediato mientras carga |
+| Atkinson Hyperlegible autoalojada (400 y 700), ambas precargadas y con `font-display: optional` | Legibilidad sin depender de un proveedor externo ni abrir la CSP. El texto se ve de inmediato y nunca cambia de fuente a mitad de lectura: con `swap`, una fuente que llegaba tarde recomponía la navegación (CLS ≈ 0,4, intermitente en la CI). Si la fuente no llega en ~100 ms, esa página usa la del sistema y la siguiente ya la toma de la caché |
 | `lang="es-CO"` y `color-scheme` | Lectores de pantalla en español; tema claro u oscuro según el sistema |
 | Enlace «Saltar al contenido» como primer elemento enfocable | WCAG 2.4.1. Aparece al tabular y lleva el foco a `<main id="contenido">` |
 | `<header>`, `<nav aria-label="Principal">`, `<main>` y `<footer>` | Landmarks para navegar por regiones |

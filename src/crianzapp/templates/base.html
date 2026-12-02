@@ -11,8 +11,10 @@
   <meta name="color-scheme" content="light dark">
   <title>{% block titulo %}{% endblock %} · CrianzApp</title>
   <meta name="description" content="{% block descripcion %}Programa de parentalidad basado en TBRI con apoyo digital.{% endblock %}">
-  {#- Precarga la fuente regular: es la del texto de cuerpo y evita el salto al cambiar de fuente. -#}
+  {#- Precarga los dos pesos (cuerpo y títulos de toda página): con font-display: optional
+      solo se usan si llegan en el periodo de bloqueo, así que deben pedirse antes que el CSS. -#}
   <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible/atkinson-hyperlegible-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible/atkinson-hyperlegible-700.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/fuentes.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
