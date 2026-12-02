@@ -14,14 +14,15 @@ from jinja2 import TemplateNotFound
 from sqlalchemy.exc import SQLAlchemyError
 
 from crianzapp.application.audit.eventos import Accion, Motivo, Objeto
-from crianzapp.application.identity.cuentas import Identidad
+from crianzapp.application.identity.cuentas import Identidad, digest
 from crianzapp.application.privacy.consentimiento import (
     Consentimiento,
     CuentaNoDisponible,
+    Eleccion,
     Finalidad,
     VersionNoVigente,
 )
-from crianzapp.domain.identity.modelo import normalizar_email, validar_password
+from crianzapp.domain.identity.modelo import SesionAutorizada, normalizar_email, validar_password
 from crianzapp.infrastructure.db.auditoria import AuditoriaPostgres
 from crianzapp.infrastructure.db.identidad import IdentidadPostgres
 from crianzapp.presentation.auth.sesiones import SesionesPostgres, sesion_web
@@ -48,6 +49,20 @@ def principal() -> UUID:
     if not current_user.is_authenticated:
         abort(401)
     return UUID(current_user.get_id())
+
+
+def principal_sesion() -> SesionAutorizada:
+    account = principal()
+    actual = sesion_web()
+    if actual.token is None:
+        abort(401)
+    return SesionAutorizada(account, digest(actual.token), actual.idle)
+
+
+def representar_eleccion(choice: Eleccion) -> dict[str, Any]:
+    response = asdict(choice)
+    response["published_at"] = choice.published_at.isoformat() if choice.published_at is not None else None
+    return response
 
 
 def entrada(*fields: str) -> Mapping[str, Any]:
@@ -178,11 +193,8 @@ def registrar(
     @api.post("/auth/logout")
     def logout() -> tuple[str, int]:
         entrada()
-        principal()
+        identity.logout(principal_sesion())
         actual = sesion_web()
-        if actual.token is None:
-            abort(401)
-        identity.logout(actual.token)
         logout_user()
         actual.cerrar()
         return "", 204
@@ -204,17 +216,17 @@ def registrar(
         token, password = cadenas("token", "password")
         if not identity.consumir("recovery", token, password):
             abort(400)
-        if (token_actual := sesion_web().token) is not None:
-            identity.logout(token_actual)
+        if sesion_web().token is not None:
+            identity.logout(principal_sesion())
             logout_user()
             sesion_web().cerrar()
         return "", 204
 
     @api.post("/auth/password")
     def cambiar() -> tuple[str, int]:
-        account = principal()
+        session = principal_sesion()
         limite("change")
-        if not identity.cambiar(account, *cadenas("current_password", "password")):
+        if not identity.cambiar(session, *cadenas("current_password", "password")):
             abort(401)
         logout_user()
         sesion_web().cerrar()
@@ -226,16 +238,16 @@ def registrar(
 
     @api.get("/me/consents")
     def consentimientos() -> Response:
-        return jsonify(choices=[asdict(choice) for choice in consent.choices(principal())])
+        return jsonify(choices=[representar_eleccion(choice) for choice in consent.choices(principal())])
 
     @api.post("/me/consents")
     def decidir() -> tuple[str, int]:
-        account = principal()
+        session = principal_sesion()
         data = entrada("purpose", "version", "accepted")
         purpose, version, accepted = data["purpose"], data["version"], data["accepted"]
         if not isinstance(purpose, str) or not isinstance(version, str) or type(accepted) is not bool:
             abort(400)
-        consent.decidir(account, Finalidad(purpose), version, accepted, "api")
+        consent.decidir(session, Finalidad(purpose), version, accepted, "api")
         return "", 204
 
     def pantalla(template: str, *, privada: bool = False) -> ResponseReturnValue:

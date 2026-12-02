@@ -12,6 +12,7 @@ from uuid import UUID
 from crianzapp.application.audit.eventos import Accion, Evento, Motivo, Objeto
 from crianzapp.application.authorization.onboarding import Esquema, EsquemaNoDisponible, Respuestas
 from crianzapp.domain.authorization.modelo import Grant, Permiso, Recurso, Rol, evaluar
+from crianzapp.domain.identity.modelo import SesionAutorizada
 
 
 class AccesoDenegado(Exception):
@@ -20,13 +21,17 @@ class AccesoDenegado(Exception):
 
 @dataclass(frozen=True)
 class Solicitud:
-    actor: UUID
+    session: SesionAutorizada
     request_id: UUID
     target: UUID | None = None
 
+    @property
+    def actor(self) -> UUID:
+        return self.session.account_id
+
 
 class EstudioTx(Protocol):
-    def resource(self, actor: UUID, target: UUID | None, synthetic: bool, lock: bool) -> Recurso | None: ...
+    def resource(self, session: SesionAutorizada, target: UUID | None, synthetic: bool) -> Recurso | None: ...
     def grants(self, actor: UUID, scope: Recurso) -> list[Grant]: ...
     def onboarding(self, participant: UUID) -> Respuestas | None: ...
     def guardar(self, participant: UUID, version: str, answers: dict[str, str]) -> None: ...
@@ -53,14 +58,6 @@ class SeguridadEstudio:
         self.store = store
         self.schema = schema
         self.synthetic = synthetic
-
-    def autorizar(self, solicitud: Solicitud, permission: Permiso) -> None:
-        try:
-            with self.store.transaction() as tx:
-                self._autorizar(tx, solicitud, permission)
-        except AccesoDenegado:
-            self.denegar(solicitud, permission)
-            raise
 
     def ver_participante(self, solicitud: Solicitud) -> Recurso:
         return self._ejecutar(solicitud, Permiso.PARTICIPANT_READ, _devolver_recurso)
@@ -113,7 +110,7 @@ class SeguridadEstudio:
 
     def _autorizar(self, tx: EstudioTx, solicitud: Solicitud, permission: Permiso) -> tuple[Recurso, Rol]:
         if self.synthetic:
-            resource = tx.resource(solicitud.actor, solicitud.target, self.synthetic, lock=True)
+            resource = tx.resource(solicitud.session, solicitud.target, self.synthetic)
             if resource is not None:
                 role = evaluar(
                     solicitud.actor, permission, resource, tx.grants(solicitud.actor, resource), datetime.now(UTC)

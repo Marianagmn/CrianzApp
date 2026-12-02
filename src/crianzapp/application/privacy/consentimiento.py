@@ -1,9 +1,12 @@
 """Política de vigencia y finalidades del consentimiento."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 from typing import Protocol
 from uuid import UUID
+
+from crianzapp.domain.identity.modelo import SesionAutorizada
 
 
 class Finalidad(StrEnum):
@@ -20,6 +23,12 @@ class Eleccion:
     text_ref: str
     draft: bool
     accepted: bool
+    content: str
+    content_sha256: str
+    language: str
+    published_at: datetime | None
+    evidence_legacy: bool
+    prior_acceptance_version: str | None
 
 
 class VersionNoVigente(Exception):
@@ -31,8 +40,16 @@ class CuentaNoDisponible(Exception):
 
 
 class ConsentimientosStore(Protocol):
-    def choices(self, account: UUID) -> list[Eleccion]: ...
-    def record(self, account: UUID, purpose: Finalidad, version: str, accepted: bool, channel: str) -> None: ...
+    def choices(self, account: UUID, synthetic: bool) -> list[Eleccion]: ...
+    def record(
+        self,
+        session: SesionAutorizada,
+        purpose: Finalidad,
+        version: str,
+        accepted: bool,
+        channel: str,
+        synthetic: bool,
+    ) -> None: ...
 
 
 class Consentimiento:
@@ -41,12 +58,17 @@ class Consentimiento:
         self.synthetic = synthetic
 
     def choices(self, account: UUID) -> list[Eleccion]:
-        return [choice for choice in self.store.choices(account) if self.synthetic or not choice.draft]
+        return self.store.choices(account, self.synthetic)
 
-    def decidir(self, account: UUID, purpose: Finalidad, version: str, accepted: bool, channel: str) -> None:
-        if not any(choice.purpose == purpose and choice.version == version for choice in self.choices(account)):
-            raise VersionNoVigente
-        self.store.record(account, purpose, version, accepted, channel)
+    def decidir(
+        self,
+        session: SesionAutorizada,
+        purpose: Finalidad,
+        version: str,
+        accepted: bool,
+        channel: str,
+    ) -> None:
+        self.store.record(session, purpose, version, accepted, channel, self.synthetic)
 
     def vigente(self, account: UUID, purpose: Finalidad) -> bool:
         if purpose is Finalidad.WHATSAPP:

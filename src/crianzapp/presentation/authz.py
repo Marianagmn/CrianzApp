@@ -14,7 +14,7 @@ from crianzapp.application.authorization.acceso import AccesoDenegado, CatalogoP
 from crianzapp.application.authorization.onboarding import EsquemaNoDisponible, VersionOnboardingInvalida
 from crianzapp.domain.authorization.modelo import Permiso, Rol
 from crianzapp.infrastructure.db.estudio import OperadorGrants
-from crianzapp.presentation.auth import entrada, principal
+from crianzapp.presentation.auth import entrada, principal_sesion
 from crianzapp.presentation.trazabilidad import error_api, request_id
 
 
@@ -24,22 +24,22 @@ def registrar(
     def requiere(
         permiso: Permiso, alcance: Callable[..., str | None]
     ) -> Callable[..., Callable[..., ResponseReturnValue]]:
-        """Resuelve el alcance y consulta la política antes de invocar la vista."""
+        """Resuelve principal y alcance. El caso de uso decide y audita en su transacción."""
 
         def decorate(view: Callable[[Solicitud], ResponseReturnValue]) -> Callable[..., ResponseReturnValue]:
             @wraps(view)
             def protected(**values: str) -> ResponseReturnValue:
-                query = Solicitud(principal(), UUID(request_id()))
+                query = Solicitud(principal_sesion(), UUID(request_id()))
                 try:
                     raw = alcance(**values)
                     if raw is not None:
-                        query = Solicitud(query.actor, query.request_id, UUID(raw))
+                        query = Solicitud(query.session, query.request_id, UUID(raw))
                 except ValueError:
                     service.denegar(query, permiso)
                     raise AccesoDenegado from None
-                service.autorizar(query, permiso)
                 return view(query)
 
+            protected.__dict__["permiso_estudio"] = permiso
             return protected
 
         return decorate

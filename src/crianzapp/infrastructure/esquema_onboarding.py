@@ -20,7 +20,12 @@ def cargar_esquema(path: Path) -> Esquema:
         data = yaml.safe_load(raw)
     except yaml.YAMLError as error:
         raise ValueError("YAML de caracterización inválido") from error
-    if not isinstance(data, dict) or set(data) != {"version", "draft", "fields"}:
+    if not isinstance(data, dict) or not {"version", "draft", "fields"} <= data.keys() <= {
+        "version",
+        "draft",
+        "fields",
+        "required",
+    }:
         raise ValueError("Estructura de caracterización inválida")
     version, draft, raw_fields = data["version"], data["draft"], data["fields"]
     if not isinstance(version, str) or type(draft) is not bool or not isinstance(raw_fields, dict):
@@ -30,4 +35,8 @@ def cargar_esquema(path: Path) -> Esquema:
         if not isinstance(key, str) or not isinstance(options, list) or not all(isinstance(v, str) for v in options):
             raise ValueError("Campo de caracterización inválido")
         fields[key] = frozenset(options)
-    return Esquema(version, MappingProxyType(fields), draft)
+    # Los esquemas existentes mantienen su contrato cuando omiten required.
+    required = data.get("required", list(fields))
+    if not isinstance(required, list) or not all(isinstance(key, str) for key in required):
+        raise ValueError("Campos obligatorios de caracterización inválidos")
+    return Esquema(version, MappingProxyType(fields), draft, frozenset(required))

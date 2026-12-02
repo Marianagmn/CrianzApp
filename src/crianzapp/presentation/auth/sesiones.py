@@ -13,6 +13,7 @@ from crianzapp.presentation.trazabilidad import request_id
 
 
 class SesionWeb(SecureCookieSession):
+    idle = 0
     token: str | None = None
     account_id: UUID | None = None
     revoked = False
@@ -59,6 +60,7 @@ class SesionesPostgres(SecureCookieSessionInterface):
                 return SesionWeb()
             account_id, csrf_secret = data
             opened = SesionWeb({"_user_id": str(account_id), "_fresh": True, "csrf_token": csrf_secret})
+            opened.idle = self.idle
             opened.token = token
             opened.account_id = account_id
             return opened

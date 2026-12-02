@@ -14,8 +14,10 @@ from crianzapp.application.authorization.acceso import EstudioTx
 from crianzapp.application.authorization.onboarding import Respuestas
 from crianzapp.application.privacy.consentimiento import Finalidad
 from crianzapp.domain.authorization.modelo import Alcance, Grant, Recurso, Rol
+from crianzapp.domain.identity.modelo import SesionAutorizada
 from crianzapp.infrastructure.db.auditoria import insertar
-from crianzapp.infrastructure.db.consentimiento import elecciones
+from crianzapp.infrastructure.db.consentimiento import bloquear_catalogo, elecciones
+from crianzapp.infrastructure.db.identidad import sesion_vigente
 
 
 class EstudioPostgres:
@@ -30,17 +32,20 @@ class EstudioPostgres:
     def denied(self, event: Evento) -> None:
         key = sha256(f"audit-study|{event.actor}|{event.action}".encode()).hexdigest()
         with self.engine.begin() as conn:
-            available = conn.execute(
+            attempts = conn.execute(
                 text("""
                 INSERT INTO identity_throttle (scope, attempts, expires_at)
                 VALUES (:key, 1, clock_timestamp() + interval '1 minute')
-                ON CONFLICT (scope) DO UPDATE SET expires_at = EXCLUDED.expires_at
-                WHERE identity_throttle.expires_at <= clock_timestamp()
-                RETURNING scope
+                ON CONFLICT (scope) DO UPDATE SET
+                    attempts = CASE WHEN identity_throttle.expires_at <= clock_timestamp()
+                                    THEN 1 ELSE least(identity_throttle.attempts + 1, 10000) END,
+                    expires_at = CASE WHEN identity_throttle.expires_at <= clock_timestamp()
+                                      THEN EXCLUDED.expires_at ELSE identity_throttle.expires_at END
+                RETURNING attempts
                 """),
                 {"key": key},
-            ).scalar_one_or_none()
-            if available is not None:
+            ).scalar_one()
+            if attempts == 1:
                 insertar(conn, event)
 
 
@@ -48,19 +53,18 @@ class TransaccionEstudio:
     def __init__(self, conn: Connection) -> None:
         self.conn = conn
 
-    def resource(self, actor: UUID, target: UUID | None, synthetic: bool, lock: bool) -> Recurso | None:
+    def resource(self, session: SesionAutorizada, target: UUID | None, synthetic: bool) -> Recurso | None:
+        actor = session.account_id
         params = {"actor": actor, "target": target, "synthetic": synthetic}
-        if (
-            lock
-            and self.conn.execute(
-                text("""
+        account = self.conn.execute(
+            text("""
             SELECT id FROM identity_account WHERE id = :actor AND active AND verified_at IS NOT NULL FOR UPDATE
             """),
-                params,
-            ).scalar_one_or_none()
-            is None
-        ):
+            params,
+        ).scalar_one_or_none()
+        if account is None or not sesion_vigente(self.conn, session):
             return None
+        bloquear_catalogo(self.conn)
         row = self.conn.execute(
             text("""
             WITH own AS (SELECT study_own_participant(:actor) AS id)
@@ -80,7 +84,9 @@ class TransaccionEstudio:
         if row is None:
             return None
         if row.owner:
-            current = {v.purpose for v in elecciones(self.conn, actor) if v.accepted and (synthetic or not v.draft)}
+            current = {
+                v.purpose for v in elecciones(self.conn, actor, synthetic) if v.accepted and (synthetic or not v.draft)
+            }
             consent = {Finalidad.SERVICE, Finalidad.RESEARCH} <= current
         else:
             consent = bool(
