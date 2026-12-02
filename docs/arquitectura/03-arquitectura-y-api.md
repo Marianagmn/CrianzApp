@@ -4,7 +4,7 @@
 
 **Monolito modular Flask**, organizado en presentación, aplicación, dominio e infraestructura, desplegado inicialmente como una unidad web y una base de datos relacional PostgreSQL. Los módulos deben tener límites de importación y servicios pequeños por caso de uso. Evitar microservicios: el equipo, la tesis y el alcance MVP no justifican la complejidad operativa distribuida. El RAG puede ejecutarse dentro de un adaptador modular inicialmente, con tareas de indexación fuera de la petición web.
 
-Este es un objetivo, no una descripción del código actual. El código actual mezcla ruta, instancia y composición del RAG en `main.py`; no implementa estas capas. El árbol siguiente es el estado final de destino incremental. No requiere mover todo de una vez: primero crear pruebas de contrato y aplicar extracción vertical por módulo.
+Este árbol describe el objetivo original de octubre. En ese corte, el prototipo mezclaba ruta, instancia y composición del RAG en `main.py`. El árbol de implementación figura en §3.1. No requiere mover todo de una vez: primero crear pruebas de contrato y aplicar extracción vertical por módulo.
 
 ## 2. Capas y dependencias permitidas
 
@@ -57,37 +57,48 @@ tests/
 
 El paquete puede empezar bajo `src/` aprovechando el layout actual. La inclusión de componentes no implica construir todo en MVP. No se crean clases “Manager” universales, repositorios genéricos mágicos ni objetos que concentren el proceso completo.
 
-### 3.1 Árbol real al cierre de S2 (diciembre de 2026)
+### 3.1 Árbol implementado (corte S6)
 
-El árbol de arriba es la propuesta de octubre y se conserva como referencia. Este es el código que existe. ✅ existe · 🔜 llega en la semana indicada.
+El árbol de arriba es la propuesta de octubre y se conserva como referencia. Este es el código actual. Los diagramas, los dueños y los flujos están en [08-arquitectura-implementada.md](08-arquitectura-implementada.md).
 
 ```text
 src/crianzapp/
-  __init__.py                 create_app() diferido: importar domain/ no carga Flask ✅
-  aplicacion.py               composición: configuración, base, seguridad, salud, presentación, CLI ✅
-  config.py                   configuración por entorno validada al arranque (falla cerrada) ✅
+  __init__.py                 create_app() diferido: importar domain/ no carga Flask
+  aplicacion.py               única raíz de composición: configuración, BD, seguridad, capas web y CLI
+  config.py                   configuración por entorno validada al arranque (falla cerrada)
   presentation/
-    __init__.py               registrar(app): blueprints, errores HTML y contexto (Mariana) ✅
-    publico/                  inicio, marco TBRI (RC-01) y transparencia (RC-04) ✅
-    salud.py                  /health/live y /health/ready ✅
-    seguridad.py              Talisman (CSP con nonce, HSTS, cabeceras), CSRF, proxies por red, hosts permitidos ✅
-    auth/ web/ api/v1/        🔜 S3 en adelante
+    __init__.py               registrar(app): navegación, errores HTML 401/403/404/500 y contexto
+    publico/                  inicio, marco TBRI (RC-01) y transparencia (RC-04)
+    auth/                     API de identidad, pantallas de identidad y sesiones opacas (Julián)
+    authz.py                  @requiere(permiso, alcance) y API del estudio (Julián)
+    onboarding.py             /caracterizacion (S4)
+    biblioteca.py             /biblioteca y completar módulos (S5)
+    asistente.py              /asistente y API del chat (S6)
+    seguridad.py salud.py trazabilidad.py   CSP/CSRF/proxies, salud, request_id y errores (Julián)
   application/
-    assistant/                agente del Avance 3 detrás de puertos (M1, no activo) ✅
-    identity/ privacy/ …      🔜 S3–S4
+    identity/ privacy/ audit/ authorization/   cuenta, consentimiento, auditoría, acceso al estudio (Julián)
+    content/                  biblioteca y alt-text asistido (S5)
+    assistant/                agente con tool calling, citas [Fuente N], chat con historial TTL y puertos
   domain/
-    safety/                   clasificación de riesgo (M1) ✅
+    identity/ authorization/  cuenta, roles, grants y alcance (Julián)
+    content/                  ContentItem, ContentVersion y bloques por formato (S5)
+    safety/                   clasificación de riesgo determinística
   infrastructure/
-    db/                       motor SQLAlchemy 2 + psycopg 3, sesión por petición, Base, versión del esquema en /ready ✅
-    knowledge/ llm/ web/      índice, Groq y Tavily (M1; no se cargan al crear la app) ✅
-  sinteticos/                 generador de datos sintéticos ✅
-  templates/ static/          layout, componentes, errores, CSS y fuentes (Mariana) ✅
-migrations/                   Alembic; 0001 = línea base sin tablas (la app solo lee alembic_version) ✅
-compose.yaml, Dockerfile      PostgreSQL 16, migraciones y app con Gunicorn ✅
-docker/postgres/initdb/       roles separados: migraciones (dueño del esquema) y app (permisos tabla por tabla) ✅
+    db/                       motor y repositorios PostgreSQL (identidad, consentimiento, estudio, auditoría,
+                              programa, contenido, asistente)
+    knowledge/                índice BM25 + Chroma y registro del corpus (M3)
+    llm/ web/                 Groq (texto y visión) y Tavily: se importan solo al usarse
+    credenciales.py esquema_onboarding.py
+  recursos/onboarding/        caracterizacion.yaml (SUP-05, borrador)
+  sinteticos/                 generador, sembrado del programa y contenido de ejemplo
+  templates/ static/          layout, componentes, pantallas, CSS, JS de módulo y fuentes
+migrations/                   0001 base · 0002/0002a identidad y consentimiento · 0003/0004 estudio y auditoría
+                              0005 programa · 0006 biblioteca · 0007 turnos del asistente
+evaluation/                   golden set, línea base congelada y generador de respuestas para Ragas
+compose.yaml, Dockerfile      PostgreSQL 16, job de migraciones y app con Gunicorn (no root, solo lectura)
 ```
 
-Decisiones de S2 que dan forma a este árbol: [ADR-009](adr/ADR-009-sesion-en-servidor.md) (sesión en el servidor, **propuesta** hasta su aceptación conjunta), [proxies y hosts](../seguridad/proxies-y-hosts.md) y [permisos en PostgreSQL](../seguridad/permisos-bd.md).
+Decisiones de S2 que dan forma a este árbol: [ADR-009](adr/ADR-009-sesion-en-servidor.md) (sesión en el servidor, aceptada el 2026-12-02), [proxies y hosts](../seguridad/proxies-y-hosts.md) y [permisos en PostgreSQL](../seguridad/permisos-bd.md).
 
 ## 4. Módulos y responsabilidades
 
@@ -157,6 +168,10 @@ No se propone entidad `ChildProfile` con nombre/fecha de nacimiento ni puntuaci�
 ## 8. Contratos de API propuestos
 
 Prefijo `/api/v1`; JSON UTF-8; fechas RFC 3339 UTC; UUID; esquema OpenAPI versionado en implementación; errores uniformes `{ "error": {"code":"...", "message":"...", "request_id":"..."}}`. Nunca incluir stack traces, datos de otros participantes ni detalle que permita enumeración. Autenticación preferida para la propia UI: sesión segura same-site + CSRF para operaciones mutativas; bearer token solo si existe cliente no navegador y con gestión específica. `Idempotency-Key` en operaciones de escritura externas/reintento.
+
+Los contratos activos de [S3](../seguridad/autenticacion.md) y
+[S4](../seguridad/integracion-estudio.md) detallan el estado de integración.
+El [contrato OpenAPI](openapi-s3-s4.yaml) describe las rutas privadas y de cuenta.
 
 | Método/ruta | Actor | Solicitud/respuesta conceptual | Validación/permiso |
 |---|---|---|---|

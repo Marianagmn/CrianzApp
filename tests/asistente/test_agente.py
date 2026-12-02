@@ -54,8 +54,8 @@ def test_cb02_pregunta_compuesta_busca_en_base_mas_de_una_vez():
         completion(
             json_final(
                 [
-                    "Primero, intenta calmar al niño (Fuente: Doc A, p.1).",
-                    "Los sentidos alertan al cuerpo (Fuente: Doc B, p.2).",
+                    "Primero, intenta calmar al niño [Fuente 1].",
+                    "Los sentidos alertan al cuerpo [Fuente 2].",
                 ]
             )
         ),
@@ -116,7 +116,7 @@ def test_cb05_informacion_publica_va_a_la_web_despues_de_la_base():
                 }
             ]
         ),
-        completion(json_final(["La convención protege a la niñez [web: https://unicef.org/x]."])),
+        completion(json_final(["La convención protege a la niñez [Fuente 1]."])),
     ]
     agente, _, _ = _agente(secuencia)
     web = [{"titulo": "Convención", "url": "https://unicef.org/x", "extracto": "e", "origen": "web"}]
@@ -139,7 +139,7 @@ def test_cb05_informacion_publica_va_a_la_web_despues_de_la_base():
 def test_cb06_si_la_base_responde_no_busca_en_la_web():
     secuencia = [
         completion(tool_calls=[{"id": "a", "name": "buscar_en_base", "arguments": {"consulta": "rituales"}}]),
-        completion(json_final(["Los rituales fortalecen la conexión (Fuente: Doc A, p.3)."])),
+        completion(json_final(["Los rituales fortalecen la conexión [Fuente 1]."])),
     ]
     agente, _, _ = _agente(secuencia)
     fragmentos = [{"documento": "Doc A", "pagina": 3, "seccion": None, "texto": "x"}]
@@ -191,7 +191,7 @@ def test_el_registro_del_turno_no_contiene_texto_de_la_pregunta(caplog):
     pregunta = "Mi hijo Tomás de la escuela Los Pinos hace rabietas"
     secuencia = [
         completion(tool_calls=[{"id": "a", "name": "buscar_en_base", "arguments": {"consulta": pregunta}}]),
-        completion(json_final(["Ofrece agua cada dos horas (Fuente: Doc A, p.1)."])),
+        completion(json_final(["Ofrece agua cada dos horas [Fuente 1]."])),
     ]
     llm = LLMSimulado(secuencia)
     agente = AgenteCrianza(None, llm)  # registro por defecto: el log

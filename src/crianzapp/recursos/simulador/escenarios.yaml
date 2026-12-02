@@ -1,0 +1,127 @@
+# Escenarios del simulador de role-play (S11, RC-16, SUP-12).
+# BORRADOR: redactados por el equipo con palabras propias a partir de los principios
+# generales de TBRI, sin copiar el corpus (SUP-20). Pendientes de revisión de la investigadora.
+# Cada criterio de la rúbrica se reconoce por indicadores (raíces sin tildes, en minúsculas);
+# «evitar» resta. Las respuestas de referencia se usan en la evaluación dorada.
+version: escenarios-borrador-1
+borrador: true
+escenarios:
+  - id: conexion-llegada-jardin
+    principio: conexion
+    titulo: "La llegada del jardín"
+    edad: "4 años"
+    contexto: "Recoges a Sami en el jardín. Corre hacia ti, pero cuando le preguntas cómo le fue, te da la espalda y no contesta."
+    apertura: "(Sami se cruza de brazos y mira al piso) No quiero hablar."
+    criterios:
+      - {id: altura, texto: "Te pones a su altura y le das tu atención completa", indicadores: [altura, agach, ojos, mirar, mirarl, aqui contigo, a tu lado, me siento]}
+      - {id: validar, texto: "Nombras lo que parece sentir sin juzgar", indicadores: [parece, siento que, cansad, triste, enojad, molest, dificil, normal sentir]}
+      - {id: sin_presion, texto: "Le das espacio sin obligarle a hablar", indicadores: [cuando quieras, no tienes que, esper, aqui estoy, si quieres]}
+    evitar: [que te pasa ahora, contestame, maleducad, deja el drama, no seas]
+    evitar_descripcion: "Exigirle que conteste, etiquetarle («maleducado») o minimizar lo que siente."
+    reacciones:
+      desregulado: "(Sami patea el piso) ¡No! ¡Déjame!"
+      calmandose: "(Sami te mira de reojo) ...Hoy nadie jugó conmigo."
+      regulado: "(Sami te toma la mano) ¿Me cargas? Hoy fue un día feo."
+    referencia:
+      buena: "Me agacho a su altura, le miro a los ojos y le digo: parece que tuviste un día difícil, aquí estoy contigo, cuando quieras me cuentas."
+      mala: "Contéstame cuando te hablo, no seas maleducado."
+
+  - id: conexion-hermano-nuevo
+    principio: conexion
+    titulo: "Celos del hermanito"
+    edad: "3 años"
+    contexto: "Estás alimentando al bebé. Lía tira sus juguetes al suelo y grita para llamar tu atención."
+    apertura: "(Lía grita) ¡Mírame a mí! ¡Siempre el bebé!"
+    criterios:
+      - {id: atencion, texto: "Le das atención aunque sea breve", indicadores: [te veo, mirar, ven, abraz, mi lado, contigo, un momento para ti]}
+      - {id: validar, texto: "Reconoces su necesidad de ti", indicadores: [extran, quieres que, necesitas, important, te quiero, celos, dificil]}
+      - {id: plan, texto: "Le ofreces un tiempo especial concreto", indicadores: [cuando termine, despues, juntas, juntos, tiempo especial, jugamos, leemos]}
+    evitar: [ya basta, eres grande, deja de gritar, castig, no seas]
+    evitar_descripcion: "Mandarle a callar, compararle («eres grande») o amenazar con castigo."
+    reacciones:
+      desregulado: "(Lía tira otro juguete) ¡No te quiero!"
+      calmandose: "(Lía se acerca despacio) ¿Y yo cuándo?"
+      regulado: "(Lía se recuesta contra ti) ¿Leemos el de los dinosaurios después?"
+    referencia:
+      buena: "Te veo, mi amor, ven a mi lado. Extrañas tiempo conmigo, eres muy importante. Cuando termine con el bebé jugamos juntas."
+      mala: "Ya basta, eres grande, deja de gritar o te castigo."
+
+  - id: empoderamiento-hambre-supermercado
+    principio: empoderamiento
+    titulo: "Hambre en el supermercado"
+    edad: "5 años"
+    contexto: "Llevan una hora en el supermercado y ya pasó la hora de la merienda. Tomás empieza a llorar y a tirar de tu ropa."
+    apertura: "(Tomás llora) ¡Quiero irme! ¡Estoy aburrido!"
+    criterios:
+      - {id: cuerpo, texto: "Revisas sus necesidades del cuerpo (hambre, sed, cansancio)", indicadores: [hambre, comer, merienda, refrigerio, agua, sed, cansad]}
+      - {id: atender, texto: "Ofreces algo concreto para atenderlas", indicadores: [toma, te doy, tengo, galleta, fruta, agua, sentar, descans]}
+      - {id: anticipar, texto: "Anticipas lo que viene", indicadores: [falta poco, dos cosas, ya casi, despues, luego, vamos a, en cinco minutos]}
+    evitar: [deja de llorar, aguantate, te dejo, castig, malcriad]
+    evitar_descripcion: "Pedirle que se aguante, amenazar con dejarle o etiquetarle («malcriado»)."
+    reacciones:
+      desregulado: "(Tomás se tira al piso) ¡No quiero nada!"
+      calmandose: "(Tomás se seca las lágrimas) ...¿Tienes algo de comer?"
+      regulado: "(Tomás mastica) ¿Me dejas empujar el carrito?"
+    referencia:
+      buena: "Creo que tienes hambre, ya pasó la merienda. Toma, te doy una fruta y agua. Falta poco: dos cosas más y nos vamos."
+      mala: "Deja de llorar y aguántate, que ya nos vamos."
+
+  - id: empoderamiento-salida-parque
+    principio: empoderamiento
+    titulo: "Salir del parque"
+    edad: "4 años"
+    contexto: "Es hora de irse del parque y Valeria está en el columpio. No avisaste antes."
+    apertura: "(Valeria se aferra al columpio) ¡No me voy!"
+    criterios:
+      - {id: aviso, texto: "Anticipas la transición con tiempo o un apoyo", indicadores: [cinco minutos, dos veces mas, ultima vez, despues de, aviso, cuando cuente, reloj]}
+      - {id: validar, texto: "Reconoces que es difícil dejar algo divertido", indicadores: [te gusta, divert, dificil, entiendo, quisieras, no quieres irte]}
+      - {id: puente, texto: "Ofreces un puente hacia lo siguiente", indicadores: [en la casa, de camino, carrera, juego, cancion, ayudas, eliges]}
+    evitar: [ya mismo, me voy sin ti, te dejo, castig, nunca mas]
+    evitar_descripcion: "Sacarle de golpe sin aviso o amenazar con irte sin él o ella."
+    reacciones:
+      desregulado: "(Valeria grita) ¡Eres mala!"
+      calmandose: "(Valeria afloja las manos) ¿Dos veces más?"
+      regulado: "(Valeria se baja) ¡Te echo una carrera hasta la puerta!"
+    referencia:
+      buena: "Entiendo, te gusta mucho el columpio y es difícil irse. Dos veces más y nos vamos; de camino jugamos a una carrera."
+      mala: "Ya mismo te bajas o me voy sin ti."
+
+  - id: correccion-golpe-hermano
+    principio: correccion
+    titulo: "Le pegó al hermano"
+    edad: "5 años"
+    contexto: "Martín le quitó un carro a su hermano y, cuando el hermano lo recuperó, Martín le pegó."
+    apertura: "(Martín, enojado) ¡Era mío! ¡Él empezó!"
+    criterios:
+      - {id: calma, texto: "Te acercas con calma y tono firme pero cálido", indicadores: [calma, respir, despacio, tranquil, me acerco, a tu lado]}
+      - {id: limite, texto: "Pones un límite claro a la conducta, no a la persona", indicadores: [no se pega, no pegamos, no esta bien pegar, pegar duele, el cuerpo no]}
+      - {id: otra_vez, texto: "Le das la oportunidad de intentarlo de nuevo con respeto", indicadores: [otra vez, intentalo, de nuevo, con respeto, como lo puedes pedir, prestas, turnos]}
+    evitar: [eres malo, pegale, te voy a pegar, castig, siempre haces]
+    evitar_descripcion: "Etiquetarle («eres malo»), responder con más violencia o castigar sin enseñar."
+    reacciones:
+      desregulado: "(Martín golpea la mesa) ¡No es justo!"
+      calmandose: "(Martín baja los brazos) ...Yo lo tenía primero."
+      regulado: "(Martín le dice al hermano) ¿Me lo prestas cuando termines?"
+    referencia:
+      buena: "Me acerco con calma y le digo: no se pega, pegar duele. Querías el carro; inténtalo otra vez con respeto: ¿cómo lo puedes pedir?"
+      mala: "Eres malo, siempre haces lo mismo, estás castigado."
+
+  - id: correccion-groseria
+    principio: correccion
+    titulo: "Una grosería al decirle que no"
+    edad: "6 años"
+    contexto: "Le dices a Ana que no puede ver más televisión y te responde con una grosería."
+    apertura: "(Ana grita) ¡Eres la peor! ¡Tonta!"
+    criterios:
+      - {id: calma, texto: "No respondes con otra ofensa; mantienes la calma", indicadores: [calma, respir, tranquil, despacio, no te voy a gritar]}
+      - {id: limite, texto: "Nombras el límite sobre las palabras", indicadores: [no me hablas, no se dice, esa palabra, con respeto, no esta bien decir]}
+      - {id: otra_vez, texto: "Le pides que lo diga de nuevo con respeto y validas el enojo", indicadores: [otra vez, de nuevo, intentalo, enojada, enojo, puedes decir, como lo puedes decir]}
+    evitar: [tonta tu, grosera, te voy a pegar, castig, callate]
+    evitar_descripcion: "Responder con otra ofensa, mandarle a callar o amenazar con pegarle."
+    reacciones:
+      desregulado: "(Ana patea el sofá) ¡No te quiero!"
+      calmandose: "(Ana resopla) ...Es que quería ver el final."
+      regulado: "(Ana, más bajito) Mamá, ¿puedo ver el final mañana, por favor?"
+    referencia:
+      buena: "Respiro con calma. Veo que estás enojada, pero esa palabra no se dice. Inténtalo otra vez con respeto: ¿cómo lo puedes decir?"
+      mala: "Grosera, cállate o te voy a pegar."

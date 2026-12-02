@@ -73,7 +73,7 @@ Los IDs enlazan a requisitos; interfaces/servicios/endpoints propuestos están e
 | ID/prio/traza | Given / When / Then verificable |
 |---|---|
 | HU-01 Must · RF-01/02 · Identity / `POST /api/v1/auth/register` · T-AUTH | **Given** invitación válida y email no registrado, **When** participante registra credencial, **Then** recibe verificación y no ve datos de estudio antes de completar pasos autorizados. |
-| HU-02 Must · RF-03/20 · Consent / `GET,POST /api/v1/consents` · T-CONSENT | **Given** versión activa visible, **When** titular acepta solo el servicio, **Then** el sistema registra esa finalidad y no habilita investigación ni mensajes opcionales. |
+| HU-02 Must · RF-03/20 · Consent / `GET,POST /api/v1/me/consents` · T-CONSENT | **Given** versión activa visible, **When** titular acepta solo el servicio, **Then** el sistema registra esa finalidad y no habilita investigación ni mensajes opcionales. |
 | HU-03 Must · RF-04 · Participant / `PUT /api/v1/me/onboarding` · T-PRIV | **Given** onboarding autorizado, **When** cuidador responde selección múltiple, **Then** datos mínimos quedan asociados a ID de estudio y no se solicita nombre del niño. |
 | HU-04 Must · RF-06/07/17 · Content / `GET /api/v1/content` · T-CONTENT | **Given** contenido aprobado para cohorte, **When** usuario filtra tema/sesión, **Then** solo ve versión vigente y una prueba de borrador resulta 404/403. |
 | HU-05 Must · RF-08/19 · Assistant / `POST /api/v1/assistant/faq` · T-RAG | **Given** pregunta cubierta por fuente aprobada, **When** pregunta, **Then** respuesta incluye IDs de documentos y pasajes; con pregunta no cubierta, el sistema abstiene y ofrece alternativa sin generar afirmaciones. |

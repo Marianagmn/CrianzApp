@@ -65,6 +65,149 @@ def servidor():
     def muestrario():
         return render_template("muestrario.html")
 
+    # Caracterización sin sesión ni base: la misma plantilla y el mismo módulo JS que
+    # /caracterizacion; las pruebas interceptan /api/v1/me/onboarding con page.route.
+    @app.get("/_caracterizacion")
+    def caracterizacion():
+        esquema = app.extensions["crianzapp.esquema_onboarding"]
+        return render_template("onboarding/caracterizacion.html", esquema=esquema, orden=list(esquema.campos))
+
+    # Chat sin sesión ni asistente real: las pruebas interceptan /api/v1/assistant con page.route.
+    @app.get("/_asistente")
+    def asistente():
+        return render_template("asistente/chat.html", disponible=True, maximo=1000)
+
+    # Check-ins (S7) con el contrato propuesto; las pruebas interceptan /api/v1/checkins.
+    @app.get("/_checkin")
+    def checkin():
+        return render_template("checkin/_muestra.html")
+
+    # Tablero con la fuente sintética, sin sesión (la sesión y el permiso se prueban en tests/db).
+    @app.get("/_tablero")
+    def tablero_muestra():
+        from datetime import date
+
+        from crianzapp.application.dashboard import metricas
+        from crianzapp.presentation import graficas
+        from crianzapp.sinteticos.tablero import TableroSintetico
+
+        fuente = TableroSintetico()
+        corte = date(2027, 3, 1)
+        datos = fuente.datos("C-01", corte)
+        puntos = metricas.serie_semanal(datos, hasta=corte)
+        return render_template(
+            "tablero/tablero.html",
+            cohortes=fuente.cohortes(),
+            elegida="C-01",
+            corte=corte,
+            sintetico=True,
+            resumen=metricas.resumen(datos),
+            puntos=puntos,
+            serie=graficas.lineas(puntos),
+            embudo=graficas.barras(metricas.embudo_completitud(datos)),
+            estres=graficas.barras(metricas.distribucion_estres(datos)),
+            calor=graficas.calor(metricas.mapa_de_calor(datos, corte)),
+            k=metricas.K_MINIMO,
+            motor=(motor := metricas.motor_ia(datos)),
+            principios=graficas.barras(motor.por_principio),
+            sentimiento=graficas.barras(metricas.distribucion_sentimiento(datos)),
+        )
+
+    # Cuestionarios (S10): cualquier instrumento del motor, con la API interceptada.
+    @app.get("/_instrumento/<codigo>")
+    def instrumento(codigo):
+        from crianzapp.infrastructure.instrumentos import cargar
+
+        return render_template(
+            "instrumentos/cuestionario.html",
+            instrumento=cargar(codigo),
+            api=f"/api/v1/instrumentos/{codigo}/respuestas",
+        )
+
+    # Simulador (S11) sin sesión: las pruebas interceptan /api/v1/simulador.
+    @app.get("/_practicar/<id_>")
+    def practicar(id_):
+        from crianzapp.infrastructure.simulador import cargar as cargar_escenarios
+
+        _v, borrador, escenarios = cargar_escenarios()
+        escenario = next(e for e in escenarios if e.id == id_)
+        return render_template("simulador/practica.html", escenario=escenario, maximo=500, borrador=borrador)
+
+    # Gimnasio (S12): reto y progreso con datos de ejemplo; la API se intercepta.
+    @app.get("/_gimnasio/reto/<id_>")
+    def gimnasio_reto(id_):
+        from crianzapp.domain.gimnasio.banco import cargar as cargar_banco
+        from crianzapp.domain.gimnasio.banco import para_el_cliente
+
+        banco = cargar_banco()
+        return render_template(
+            "gimnasio/reto.html",
+            item=para_el_cliente(banco.item(id_)),
+            necesidades=banco.necesidades,
+            api="/api/v1/gimnasio/respuestas",
+            borrador=banco.borrador,
+        )
+
+    @app.get("/_gimnasio/progreso")
+    def gimnasio_progreso():
+        from crianzapp.domain.gimnasio.banco import cargar as cargar_banco
+
+        banco = cargar_banco()
+        return render_template(
+            "gimnasio/progreso.html",
+            insignias=banco.insignias,
+            obtenidas={"primer-paso"},
+            avances={"guardian-conexion": 3, "maestro-regulacion": 1},
+        )
+
+    # Muro (S13) con publicaciones sintéticas; la API se intercepta.
+    @app.get("/_muro")
+    def muro_muestra():
+        from crianzapp.domain.muro.modelo import MAX_CARACTERES, REACCIONES, TIPOS, avatar, visibles
+        from crianzapp.sinteticos.muro import MuroSintetico
+
+        fuente = MuroSintetico()
+        publicaciones = visibles(fuente.publicaciones())
+        return render_template(
+            "muro/feed.html",
+            publicaciones=publicaciones,
+            avatares={p.id: avatar(p.semilla_avatar) for p in publicaciones},
+            pregunta=fuente.pregunta(),
+            tipos=TIPOS,
+            reacciones=REACCIONES,
+            maximo=MAX_CARACTERES,
+            api_publicar="/api/v1/muro/publicaciones",
+            api_reaccionar="/api/v1/muro/publicaciones/ID/reacciones",
+            api_reportar="/api/v1/muro/publicaciones/ID/reportes",
+        )
+
+    # Biblioteca sin sesión ni base: el primer módulo de ejemplo (tiene infografía) y el índice.
+    @app.get("/_modulo")
+    def modulo():
+        from crianzapp.domain.content.modelo import Modulo
+        from crianzapp.presentation.biblioteca import NOMBRES
+        from crianzapp.sinteticos.contenido_ejemplo import MODULOS
+
+        return render_template(
+            "biblioteca/modulo.html", modulo=Modulo(*MODULOS[0]), nombres=NOMBRES, completados=frozenset()
+        )
+
+    @app.get("/_biblioteca")
+    def biblioteca():
+        from crianzapp.domain.content.modelo import ORDEN_PRINCIPIOS, Modulo
+        from crianzapp.presentation.biblioteca import DESCRIPCIONES, NOMBRES
+        from crianzapp.sinteticos.contenido_ejemplo import MODULOS
+
+        modulos = [Modulo(*par) for par in MODULOS]
+        por_principio = {p: [m for m in modulos if m.item.principio is p] for p in ORDEN_PRINCIPIOS}
+        return render_template(
+            "biblioteca/indice.html",
+            por_principio=por_principio,
+            descripciones=DESCRIPCIONES,
+            nombres=NOMBRES,
+            completados=frozenset({modulos[0].item.id}),
+        )
+
     http = make_server("127.0.0.1", 0, app, threaded=True)
     hilo = threading.Thread(target=http.serve_forever, daemon=True)
     hilo.start()

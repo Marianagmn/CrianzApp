@@ -277,6 +277,11 @@ def _tokenizar_relevante(texto: str) -> list[str]:
     return terminos
 
 
+def tokenizar(texto: str) -> list[str]:
+    """Versión pública del tokenizador del índice: la usan el recomendador y el clasificador."""
+    return _tokenizar_relevante(texto)
+
+
 def _terminos_relevantes(texto: str) -> set[str]:
     """Obtiene términos de contenido normalizados y sin duplicados."""
     return set(_tokenizar_relevante(texto))
@@ -587,11 +592,13 @@ class BaseConocimientoLocal:
         chunk_overlap: int = SOLAPAMIENTO_FRAGMENTO,
         embedding_function: Any | None = None,
         usar_vectores: bool = True,
+        permitidos: frozenset[str] | None = None,
     ) -> BaseConocimientoLocal:
         """Carga documentos y crea o actualiza el índice vectorial persistente.
 
         Sin `directorio_vectorstore` la búsqueda queda solo léxica (BM25), igual
-        que cuando Chroma no está disponible.
+        que cuando Chroma no está disponible. Con `permitidos` (rutas relativas
+        aprobadas en el registro del corpus, M3) se indexan solo esos archivos.
         """
         if chunk_size <= 0 or chunk_overlap < 0 or chunk_overlap >= chunk_size:
             raise ValueError("chunk_size debe ser positivo y chunk_overlap estar entre cero y chunk_size - 1.")
@@ -604,6 +611,8 @@ class BaseConocimientoLocal:
         contenido_hash.update(f"{VERSION_INDICE}:{chunk_size}:{chunk_overlap}:{MODELO_EMBEDDINGS}".encode())
         for archivo in _archivos_admitidos(ruta):
             fuente = archivo.relative_to(ruta).as_posix()
+            if permitidos is not None and fuente not in permitidos:
+                continue
             contenido_hash.update(fuente.encode("utf-8"))
             contenido_hash.update(archivo.read_bytes())
             indice_fragmento = 0

@@ -1,0 +1,306 @@
+{
+ "version": 1,
+ "fuente": "Redactadas por el equipo (sintéticas); etiquetadas con el criterio de docs/ia/clasificador-principios.md §2. Pendiente: revisión de la investigadora.",
+ "items": [
+  {
+   "id": "CON-01",
+   "pregunta": "¿Cómo puedo jugar con mi hijo si llego muy cansada del trabajo?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-02",
+   "pregunta": "Mi hija casi no me mira a los ojos cuando le hablo, ¿qué hago?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-03",
+   "pregunta": "¿Cómo le demuestro a mi niño que lo quiero sin comprarle cosas?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-04",
+   "pregunta": "Siento que mi hijo y yo estamos distanciados desde que nació su hermana",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-05",
+   "pregunta": "¿Qué juegos cortos sirven para fortalecer el vínculo con un niño de 4 años?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-06",
+   "pregunta": "Mi nieta no confía en mí desde que vive conmigo, ¿cómo gano su confianza?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-07",
+   "pregunta": "¿Cómo uso un tono de voz más cálido cuando estoy de afán?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-08",
+   "pregunta": "¿Es bueno abrazar a mi hijo cuando está triste aunque no quiera hablar?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-09",
+   "pregunta": "¿Cómo hago para estar presente con mi hija sin estar pendiente del celular?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-10",
+   "pregunta": "Mi hijo adoptado evita el contacto físico, ¿cómo me acerco a él?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-11",
+   "pregunta": "¿Qué hago para que mi hija sienta que la escucho de verdad?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-12",
+   "pregunta": "¿Cómo reconecto con mi hijo después de un día difícil en el que le grité?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-13",
+   "pregunta": "¿Cómo le pido perdón a mi niño cuando me equivoqué con él?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-14",
+   "pregunta": "¿Qué rituales de buenas noches ayudan a que se sienta seguro conmigo?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-15",
+   "pregunta": "Quiero pasar tiempo de calidad con mis dos hijos al mismo tiempo, ¿cómo?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-16",
+   "pregunta": "¿Cómo sigo el juego de mi hija sin dirigirlo yo todo el tiempo?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-17",
+   "pregunta": "Mi hijo me cuenta muy poco de su día en el jardín, ¿cómo lo animo a hablar?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-18",
+   "pregunta": "¿Cómo le muestro afecto a un niño que es muy tímido?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-19",
+   "pregunta": "¿Por qué es importante ponerme a la altura de los ojos de mi hijo?",
+   "principio": "conexion"
+  },
+  {
+   "id": "CON-20",
+   "pregunta": "¿Cómo puedo celebrar los pequeños logros de mi hija para que se sienta valorada?",
+   "principio": "conexion"
+  },
+  {
+   "id": "EMP-01",
+   "pregunta": "Mi hijo se pone de mal genio cuando tiene hambre, ¿cada cuánto le doy de comer?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-02",
+   "pregunta": "¿Cuánta agua debería tomar un niño de 3 años al día?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-03",
+   "pregunta": "Mi hija no duerme bien y al día siguiente está insoportable, ¿qué hago?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-04",
+   "pregunta": "¿Cómo preparo a mi hijo para salir del parque sin que haga una pataleta?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-05",
+   "pregunta": "¿Sirve tener una rutina fija para la mañana antes del jardín?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-06",
+   "pregunta": "Mi hijo se altera mucho en lugares con mucho ruido, ¿cómo lo ayudo?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-07",
+   "pregunta": "¿Qué refrigerios ayudan a que un niño mantenga la energía estable?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-08",
+   "pregunta": "¿Cómo aviso los cambios de actividad para que no se resista?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-09",
+   "pregunta": "Mi niña se cansa mucho en las tardes, ¿cómo organizo su descanso?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-10",
+   "pregunta": "¿Cómo hago un rincón tranquilo en la casa para que se calme solo?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-11",
+   "pregunta": "Mi hijo se pone inquieto después de mucho rato frente a la pantalla, ¿qué puedo hacer?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-12",
+   "pregunta": "¿Por qué mi hijo se porta peor cuando no ha comido bien?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-13",
+   "pregunta": "¿Cómo uso un horario con dibujos para que sepa qué viene después?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-14",
+   "pregunta": "¿Qué actividades de movimiento ayudan a un niño a regularse?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-15",
+   "pregunta": "Mi hija se sobreestimula en las fiestas infantiles, ¿cómo la preparo?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-16",
+   "pregunta": "¿Cómo manejo la hora de dormir cuando hay cambio de horario?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-17",
+   "pregunta": "¿Le ayuda a mi hijo moverse o saltar antes de hacer tareas tranquilas?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-18",
+   "pregunta": "¿Qué hago si mi hijo se desregula cada vez que vamos al supermercado?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-19",
+   "pregunta": "¿Cómo preparo al niño para una visita al médico para que no se angustie?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "EMP-20",
+   "pregunta": "¿Cómo influye la falta de sueño en las rabietas de mi hijo?",
+   "principio": "empoderamiento"
+  },
+  {
+   "id": "COR-01",
+   "pregunta": "Mi hijo le pega a su hermano cuando se enoja, ¿cómo debo responder?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-02",
+   "pregunta": "¿Cómo pongo límites sin gritar?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-03",
+   "pregunta": "Mi hija me dice groserías cuando le digo que no, ¿qué hago?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-04",
+   "pregunta": "¿Qué hago cuando mi hijo no obedece a la primera?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-05",
+   "pregunta": "¿Cómo le doy opciones a mi hija para que coopere?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-06",
+   "pregunta": "Mi hijo hace pataletas en público cuando no le compro algo, ¿cómo reacciono?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-07",
+   "pregunta": "¿Está bien darle una segunda oportunidad para que lo vuelva a intentar con respeto?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-08",
+   "pregunta": "¿Cómo corrijo a mi hijo sin hacerlo sentir mal?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-09",
+   "pregunta": "Mi niño muerde a otros niños en el jardín, ¿cómo intervengo?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-10",
+   "pregunta": "¿Qué hago si mi hija tira los juguetes cuando pierde un juego?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-11",
+   "pregunta": "¿Cómo le enseño a pedir las cosas de buena manera?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-12",
+   "pregunta": "¿Sirve el tiempo fuera o hay algo mejor?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-13",
+   "pregunta": "Mi hijo me desafía y dice que no va a recoger, ¿cómo negocio con él?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-14",
+   "pregunta": "¿Cómo respondo de forma calmada cuando mi hija me empuja?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-15",
+   "pregunta": "¿Qué hago cuando mi hijo miente sobre algo que rompió?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-16",
+   "pregunta": "¿Cómo aplico consecuencias que enseñen y no castiguen?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-17",
+   "pregunta": "Mi niña grita cuando quiere algo, ¿cómo le enseño otra forma?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-18",
+   "pregunta": "¿Qué hago si mi hijo no quiere compartir y le quita las cosas a su prima?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-19",
+   "pregunta": "¿Cómo actúo cuando la rabieta ya está en su punto más alto y no escucha?",
+   "principio": "correccion"
+  },
+  {
+   "id": "COR-20",
+   "pregunta": "¿Cómo felicito a mi hijo cuando corrige su comportamiento?",
+   "principio": "correccion"
+  }
+ ]
+}

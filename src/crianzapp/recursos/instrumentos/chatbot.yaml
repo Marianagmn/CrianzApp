@@ -1,0 +1,22 @@
+codigo: chatbot
+nombre: Usabilidad del asistente (pendiente SUP-10)
+version: chatbot-estructura-1
+metodo: porcentaje_maximo
+minimo: 1
+maximo: 5
+anclas: ["Totalmente en desacuerdo", "Totalmente de acuerdo"]
+borrador: true  # la investigadora nombró «ITA-BUS B / uMARS» sin confirmar cuál (SUP-10); estructura provisional de 11 ítems
+fuente: "Pendiente de SUP-10. Candidata: Borsci, S., et al. (2022). The Chatbot Usability Scale (BUS-11). Personal and Ubiquitous Computing."
+licencia: "Pendiente."
+items:
+  - {id: c01, texto: "Ítem 1: texto pendiente de la escala que confirme la investigadora"}
+  - {id: c02, texto: "Ítem 2: texto pendiente de la escala que confirme la investigadora"}
+  - {id: c03, texto: "Ítem 3: texto pendiente de la escala que confirme la investigadora"}
+  - {id: c04, texto: "Ítem 4: texto pendiente de la escala que confirme la investigadora"}
+  - {id: c05, texto: "Ítem 5: texto pendiente de la escala que confirme la investigadora"}
+  - {id: c06, texto: "Ítem 6: texto pendiente de la escala que confirme la investigadora"}
+  - {id: c07, texto: "Ítem 7: texto pendiente de la escala que confirme la investigadora"}
+  - {id: c08, texto: "Ítem 8: texto pendiente de la escala que confirme la investigadora"}
+  - {id: c09, texto: "Ítem 9: texto pendiente de la escala que confirme la investigadora"}
+  - {id: c10, texto: "Ítem 10: texto pendiente de la escala que confirme la investigadora"}
+  - {id: c11, texto: "Ítem 11: texto pendiente de la escala que confirme la investigadora"}

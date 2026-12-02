@@ -21,6 +21,30 @@ PAGINAS = [
     "/verificar-correo",
     "/restablecer-clave",
     "/mi-cuenta",
+    # Caracterización (S4): con JavaScript, un paso a la vez
+    "/_caracterizacion",
+    # Biblioteca (S5): índice por principio y un módulo con infografía
+    "/biblioteca",
+    "/_biblioteca",
+    "/_modulo",
+    # Chat (S6)
+    "/asistente",
+    "/_asistente",
+    # Check-ins (S7)
+    "/_checkin",
+    # Tablero (S8)
+    "/_tablero",
+    # Cuestionarios (S10)
+    "/_instrumento/sus",
+    "/_instrumento/nps",
+    # Simulador (S11)
+    "/_practicar/correccion-golpe-hermano",
+    # Gimnasio (S12)
+    "/_gimnasio/reto/nc01",
+    "/_gimnasio/reto/vf02",
+    "/_gimnasio/progreso",
+    # Muro (S13)
+    "/_muro",
 ]
 TEMAS = ["light", "dark"]
 
@@ -30,7 +54,8 @@ TEMAS = ["light", "dark"]
 def test_axe_sin_violaciones_wcag_aa(navegador, servidor, ruta, tema):
     contexto = navegador.new_context(color_scheme=tema)
     pagina = contexto.new_page()
-    pagina.goto(servidor + ruta)
+    respuesta = pagina.goto(servidor + ruta)
+    assert respuesta.status < 500, f"{ruta} respondió {respuesta.status}: axe revisaría la página de error"
     pagina.evaluate("document.fonts.ready")
 
     violaciones = correr_axe(pagina)

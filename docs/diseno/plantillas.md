@@ -91,6 +91,47 @@ Los formularios de identidad siguen el contrato de Julián ([autenticación](../
 
 Sin sesión, las pantallas privadas responden 401 con una página que invita a ingresar. La API sigue respondiendo JSON. El menú muestra «Ingresar» o «Mi cuenta» según la sesión.
 
+## 3.2 Caracterización multipaso (S4, RC-02, wireframe 1b)
+
+| Ruta | Plantilla | Notas |
+|---|---|---|
+| `/caracterizacion` | `onboarding/caracterizacion.html` | Privada (401 sin sesión), `Cache-Control: no-store`. Se enlaza desde «Mi cuenta» |
+
+- **Las preguntas salen del esquema**, no de la plantilla: `recursos/onboarding/caracterizacion.yaml` define códigos y versión; `onboarding/_preguntas.html` solo da el texto de cada código. Una prueba exige que coincidan exactamente.
+- **Un `<fieldset>` con `<legend>` por pregunta**, solo opciones cerradas (radios de 48 px) y siempre «Prefiero no decirlo». Sin JavaScript se ven todas juntas.
+- `static/js/onboarding.js` muestra un paso a la vez con «Paso N de 4» (`aria-live`), lleva el foco a la pregunta, no avanza sin respuesta y «Atrás» conserva lo marcado. Lee las respuestas guardadas con `GET /api/v1/me/onboarding` y guarda con `PUT` (`version` + `answers`, `X-CSRFToken`).
+- Errores: 409 `onboarding_version` pide recargar; 404 explica que falta el vínculo con un grupo o el consentimiento de investigación (la API no distingue cuál, a propósito).
+- Mientras `draft: true`, la página muestra la etiqueta de borrador SUP-05.
+- En `tests/e2e` la ruta de prueba `/_caracterizacion` sirve la misma plantilla sin sesión, e intercepta la API con `page.route`.
+
+## 3.3 Biblioteca (S5, RC-05, RC-06)
+
+| Ruta | Plantilla | Notas |
+|---|---|---|
+| `/biblioteca` | `biblioteca/indice.html` | Los tres principios en orden, con sus módulos publicados y «Completado» en texto |
+| `/biblioteca/<principio>` | `biblioteca/principio.html` | Estado vacío si todavía no hay módulos |
+| `/biblioteca/modulo/<slug>` | `biblioteca/modulo.html` | Un bloque por formato. Botón «Marcar como completado» (`formularios.js`, `POST /api/v1/content/modules/<slug>/completion`) |
+
+- Las tres pantallas son privadas (401 sin sesión) y con `no-store`. Sin el consentimiento de servicio responden 403 con `sin_servicio.html`, que enlaza a los consentimientos.
+- El contenido es texto plano escapado por Jinja: un `<script>` en el contenido se muestra como texto (prueba XSS).
+- Cada formato lleva su alternativa:
+  - infografía con `alt` revisado;
+  - video en `iframe` con `title`, `sandbox` y transcripción en un `<details>`;
+  - descargable con tipo y tamaño en el enlace.
+- En `tests/e2e` las rutas de prueba `/_biblioteca` y `/_modulo` muestran los ejemplos sin sesión, para axe en tema claro y oscuro y para el ancho de 375 px.
+
+## 3.4 Chat del asistente (S6, RC-07)
+
+| Ruta | Plantilla | Notas |
+|---|---|---|
+| `/asistente` | `asistente/chat.html` + `static/js/chat.js` | Privada, `no-store` y con consentimiento de servicio. Sin asistente habilitado muestra «todavía no está disponible» y no carga el JS |
+
+- **Texto seguro:** todo se pinta con `textContent`. El HTML del modelo se ve como texto (prueba e2e con `<img onerror>`).
+- **Fuentes:** las citas `[Fuente N]` se acompañan de una tabla («Fuentes citadas») con `caption` y encabezados.
+- **Teclado:** Enter envía y Mayús+Enter hace un salto de línea.
+- **Estado y errores:** el estado se anuncia con `role=status`. Si hay un error, la pregunta queda en el campo y se explica (400, 401, 403, 429, 503).
+- **Nueva conversación:** el botón olvida el historial en el servidor ([ADR-010](../arquitectura/adr/ADR-010-historial-servidor-ttl.md)).
+
 ## 4. Reglas
 
 1. **Nada en línea.** Ni `<script>`, ni `<style>`, ni `style=""`, ni `onclick`. La CSP de Julián no los permitirá. Lo verifican las pruebas en cada página.
@@ -119,11 +160,10 @@ python -m playwright install chromium  # una vez; descarga ~125 MB
 python -m pytest tests/e2e             # o todo con python -m pytest
 ```
 
-Sin Chromium instalado, las pruebas E2E se omiten con el motivo en el resumen y no fallan. Por eso hoy la CI no las corre: hace falta un job que instale el navegador (`python -m playwright install --with-deps chromium`). Ese job se propone a Julián, porque los workflows son suyos.
+Sin Chromium instalado, las pruebas E2E se omiten en local con el motivo en el resumen. En la CI, el job `e2e` (de Julián) instala Chromium y fija `CRIANZAPP_EXIGIR_E2E=1`: ahí fallan en lugar de omitirse.
 
 axe-core va como archivo en `tests/e2e/vendor/` (licencia MPL-2.0), con su origen y SHA-256 en `MANIFEST.json`. Una prueba falla si alguien lo modifica.
 
 ## 6. Pendientes de esta capa
 
-- Error 403 y página de sesión vencida, cuando existan la autenticación y los permisos (S3–S4).
 - Que la investigadora revise los textos marcados como provisionales (demo 1).

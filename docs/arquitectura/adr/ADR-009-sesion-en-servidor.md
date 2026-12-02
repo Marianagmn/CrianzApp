@@ -1,6 +1,6 @@
 # ADR-009 — Sesión en el servidor con cookie opaca, no JWT ni cookie firmada con datos
 
-- **Estado:** Propuesta (pendiente de la revisión de Mariana y de la aceptación de ambos en el PR que la agrega)
+- **Estado:** Aceptada el 2026-12-02. La propuso Julián y la aprobó Mariana. Ya está implementada desde S3: `presentation/auth/sesiones.py`, tabla `identity_session` y revocación al cambiar privilegios.
 - **Fecha:** 2026-12-01
 - **Decisores:** Julián Cristancho (propone), Mariana Gordillo (revisa)
 - **Requisitos/ADR relacionadas:** ADR-001 (monolito Flask), ADR-002 (Jinja), ADR-005 (sin transcripciones), ADR-007 (Flask-Login, Flask-WTF, Talisman), RF-01, RF-02, RNF-SEC-01..03, R-01, R-02, R-08 y R-26 del [modelo de amenazas](../../seguridad/modelo-amenazas.md)

@@ -21,12 +21,14 @@ from __future__ import annotations
 import random
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, time, timedelta
+from typing import Any
 
 # Caracterización mínima por rangos (SUP-05, tipo A: borrador hasta la firma).
-RANGOS_EDAD_CUIDADOR = ("18-24", "25-34", "35-44", "45-54", "55+")
-RELACIONES = ("madre", "padre", "abuela o abuelo", "otro familiar", "cuidador no familiar")
-NIVELES_EDUCATIVOS = ("primaria", "secundaria", "técnica o tecnológica", "universitaria", "posgrado")
-RANGOS_EDAD_NINO = ("0-1", "1-2", "3-4", "5-6")  # primera infancia, SUP-06
+# Son los mismos códigos de recursos/onboarding/caracterizacion.yaml (una prueba lo exige).
+RANGOS_EDAD_CUIDADOR = ("r18_24", "r25_34", "r35_44", "r45_54", "r55_mas")
+RELACIONES = ("madre", "padre", "abuela_abuelo", "otro_familiar", "cuidador_no_familiar")
+NIVELES_EDUCATIVOS = ("primaria", "secundaria", "tecnica_tecnologica", "universitaria", "posgrado")
+RANGOS_EDAD_NINO = ("r0_1", "r1_2", "r3_4", "r5_6")  # primera infancia, SUP-06
 
 PRINCIPIOS = ("conexion", "empoderamiento", "correccion")
 TIPOS_EVENTO = (
@@ -116,8 +118,8 @@ class DatosSinteticos:
     eventos: list[Evento] = field(default_factory=list)
     asistencias: list[Asistencia] = field(default_factory=list)
 
-    def como_dict(self) -> dict:
-        def fila(obj) -> dict:
+    def como_dict(self) -> dict[str, Any]:
+        def fila(obj: Any) -> dict[str, Any]:
             return {k: v.isoformat() if isinstance(v, date) else v for k, v in asdict(obj).items()}
 
         return {

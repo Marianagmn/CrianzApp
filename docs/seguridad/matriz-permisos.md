@@ -1,0 +1,46 @@
+# Matriz de permisos y rutas de S3–S4
+
+RF-01, RF-02, RF-03, RF-04 y RF-21. La matriz conceptual está en
+[Datos, privacidad y seguridad §2](../arquitectura/04-datos-privacidad-ia-seguridad.md).
+S indica acceso dentro del alcance, A agregado o codificado, N denegado y C
+condicionado. «Propio» exige el enlace interno y un grant de cuidador vigente.
+«Asignado» exige un grant de facilitador para el participante, en el estudio y
+cohorte exactos. Las actividades del estudio están habilitadas únicamente en
+modo de pruebas con datos sintéticos.
+
+| Ruta | Visitante | Cuidador | Facilitador | Investigador | Admin técnico | Editor | Alcance y consentimiento | Pruebas |
+|---|---|---|---|---|---|---|---|---|
+| GET /, /marco-tbri, /transparencia-ia, /static/* | S | S | S | S | S | S | Público | test_publico, test_csp_navegador |
+| GET /health/live, /health/ready | S | S | S | S | S | S | Operación, respuesta mínima | test_factory, test_postgresql |
+| GET /api/v1/auth/csrf | S | S | S | S | S | S | Sesión del navegador | test_identidad, test_demo_sintetica |
+| POST /api/v1/auth/register, /verify, /recovery, /recovery/confirm (bajo /auth) | C | C | C | C | C | C | Entorno sintético, operador, canal local y CSRF | test_registro, test_token_vencido, test_recuperacion, test_https |
+| POST /api/v1/auth/login | C | C | C | C | C | C | Credenciales, estado, CSRF y límites, sin requerir consentimiento | test_rotacion, test_bloqueo |
+| POST /api/v1/auth/logout, /auth/password (bajo /api/v1) | N | S | S | S | S | S | Cuenta propia y CSRF | test_rotacion, test_recuperacion |
+| GET /api/v1/me | N | S | S | S | S | S | Identificador de la cuenta propia | test_identidad, test_roles_sin_acceso |
+| GET/POST /api/v1/me/consents | N | S | S | S | S | S | Titular, versión vigente, CSRF para POST | test_consentimiento_vigente |
+| GET /api/v1/participants/{id} | N | C propio | C asignado | N | N | N | Cuenta activa, servicio e investigación vigentes del titular | test_titular_asignado, test_facilitador, test_roles_sin_acceso |
+| GET/PUT /api/v1/me/onboarding | N | C propio | N | N | N | N | Igual al anterior, esquema y CSRF para PUT | test_titular_asignado, test_rechaza_mass_assignment, test_roles_sin_acceso |
+| GET /api/v1/program/sessions | N | C propio | C asignado | N | N | N | Puerto del catálogo cuando esté conectado, participa la cohorte autorizada | test_facilitador con adaptador sintético |
+| GET de registro, login, recuperación, verificación y restablecimiento en Jinja | C | C | C | C | C | C | Se habilitan al integrar las plantillas de Mariana | Contrato de S3 |
+| GET /mi-cuenta, /consentimientos | N | S | S | S | S | S | Cuenta propia; requieren plantillas | Contrato de S3 |
+| CLI asignar-grant, revocar-grant | N | N | N | N | N | N | Identidad de mantenimiento de PostgreSQL, acción auditada | test_revocacion, test_fk_impide_grant |
+
+Las rutas de estudio devuelven 401 sin sesión y 404 ante un recurso inválido,
+inexistente o fuera de alcance. Las mutaciones sin CSRF devuelven 400 en el
+control transversal. La API reserva 403 para denegaciones en las que conocer
+la existencia del recurso esté permitido. El decorador exige una sesión y resuelve el identificador de alcance.
+Cada caso de uso toma la decisión y audita en la misma transacción que
+lee o modifica datos. La prueba de contrato compara el mapa de Flask
+con OpenAPI y exige una política declarada a cada ruta del estudio. Los filtros de persistencia restringen las consultas
+por titular o grant de participante. Los grants de mantenimiento se serializan
+por cuenta y revocan sus sesiones al cambiar privilegios.
+
+## Funciones futuras
+
+| Función | Política prevista | Estado |
+|---|---|---|
+| Exportaciones e informes del investigador | A/C con protocolo aprobado y variables codificadas | Pendiente de protocolo y funcionalidad |
+| Operación técnica | A para métricas y configuración técnica | Rutas futuras |
+| Edición y validación | C con separación de responsabilidades | Rutas futuras |
+| Moderación | Función futura del facilitador según SUP-16, con permiso específico | Pendiente de protocolo de moderación |
+| Notificaciones y WhatsApp | Autorización de canal por finalidad y activación aprobada | Canal inactivo |

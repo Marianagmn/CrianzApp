@@ -1,0 +1,38 @@
+{% extends "identidad/_base.html" %}
+{% from "onboarding/_preguntas.html" import PREGUNTAS %}
+{% from "componentes/formularios.html" import resumen_errores %}
+{% from "componentes/estados.html" import mensaje %}
+{% block titulo %}Sobre tu familia{% endblock %}
+{% block cabeza %}
+  {{ super() }}
+  <script type="module" src="{{ url_for('static', filename='js/onboarding.js') }}"></script>
+{% endblock %}
+{% block contenido %}
+{% if esquema.draft %}<p><span class="borrador">Preguntas en borrador: pendientes de aprobación por la investigadora (SUP-05)</span></p>{% endif %}
+<h1>Sobre tu familia</h1>
+{{ mensaje("info", "Toma unos 3 minutos. No pedimos el nombre del niño o niña, y puedes cambiar tus respuestas después.", titulo="Antes de empezar") }}
+{% if url_si_existe('identidad.consentimientos') %}<p>Estas respuestas se usan en la investigación: solo se guardan si aceptaste esa finalidad en <a href="{{ url_si_existe('identidad.consentimientos') }}">Tus consentimientos</a>.</p>{% endif %}
+
+{#- Sin JavaScript se ven todas las preguntas juntas; con JavaScript, una por paso (wireframe 1b). -#}
+<form class="formulario" data-onboarding data-version="{{ esquema.version }}" data-exito="{{ url_si_existe('identidad.inicio') or '/' }}" novalidate>
+  {{ resumen_errores() }}
+  <p class="onboarding__progreso" data-progreso aria-live="polite"></p>
+  {% for campo in orden %}
+  {%- set info = PREGUNTAS[campo] %}
+  <fieldset class="onboarding__paso" data-paso data-campo="{{ campo }}" aria-describedby="ayuda-{{ campo }}">
+    <legend class="onboarding__pregunta">{{ info.pregunta }}</legend>
+    <p class="campo__ayuda" id="ayuda-{{ campo }}">{{ info.ayuda }}</p>
+    <p class="campo__error" id="error-{{ campo }}" hidden></p>
+    {#- Orden de las etiquetas (no alfabético); solo las opciones vigentes en el esquema. -#}
+    {% for codigo, etiqueta in info.opciones.items() if codigo in esquema.campos[campo] %}
+    <label class="opcion"><input type="radio" name="{{ campo }}" value="{{ codigo }}"> {{ etiqueta }}</label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <div class="acciones">
+    <button class="boton boton--secundario" type="button" data-anterior hidden>Atrás</button>
+    <button class="boton" type="button" data-siguiente hidden>Siguiente</button>
+    <button class="boton" type="submit" data-guardar>Guardar respuestas</button>
+  </div>
+</form>
+{% endblock %}

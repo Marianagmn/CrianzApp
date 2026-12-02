@@ -1,0 +1,28 @@
+codigo: ues_sf
+nombre: Involucramiento (UES-SF)
+version: ues-sf-estructura-1
+metodo: promedio
+minimo: 1
+maximo: 5
+anclas: ["Totalmente en desacuerdo", "Totalmente de acuerdo"]
+borrador: true  # textos pendientes: la investigadora elige la versión en español (RC-21.3)
+fuente: "O'Brien, H. L., Cairns, P., y Hall, M. (2018). A practical approach to measuring user engagement with the refined User Engagement Scale (UES) and new UES short form. IJHCS, 112, 28-39."
+licencia: "Verificar condiciones de uso de la versión en español elegida."
+subescalas:
+  atencion_focalizada: [u01, u02, u03]
+  usabilidad_percibida: [u04, u05, u06]
+  estetica: [u07, u08, u09]
+  recompensa: [u10, u11, u12]
+items:
+  - {id: u01, texto: "Ítem 1: texto pendiente de la versión validada en español"}
+  - {id: u02, texto: "Ítem 2: texto pendiente de la versión validada en español"}
+  - {id: u03, texto: "Ítem 3: texto pendiente de la versión validada en español"}
+  - {id: u04, texto: "Ítem 4: texto pendiente de la versión validada en español", inverso: true}
+  - {id: u05, texto: "Ítem 5: texto pendiente de la versión validada en español", inverso: true}
+  - {id: u06, texto: "Ítem 6: texto pendiente de la versión validada en español", inverso: true}
+  - {id: u07, texto: "Ítem 7: texto pendiente de la versión validada en español"}
+  - {id: u08, texto: "Ítem 8: texto pendiente de la versión validada en español"}
+  - {id: u09, texto: "Ítem 9: texto pendiente de la versión validada en español"}
+  - {id: u10, texto: "Ítem 10: texto pendiente de la versión validada en español"}
+  - {id: u11, texto: "Ítem 11: texto pendiente de la versión validada en español"}
+  - {id: u12, texto: "Ítem 12: texto pendiente de la versión validada en español"}

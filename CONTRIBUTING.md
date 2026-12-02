@@ -129,3 +129,29 @@ Toda decisión con alternativas y consecuencias se registra como ADR en `docs/ar
 ## Lo que nunca va al repositorio
 
 Archivos `.env`, claves, bases de datos, exportaciones, conversaciones, datos de personas reales, el índice vectorial generado. gitleaks lo bloquea en `pre-commit` y en CI.
+
+Las suites T-AUTH, T-CONSENT, T-AUTHZ y T-PRIV usan PostgreSQL desechable y
+aplican `SET ROLE crianzapp_app` a las conexiones de la aplicación. El
+servidor indicado por `CRIANZAPP_PRUEBAS_DATABASE_URL` debe ser local y
+permitir crear bases y el rol de pruebas. La demo de navegador también usa
+ese servidor; mantén `CRIANZAPP_EXIGIR_POSTGRES=1` para exigir cobertura
+de persistencia tanto con `pytest -m e2e` como con `pytest -m "not e2e"`.
+
+### Demo sintética de identidad
+
+Ejecutar la prueba de API en Chromium con Playwright instalado y
+`CRIANZAPP_PRUEBAS_DATABASE_URL` apuntando al servidor local de pruebas.
+El comando exige tanto PostgreSQL como Chromium.
+
+```bash
+CRIANZAPP_EXIGIR_POSTGRES=1 CRIANZAPP_EXIGIR_E2E=1 \
+  python -m pytest tests/db/test_demo_sintetica.py -m e2e
+```
+
+La fixture crea una base marcada, genera invitación y correo sintéticos
+en memoria y cierra la base al terminar. Los enlaces y tokens no se
+imprimen. La prueba ejecuta navegación en Chromium y llamadas a la API
+same-origin con CSRF. Las pruebas de accesibilidad siguen ejecutando
+axe-core sobre las páginas públicas. Campos, botones, teclado, mensajes
+y axe-core de las nuevas pantallas se validarán cuando se integren sus
+plantillas.

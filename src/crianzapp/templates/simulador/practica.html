@@ -1,0 +1,32 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/estados.html" import etiqueta_principio %}
+{% block titulo %}{{ escenario.titulo }} · Practicar{% endblock %}
+{% block cabeza %}
+  {{ super() }}
+  <script type="module" src="{{ url_for('static', filename='js/simulador.js') }}"></script>
+{% endblock %}
+{% block contenido %}
+<nav aria-label="Ruta de navegación"><a href="{{ url_si_existe('simulador.indice') or '/' }}">Practicar situaciones</a></nav>
+<h1>{{ escenario.titulo }}</h1>
+{% include "simulador/_aviso.html" %}
+<p>{{ etiqueta_principio(escenario.principio) }} · {{ escenario.edad }}</p>
+<p class="simulador__contexto">{{ escenario.contexto }}</p>
+<section class="simulador" aria-labelledby="titulo-practica" data-simulador data-escenario="{{ escenario.id }}">
+  <h2 id="titulo-practica" class="visualmente-oculto">Práctica</h2>
+  <ol class="chat__mensajes" data-mensajes aria-live="polite">
+    <li class="chat__mensaje chat__mensaje--asistente"><p class="chat__autor">Personaje (ficción)</p><p class="chat__texto">{{ escenario.apertura }}</p></li>
+  </ol>
+  <p class="chat__estado" role="status" data-estado></p>
+  <form class="formulario" data-formulario novalidate>
+    <div class="campo">
+      <label class="campo__etiqueta" for="campo-respuesta">¿Qué le dices o haces?</label>
+      <p class="campo__error" id="error-respuesta" hidden></p>
+      <textarea class="campo__entrada chat__entrada" id="campo-respuesta" name="respuesta" rows="3" maxlength="{{ maximo }}" required aria-describedby="error-respuesta"></textarea>
+    </div>
+    <div class="acciones">
+      <button class="boton" type="submit" data-enviar>Responder</button>
+      <button class="boton boton--secundario" type="button" data-pista>Dame una pista</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

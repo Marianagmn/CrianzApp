@@ -1,0 +1,27 @@
+codigo: wai_sr
+nombre: Alianza con el asistente (WAI-SR adaptado)
+version: wai-sr-estructura-1
+metodo: promedio
+minimo: 1
+maximo: 5
+anclas: ["Rara vez", "Siempre"]
+borrador: true  # adaptación al asistente pendiente; asignación de ítems a verificar contra la versión con licencia (RC-21.4)
+fuente: "Hatcher, R. L., y Gillaspy, J. A. (2006). Development and validation of a revised short version of the Working Alliance Inventory. Psychotherapy Research, 16(1), 12-25."
+licencia: "Verificar permiso de uso y de adaptación."
+subescalas:
+  meta: [w04, w06, w08, w11]
+  tarea: [w01, w02, w10, w12]
+  vinculo: [w03, w05, w07, w09]
+items:
+  - {id: w01, texto: "Ítem 1: texto pendiente de la adaptación al asistente"}
+  - {id: w02, texto: "Ítem 2: texto pendiente de la adaptación al asistente"}
+  - {id: w03, texto: "Ítem 3: texto pendiente de la adaptación al asistente"}
+  - {id: w04, texto: "Ítem 4: texto pendiente de la adaptación al asistente"}
+  - {id: w05, texto: "Ítem 5: texto pendiente de la adaptación al asistente"}
+  - {id: w06, texto: "Ítem 6: texto pendiente de la adaptación al asistente"}
+  - {id: w07, texto: "Ítem 7: texto pendiente de la adaptación al asistente"}
+  - {id: w08, texto: "Ítem 8: texto pendiente de la adaptación al asistente"}
+  - {id: w09, texto: "Ítem 9: texto pendiente de la adaptación al asistente"}
+  - {id: w10, texto: "Ítem 10: texto pendiente de la adaptación al asistente"}
+  - {id: w11, texto: "Ítem 11: texto pendiente de la adaptación al asistente"}
+  - {id: w12, texto: "Ítem 12: texto pendiente de la adaptación al asistente"}

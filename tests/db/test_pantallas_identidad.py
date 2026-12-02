@@ -1,15 +1,14 @@
-"""Pantallas privadas de S3 con sesión real en PostgreSQL (helpers de test_identidad.py)."""
+"""Pantallas privadas de S3 con sesión real en PostgreSQL.
+
+Usa la fixture identidad_app de tests/db/conftest.py y los helpers de test_identidad.py.
+"""
 
 import importlib.util
 import re
 import sys
 from pathlib import Path
 
-from db import test_identidad
 from db.test_identidad import AUTH, ME, login, post, registrar
-
-# Reutiliza la fixture de Julián (app real, migraciones y rol crianzapp_app).
-identidad_app = test_identidad.identidad_app
 
 _spec = importlib.util.spec_from_file_location(
     "accesibilidad_db", Path(__file__).resolve().parents[1] / "presentacion" / "accesibilidad.py"

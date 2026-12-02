@@ -1,0 +1,12 @@
+codigo: nps
+nombre: Recomendación (NPS)
+version: nps-1
+metodo: nps
+minimo: 0
+maximo: 10
+anclas: ["Nada probable", "Muy probable"]
+borrador: false
+fuente: "Reichheld, F. (2003). The One Number You Need to Grow. Harvard Business Review."
+licencia: "Pregunta estándar de uso libre."
+items:
+  - {id: n01, texto: "¿Qué tan probable es que recomiendes CrianzApp a otra familia?"}

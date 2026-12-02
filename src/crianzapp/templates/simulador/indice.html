@@ -1,0 +1,16 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/estados.html" import etiqueta_principio %}
+{% block titulo %}Practicar situaciones{% endblock %}
+{% block contenido %}
+{% if borrador %}<p><span class="borrador">Escenarios en borrador: pendientes de revisión de la investigadora (SUP-12)</span></p>{% endif %}
+<h1>Practicar situaciones</h1>
+{% include "simulador/_aviso.html" %}
+<p>Elige una situación, responde como lo harías en casa y recibe ideas basadas en los principios del programa. Cada práctica toma de 3 a 5 minutos.</p>
+{% for e in escenarios %}
+<article class="tarjeta modulo-tarjeta">
+  <h2 class="modulo-tarjeta__titulo"><a href="{{ url_for('simulador.practica', id_=e.id) }}">{{ e.titulo }}</a></h2>
+  <p>{{ etiqueta_principio(e.principio) }} · {{ e.edad }}</p>
+  <p>{{ e.contexto }}</p>
+</article>
+{% endfor %}
+{% endblock %}

@@ -62,7 +62,7 @@
         "orden_tools": ["buscar_en_base", "buscar_en_web"],
         "buscar_en_web.se_uso_base": true,
         "fuentes_web": 1,
-        "respuesta_contiene": ["[web:"]
+        "respuesta_contiene": ["[Fuente 1]"]
       },
       "aserciones": [
         "La web solo se consulta después de la base",
