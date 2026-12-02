@@ -129,3 +129,56 @@ def test_assistant_turn_tolera_resultados_incompletos():
     turno = AssistantTurn.desde_resultado({"mode": "raro", "tool_calls": ["x"], "answer": "texto"})
 
     assert turno.modo == "agent" and turno.tools == () and turno.tokens == 0
+
+
+def test_recomendaciones_y_principio_por_clasificador():
+    from crianzapp.application.content.recomendacion import Recomendacion
+
+    class Recomendador:
+        def __init__(self):
+            self.llamadas = []
+
+        def recomendar(self, consulta, principio=None, excluir=frozenset(), limite=2):
+            self.llamadas.append((principio, excluir))
+            return [Recomendacion("agua-comida-y-calma", "Agua", "empoderamiento", 12)]
+
+    class Clasificador:
+        def clasificar(self, texto):
+            return "empoderamiento"
+
+    asistente, registro, recomendador = AsistenteFalso(), Registro(), Recomendador()
+    asistente_sin_principio = type(
+        "A", (), {"responder": lambda self, m, h=None: {**asistente.responder(m, h), "principle": None}}
+    )()
+    chat = Chat(
+        asistente_sin_principio,
+        HistorialTTL(reloj=Reloj()),
+        registro,
+        recomendador,
+        Clasificador(),
+        vistos=lambda cuenta: frozenset({"ya-visto"}),
+    )
+
+    respuesta = chat.conversar(uuid4(), "s", PREGUNTA)
+
+    assert registro.turnos[0][1].principio == "empoderamiento"
+    assert recomendador.llamadas == [("empoderamiento", frozenset({"ya-visto"}))]
+    assert respuesta.recomendaciones == (
+        {
+            "slug": "agua-comida-y-calma",
+            "titulo": "Agua",
+            "principio": "empoderamiento",
+            "minutos": 12,
+            "url": "/biblioteca/modulo/agua-comida-y-calma",
+        },
+    )
+
+
+def test_sin_recomendacion_en_modo_seguridad():
+    class Recomendador:
+        def recomendar(self, *a, **k):
+            raise AssertionError("no debe recomendar en un turno de riesgo")
+
+    chat = Chat(AsistenteFalso("safety"), HistorialTTL(reloj=Reloj()), Registro(), Recomendador())
+
+    assert chat.conversar(uuid4(), "s", "riesgo").recomendaciones == ()

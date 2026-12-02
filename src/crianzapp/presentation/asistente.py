@@ -63,7 +63,11 @@ def registrar(app: Flask, chat: Chat | None, consentimiento: Consentimiento) -> 
         except MensajeInvalido:
             return error_api(400, "invalid_message")
         salida = jsonify(
-            answer=respuesta.texto, sources=list(respuesta.fuentes), mode=respuesta.modo, notice=respuesta.aviso
+            answer=respuesta.texto,
+            sources=list(respuesta.fuentes),
+            mode=respuesta.modo,
+            notice=respuesta.aviso,
+            recommendations=list(respuesta.recomendaciones),
         )
         salida.headers["Cache-Control"] = "no-store"
         return salida

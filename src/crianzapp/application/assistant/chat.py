@@ -12,11 +12,12 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 from uuid import UUID
 
 from crianzapp.application.assistant.puertos import AssistantPort
+from crianzapp.application.content.recomendacion import Recomendador
 
 MAX_CARACTERES_MENSAJE = 1000
 TTL_SEGUNDOS = 30 * 60  # inactividad: después de 30 minutos el historial se olvida
@@ -56,6 +57,10 @@ class AssistantTurn:
             tokens=int(resultado.get("tokens") or 0),
             latencia_ms=round(float(resultado.get("latencia_ms") or 0)),
         )
+
+
+class ClasificadorPrincipio(Protocol):
+    def clasificar(self, texto: str) -> str | None: ...
 
 
 class RegistroTurnos(Protocol):
@@ -125,13 +130,25 @@ class RespuestaChat:
     fuentes: Sequence[Mapping[str, Any]]
     modo: str
     aviso: str | None
+    recomendaciones: Sequence[Mapping[str, Any]] = ()
 
 
 class Chat:
-    def __init__(self, asistente: AssistantPort, historial: HistorialTTL, registro: RegistroTurnos) -> None:
+    def __init__(
+        self,
+        asistente: AssistantPort,
+        historial: HistorialTTL,
+        registro: RegistroTurnos,
+        recomendador: Recomendador | None = None,
+        clasificador: ClasificadorPrincipio | None = None,
+        vistos: Callable[[UUID], frozenset[str]] | None = None,
+    ) -> None:
         self.asistente = asistente
         self.historial = historial
         self.registro = registro
+        self.recomendador = recomendador
+        self.clasificador = clasificador
+        self.vistos = vistos
 
     def conversar(self, account: UUID, clave: str, mensaje: str) -> RespuestaChat:
         texto = mensaje.strip() if isinstance(mensaje, str) else ""
@@ -139,7 +156,11 @@ class Chat:
             raise MensajeInvalido(f"El mensaje debe tener entre 1 y {MAX_CARACTERES_MENSAJE} caracteres.")
         resultado = self.asistente.responder(texto, self.historial.obtener(clave))
         respuesta = str(resultado.get("answer") or "")
-        self.registro.registrar(account, AssistantTurn.desde_resultado(resultado))
+        turno = AssistantTurn.desde_resultado(resultado)
+        if turno.principio is None and self.clasificador is not None and turno.modo != "safety":
+            # Sin fuentes citadas, el principio sale del clasificador; solo se guarda la etiqueta (RC-22.1).
+            turno = replace(turno, principio=self.clasificador.clasificar(texto))
+        self.registro.registrar(account, turno)
         if resultado.get("mode") != "safety":  # un mensaje de riesgo no se reinyecta en el contexto
             self.historial.agregar(clave, texto, respuesta)
         fuentes = [
@@ -147,7 +168,17 @@ class Chat:
             for f in resultado.get("sources") or []
             if isinstance(f, Mapping) and f.get("citada")
         ]
-        return RespuestaChat(respuesta, fuentes, str(resultado.get("mode")), resultado.get("notice"))
+        recomendaciones: list[dict[str, Any]] = []
+        if self.recomendador is not None and resultado.get("mode") == "agent":
+            # Paso determinista (no una tool del LLM): solo módulos publicados, nunca inventados (RC-08, RC-09).
+            excluir = self.vistos(account) if self.vistos is not None else frozenset()
+            recomendaciones = [
+                {"slug": r.slug, "titulo": r.titulo, "principio": r.principio, "minutos": r.minutos, "url": r.url}
+                for r in self.recomendador.recomendar(texto, turno.principio, excluir)
+            ]
+        return RespuestaChat(
+            respuesta, fuentes, str(resultado.get("mode")), resultado.get("notice"), tuple(recomendaciones)
+        )
 
     def nueva_conversacion(self, clave: str) -> None:
         self.historial.olvidar(clave)

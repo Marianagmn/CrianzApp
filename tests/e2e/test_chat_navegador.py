@@ -18,6 +18,10 @@ def pagina(navegador, servidor):
             "mode": "agent",
             "notice": None,
             "sources": [{"fuente": 1, "origen": "base", "documento": "Guía TBRI", "pagina": 12}],
+            "recommendations": [
+                {"slug": "agua-comida-y-calma", "titulo": "Agua, comida y calma", "minutos": 12},
+                {"slug": "javascript:alert(1)", "titulo": "malicioso", "minutos": 1},
+            ],
         },
     )
     pagina.enviados = []
@@ -45,6 +49,9 @@ def test_enter_envia_y_el_html_del_modelo_se_muestra_como_texto(pagina):
     assert "<b>negrita</b>" in pagina.locator(".chat__mensaje--asistente").inner_text()
     assert pagina.locator(".chat__fuentes tbody tr").inner_text().split("\t") == ["[Fuente 1]", "Guía TBRI, p. 12"]
     assert pagina.input_value("#campo-mensaje") == ""
+    enlaces = pagina.locator(".chat__recomendaciones a")
+    assert enlaces.count() == 1  # el slug inválido se descarta
+    assert enlaces.get_attribute("href") == "/biblioteca/modulo/agua-comida-y-calma"
 
 
 def test_error_del_servidor_conserva_la_pregunta_y_la_explica(pagina):

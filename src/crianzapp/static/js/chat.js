@@ -68,6 +68,22 @@ function pintarRespuesta(datos) {
     }
     item.append(tabla);
   }
+  const recomendaciones = Array.isArray(datos.recommendations) ? datos.recommendations : [];
+  const validas = recomendaciones.filter((r) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug ?? ""));
+  if (validas.length) {
+    const caja = nodo("div", "chat__recomendaciones");
+    caja.append(nodo("p", "chat__autor", "Para profundizar en la biblioteca"));
+    const lista = nodo("ul");
+    for (const r of validas) {
+      const enlace = nodo("a", "", r.titulo);
+      enlace.href = `/biblioteca/modulo/${r.slug}`; // ruta interna construida aquí, nunca una URL recibida
+      const elemento = nodo("li");
+      elemento.append(enlace, document.createTextNode(` · ${r.minutos} minutos`));
+      lista.append(elemento);
+    }
+    caja.append(lista);
+    item.append(caja);
+  }
   return item;
 }
 

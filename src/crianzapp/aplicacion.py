@@ -120,7 +120,26 @@ def create_app(
     registrar_biblioteca(app, Biblioteca(ContenidoPostgres(base.motor)), consentimiento)
     # Sin asistente inyectado, el chat se muestra como no disponible (ADR-010): se habilita
     # cuando estén los controles de Julián (rate limit, cuota, redacción, lista blanca).
-    chat = Chat(asistente, HistorialTTL(), TurnosPostgres(base.motor)) if asistente is not None else None
+    chat = None
+    if asistente is not None:
+        from crianzapp.infrastructure.content.recomendador import RecomendadorLexico
+        from crianzapp.infrastructure.knowledge.clasificador_principios import ClasificadorCentroides
+
+        repositorio = ContenidoPostgres(base.motor)
+        biblioteca = Biblioteca(repositorio)
+
+        def vistos(account: UUID) -> frozenset[str]:
+            completados = biblioteca.completados(account)
+            return frozenset(m.item.slug for m in biblioteca.todos() if m.item.id in completados)
+
+        chat = Chat(
+            asistente,
+            HistorialTTL(),
+            TurnosPostgres(base.motor),
+            recomendador=RecomendadorLexico(repositorio),
+            clasificador=ClasificadorCentroides.desde_archivo(),
+            vistos=vistos,
+        )
     registrar_asistente(app, chat, consentimiento)
     _registrar_comandos(app)
     return app
