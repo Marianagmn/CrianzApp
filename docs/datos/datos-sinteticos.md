@@ -15,7 +15,7 @@ Sin `--salida` solo imprime un resumen. `data/` está en `.gitignore`: los datos
 |---|---|---|
 | Cohorte | `cohorte_id`, `inicio`, `semanas`, `facilitador_id` | Permisos por cohorte (S4) y filtros del dashboard (S8) |
 | Sesión del programa | `sesion_id`, `cohorte_id`, `semana`, `fecha`, `principio` | Calendario semanal; principio rotando Conexión → Empoderamiento → Corrección |
-| Participante | `participant_id` (seudónimo `P-0001`), `cohorte_id`, `perfil` y la caracterización **por rangos** (SUP-05) | Cuentas A/B para las pruebas negativas de Julián, onboarding y dashboard |
+| Participante | `participant_id` (seudónimo `P-0001`), `cohorte_id`, `perfil` y la caracterización **por rangos** (SUP-05), con los mismos códigos de `recursos/onboarding/caracterizacion.yaml` (p. ej. `r25_34`, `abuela_abuelo`) | Cuentas A/B para las pruebas negativas de Julián, onboarding y dashboard |
 | Evento | `inicio_sesion`, `checkin_enviado`, `checkin_respondido` (estrés 1-5), `modulo_completado`, `practica_hogar`, `booster_enviado`, `booster_clic` | Variables RC-19.1 a RC-19.4 |
 | Asistencia | una por participante y sesión, marcada «por el facilitador» (SUP-07) | RC-20.1 |
 
@@ -43,7 +43,17 @@ Las proporciones son supuestos del equipo para probar, **no** una predicción de
 - Cohortes escalonadas cada dos semanas, con sesión sincrónica los miércoles.
 - La misma semilla produce exactamente los mismos datos, para que una prueba o una gráfica sean reproducibles.
 
+## Cargar el programa en la base (S4)
+
+```bash
+flask --app crianzapp:create_app sembrar-programa --semilla 42
+```
+
+Crea las cohortes y sesiones en `program_cohort` y `program_session` (migración 0005) bajo un estudio sintético fijo (`ESTUDIO_SINTETICO`). Los UUID salen de `uuid5` sobre el código, así que sembrar dos veces deja lo mismo. Se niega fuera de desarrollo y pruebas, y debe correrse con el rol de migraciones: el rol de la app solo puede leer el catálogo.
+
+Una prueba exige que los perfiles sintéticos pasen la validación del esquema real, para que los códigos del generador y del YAML no se separen.
+
 ## Pendiente
 
-- Cargar estos datos en la base de datos cuando existan los modelos (`Cohort`, `ProgramSession` y los de actividad, S4 a S7) y la composición de Julián (S2).
-- Ajustar la caracterización cuando la investigadora firme SUP-05.
+- Cargar los eventos de actividad cuando existan sus tablas (S6–S7).
+- Ajustar la caracterización cuando la investigadora firme SUP-05: se edita el YAML (nueva `version`, `draft: false`) y las etiquetas en `templates/onboarding/_preguntas.html`.

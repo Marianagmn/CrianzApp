@@ -9,7 +9,9 @@ Es el único lugar que lee la configuración y conecta las piezas. Arranque:
 from __future__ import annotations
 
 import mimetypes
-from typing import cast
+from enum import Enum
+from pathlib import Path
+from typing import Final, cast
 from uuid import UUID, uuid4
 
 import click
@@ -26,6 +28,8 @@ from crianzapp.infrastructure.db.auditoria import AuditoriaPostgres
 from crianzapp.infrastructure.db.consentimiento import ConsentimientosPostgres
 from crianzapp.infrastructure.db.estudio import EstudioPostgres, OperadorGrants
 from crianzapp.infrastructure.db.identidad import IdentidadPostgres
+from crianzapp.infrastructure.db.programa import CatalogoProgramaPostgres
+from crianzapp.infrastructure.esquema_onboarding import cargar_esquema
 from crianzapp.presentation import registrar as registrar_presentacion
 from crianzapp.presentation.auth import registrar as registrar_identidad
 from crianzapp.presentation.authz import registrar as registrar_autorizacion
@@ -35,6 +39,18 @@ from crianzapp.presentation.trazabilidad import registrar as registrar_trazabili
 from crianzapp.presentation.trazabilidad import request_id
 
 CLAVE_CONFIGURACION = "crianzapp.configuracion"
+CLAVE_ESQUEMA_ONBOARDING = "crianzapp.esquema_onboarding"
+# Caracterización de SUP-05 que se entrega con el código (borrador hasta la firma).
+RUTA_ESQUEMA_ONBOARDING = Path(__file__).parent / "recursos" / "onboarding" / "caracterizacion.yaml"
+
+
+class _PorDefecto(Enum):
+    VALOR = "por_defecto"
+
+
+# Sin pasar el argumento: el YAML y el catálogo de PostgreSQL del repositorio.
+# Pasar None explícitamente los desactiva (lo usan las pruebas de S4).
+POR_DEFECTO: Final = _PorDefecto.VALOR
 
 # Las imágenes slim no traen /etc/mime.types: sin esto, la fuente se serviría como
 # application/octet-stream. Se registra aquí para no depender del sistema.
@@ -44,8 +60,8 @@ mimetypes.add_type("font/woff2", ".woff2")
 def create_app(
     configuracion: Configuracion | None = None,
     *,
-    esquema: Esquema | None = None,
-    catalogo_programa: CatalogoPrograma | None = None,
+    esquema: Esquema | _PorDefecto | None = POR_DEFECTO,
+    catalogo_programa: CatalogoPrograma | _PorDefecto | None = POR_DEFECTO,
 ) -> Flask:
     """Crea una aplicación nueva. Sin argumento, lee y valida las variables de entorno.
 
@@ -85,6 +101,11 @@ def create_app(
         configuracion.intentos_progresivos,
         auditoria,
     )
+    if esquema is POR_DEFECTO:
+        esquema = cargar_esquema(RUTA_ESQUEMA_ONBOARDING)
+    if catalogo_programa is POR_DEFECTO:
+        catalogo_programa = CatalogoProgramaPostgres(base.motor)
+    app.extensions[CLAVE_ESQUEMA_ONBOARDING] = esquema
     estudio = SeguridadEstudio(EstudioPostgres(base.motor), esquema, synthetic=synthetic)
     registrar_autorizacion(app, estudio, OperadorGrants(base.motor), catalogo_programa)
     registrar_presentacion(app)  # capa de presentación (Mariana)
@@ -109,3 +130,16 @@ def _registrar_comandos(app: Flask) -> None:
         if fallidas:
             raise click.ClickException("No está lista: " + ", ".join(fallidas))
         click.echo("Lista.")
+
+    @app.cli.command("sembrar-programa")
+    @click.option("--semilla", default=42, show_default=True)
+    def sembrar_programa_cmd(semilla: int) -> None:
+        """Siembra cohortes y sesiones sintéticas (solo desarrollo y pruebas; usar con el rol de migraciones)."""
+        from crianzapp.infrastructure.db import base_de_datos
+        from crianzapp.sinteticos.sembrado import sembrar_programa
+
+        configuracion = configuracion_de(app)
+        if configuracion.entorno not in (Entorno.DESARROLLO, Entorno.PRUEBAS):
+            raise click.ClickException("Los datos sintéticos solo se siembran en desarrollo o pruebas (SUP-19).")
+        resumen = sembrar_programa(base_de_datos(app).motor, semilla=semilla)
+        click.echo(f"Sembradas {resumen['cohortes']} cohortes y {resumen['sesiones']} sesiones.")

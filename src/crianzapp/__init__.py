@@ -20,10 +20,10 @@ if TYPE_CHECKING:
 
 def create_app(
     configuracion: Configuracion | None = None,
-    *,
-    esquema: Esquema | None = None,
-    catalogo_programa: CatalogoPrograma | None = None,
+    **opciones: Esquema | CatalogoPrograma | None,
 ) -> Flask:
+    """Ver `crianzapp.aplicacion.create_app`: `esquema=` y `catalogo_programa=` se reenvían
+    solo si se pasan, para que sin ellos se usen el YAML y el catálogo PostgreSQL entregados."""
     from crianzapp.aplicacion import create_app as _create_app
 
-    return _create_app(configuracion, esquema=esquema, catalogo_programa=catalogo_programa)
+    return _create_app(configuracion, **opciones)  # type: ignore[arg-type]

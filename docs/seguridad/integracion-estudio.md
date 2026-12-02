@@ -32,3 +32,20 @@ cohorte desde el enlace y el grant. Las solicitudes mutativas requieren CSRF.
 El adaptador de pruebas demuestra el contrato con el generador sintético.
 El despliegue mantiene deshabilitados los datos de estudio hasta integrar
 el catálogo, el YAML, las plantillas y las decisiones de SUP-05 y SUP-17.
+
+## Integración S4 (Mariana)
+
+- **Migración 0005** (`program_cohort`, `program_session`): siguiente a la cabeza
+  0004, solo `SELECT` para `crianzapp_app`. No agrega todavía la FK
+  `study_participant.cohort_id → program_cohort`: las filas sintéticas de 0003
+  usan UUID de cohorte sin catálogo, y la FK se acuerda con Julián cuando el
+  aprovisionamiento real cree participantes desde el catálogo.
+- **`CatalogoProgramaPostgres`** (`infrastructure/db/programa.py`) implementa
+  `CatalogoPrograma`: filtra por cohorte **y** estudio, solo publicadas, en orden.
+- **Valores por defecto de `create_app`:** sin pasar `esquema` ni
+  `catalogo_programa` se usan `recursos/onboarding/caracterizacion.yaml` y el
+  catálogo en PostgreSQL. Pasar `None` explícitamente los desactiva (lo hacen las
+  pruebas que no los necesitan).
+- **Pantalla:** `/caracterizacion` hace el recorrido multipaso y envía la
+  instantánea final (ver `docs/diseno/plantillas.md` §3.2).
+- **Sembrado:** `flask sembrar-programa` (solo desarrollo y pruebas).
