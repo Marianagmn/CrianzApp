@@ -1,0 +1,20 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import campo, resumen_errores %}
+{% block titulo %}Crear una contraseña nueva{% endblock %}
+{% block contenido %}
+<div class="formulario">
+  <h1>Crear una contraseña nueva</h1>
+  <form data-api="/api/v1/auth/recovery/confirm" data-token novalidate
+        data-exito="{{ url_si_existe('identidad.login') or '/' }}"
+        data-token-invalido="El enlace no es válido o ya se usó. Pide uno nuevo desde «¿Olvidaste tu contraseña?»."
+        data-error400="El enlace venció o ya se usó. Pide uno nuevo desde «¿Olvidaste tu contraseña?».">
+    {{ resumen_errores() }}
+    <p>Al guardarla se cierran todas tus sesiones abiertas, también en otros dispositivos.</p>
+    {{ campo("password", "Contraseña nueva", tipo="password", autocomplete="new-password", minimo=15, maximo=128,
+             ayuda="Al menos 15 caracteres. Una frase de varias palabras es fácil de recordar y difícil de adivinar.") }}
+    {{ campo("confirmacion", "Repite la contraseña nueva", tipo="password", autocomplete="new-password", enviar=False) }}
+    <div class="acciones"><button class="boton" type="submit">Guardar contraseña</button></div>
+  </form>
+  <p><a href="{{ url_si_existe('identidad.recuperar') or '#' }}">Pedir otro enlace</a></p>
+</div>
+{% endblock %}

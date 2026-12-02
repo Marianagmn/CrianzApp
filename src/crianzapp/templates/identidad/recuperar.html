@@ -1,0 +1,17 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import campo, resumen_errores, mensaje_resultado %}
+{% block titulo %}Recuperar tu contraseña{% endblock %}
+{% block contenido %}
+<div class="formulario" data-zona-formulario>
+  <h1>Recuperar tu contraseña</h1>
+  <p>Escribe el correo de tu cuenta. Te enviaremos un enlace para crear una contraseña nueva.</p>
+  {{ mensaje_resultado() }}
+  <form data-api="/api/v1/auth/recovery" novalidate
+        data-mensaje-exito="Si ese correo tiene una cuenta, te enviamos un enlace. Vence pronto: úsalo hoy.">
+    {{ resumen_errores() }}
+    {{ campo("email", "Correo electrónico", tipo="email", autocomplete="email", maximo=254) }}
+    <div class="acciones"><button class="boton" type="submit">Enviar enlace</button></div>
+  </form>
+  <p><a href="{{ url_si_existe('identidad.login') or '#' }}">Volver a ingresar</a></p>
+</div>
+{% endblock %}

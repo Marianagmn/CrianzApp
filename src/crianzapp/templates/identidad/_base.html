@@ -1,0 +1,8 @@
+{#- Base de las pantallas de identidad (S3). El backend de Julián las registra solo
+    si existe la plantilla (docs/seguridad/autenticacion.md). Los formularios
+    envían JSON a la API con el módulo static/js/formularios.js. -#}
+{% extends "base.html" %}
+{% block cabeza %}
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <script type="module" src="{{ url_for('static', filename='js/formularios.js') }}"></script>
+{% endblock %}

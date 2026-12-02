@@ -1,0 +1,18 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import campo, resumen_errores %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<div class="formulario">
+  <h1>Ingresar</h1>
+  <form data-api="/api/v1/auth/login" novalidate
+        data-exito="{{ url_si_existe('identidad.inicio') or url_si_existe('publico.inicio') or '/' }}"
+        data-error401="El correo o la contraseña no coinciden, o tu cuenta todavía no está confirmada.">
+    {{ resumen_errores() }}
+    {{ campo("email", "Correo electrónico", tipo="email", autocomplete="username", maximo=254) }}
+    {{ campo("password", "Contraseña", tipo="password", autocomplete="current-password", maximo=128) }}
+    <div class="acciones"><button class="boton" type="submit">Ingresar</button></div>
+  </form>
+  <p><a href="{{ url_si_existe('identidad.recuperar') or '#' }}">¿Olvidaste tu contraseña?</a></p>
+  <p>¿Todavía no tienes cuenta? <a href="{{ url_si_existe('identidad.registro') or '#' }}">Créala con tu invitación</a>.</p>
+</div>
+{% endblock %}
