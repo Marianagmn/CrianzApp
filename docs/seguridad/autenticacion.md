@@ -22,15 +22,15 @@ verificación y recuperación hasta contar con un canal de correo aprobado.
 | POST /api/v1/me/consents | auth.decidir | purpose, version, accepted (booleano) | 204 |
 
 El contrato toma `/me/consents` de arquitectura §8. El titular se obtiene de
-la sesión. Cualquier campo adicional se rechaza. Las escrituras requieren
-`X-CSRFToken` (API) o `csrf_token` (formulario); no se permite CORS.
+la sesión. La API rechaza cualquier campo adicional. Las escrituras reciben
+JSON y requieren `X-CSRFToken`. La API es same-origin.
 El error JSON contiene `error.code`, `error.message` y `error.request_id`.
 Los códigos HTTP son 400 para entrada o CSRF inválido, 401 para autenticación
 requerida o fallida, 409 para versión no vigente, 429 para límite de IP, y
 503 cuando el flujo depende de una integración cerrada.
 
-La UI puede llamar a la API same-origin o usar las rutas HTML del blueprint
-`identidad`. `identidad.registro` sigue siendo el endpoint para el CTA público.
+El blueprint `identidad` sirve las páginas HTML.
+`identidad.registro` sigue siendo el endpoint para el CTA público.
 La API ignora parámetros de redirección en la URL y rechaza campos JSON extra.
 La interfaz recibe `csrf_token()` y usa destinos locales generados con `url_for`.
 
