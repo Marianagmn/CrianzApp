@@ -21,6 +21,8 @@ PAGINAS = [
     "/verificar-correo",
     "/restablecer-clave",
     "/mi-cuenta",
+    # Caracterización (S4): con JavaScript, un paso a la vez
+    "/_caracterizacion",
 ]
 TEMAS = ["light", "dark"]
 

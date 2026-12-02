@@ -65,6 +65,13 @@ def servidor():
     def muestrario():
         return render_template("muestrario.html")
 
+    # Caracterización sin sesión ni base: la misma plantilla y el mismo módulo JS que
+    # /caracterizacion; las pruebas interceptan /api/v1/me/onboarding con page.route.
+    @app.get("/_caracterizacion")
+    def caracterizacion():
+        esquema = app.extensions["crianzapp.esquema_onboarding"]
+        return render_template("onboarding/caracterizacion.html", esquema=esquema, orden=list(esquema.campos))
+
     http = make_server("127.0.0.1", 0, app, threaded=True)
     hilo = threading.Thread(target=http.serve_forever, daemon=True)
     hilo.start()
