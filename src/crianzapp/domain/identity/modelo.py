@@ -45,3 +45,12 @@ def validar_password(value: str) -> str:
 
 def token_valido(value: str) -> bool:
     return _TOKEN.fullmatch(value) is not None
+
+
+@dataclass(frozen=True)
+class SesionAutorizada:
+    """Referencia interna para verificar de nuevo una sesión en la transacción."""
+
+    account_id: UUID
+    digest: str = field(repr=False)
+    idle: int

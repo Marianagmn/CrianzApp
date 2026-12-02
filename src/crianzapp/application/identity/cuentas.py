@@ -7,7 +7,7 @@ from hashlib import sha256
 from typing import Protocol
 from uuid import UUID, uuid4
 
-from crianzapp.domain.identity.modelo import Cuenta, normalizar_email, token_valido, validar_password
+from crianzapp.domain.identity.modelo import Cuenta, SesionAutorizada, normalizar_email, token_valido, validar_password
 
 
 def digest(token: str) -> str:
@@ -30,6 +30,8 @@ class CuentasTx(Protocol):
     def account(self, *, email: str | None = None, id: UUID | None = None, lock: bool = False) -> Cuenta | None: ...
     def register(self, id: UUID, email: str, password_hash: str, invitation_digest: str) -> bool: ...
     def issue(self, id: UUID, purpose: str, token_digest: str, lifetime: int) -> None: ...
+    def request_recovery(self, email: str, token_digest: str, lifetime: int) -> UUID | None: ...
+    def session_valid(self, session: SesionAutorizada) -> bool: ...
     def token_account(self, purpose: str, token_digest: str) -> UUID | None: ...
     def consume(self, purpose: str, token_digest: str, id: UUID) -> bool: ...
     def verify_account(self, id: UUID) -> None: ...
@@ -79,10 +81,8 @@ class Identidad:
             return
         token = secrets.token_urlsafe(32)
         with self.store.transaction() as tx:
-            account = tx.account(email=email, lock=True)
-            if account is None or not account.habilitada:
+            if tx.request_recovery(email, digest(token), 1_800) is None:
                 return
-            tx.issue(account.id, "recovery", digest(token), 1_800)
         self.mail.send(email, "recovery", token)
 
     def consumir(self, purpose: str, token: str, password: str | None = None) -> bool:
@@ -90,12 +90,15 @@ class Identidad:
             raise ValueError("Falta la nueva contraseña")
         if purpose not in ("verify", "recovery") or self.mail is None or not token_valido(token):
             return False
-        password_hash = self.passwords.hash(validar_password(password)) if password is not None else None
         token_digest = digest(token)
+        if password is not None:
+            validar_password(password)
         with self.store.transaction() as tx:
             account_id = tx.token_account(purpose, token_digest)
-            if account_id is None:
-                return False
+        if account_id is None:
+            return False
+        password_hash = self.passwords.hash(password) if password is not None else None
+        with self.store.transaction() as tx:
             account = tx.account(id=account_id, lock=True)
             if account is None or not account.active or (purpose == "recovery" and not account.verified):
                 return False
@@ -128,11 +131,13 @@ class Identidad:
             tx.start_session(account.id, digest(new.token), new.csrf_secret, self.absolute)
         return new
 
-    def logout(self, token: str) -> None:
+    def logout(self, session: SesionAutorizada) -> None:
         with self.store.transaction() as tx:
-            tx.end_session(digest(token))
+            if tx.account(id=session.account_id, lock=True) is not None:
+                tx.end_session(session.digest)
 
-    def cambiar(self, account_id: UUID, current: str, password: str) -> bool:
+    def cambiar(self, session: SesionAutorizada, current: str, password: str) -> bool:
+        account_id = session.account_id
         validar_password(current)
         validar_password(password)
         with self.store.transaction() as tx:
@@ -141,7 +146,7 @@ class Identidad:
             return False
         password_hash = self.passwords.hash(password)
         with self.store.transaction() as tx:
-            if tx.account(id=account_id, lock=True) != account:
+            if tx.account(id=account_id, lock=True) != account or not tx.session_valid(session):
                 return False
             tx.credential(account_id, password_hash, changed=True)
             tx.invalidate_recovery(account_id)

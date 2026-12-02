@@ -9,7 +9,7 @@ from uuid import UUID
 from sqlalchemy import Connection, Engine, text
 
 from crianzapp.application.identity.cuentas import CuentasTx, digest
-from crianzapp.domain.identity.modelo import Cuenta
+from crianzapp.domain.identity.modelo import Cuenta, SesionAutorizada
 
 
 class IdentidadPostgres:
@@ -69,17 +69,20 @@ class IdentidadPostgres:
         with self.engine.begin() as conn:
             row = conn.execute(
                 text("""
-                INSERT INTO identity_throttle (scope, attempts, expires_at)
-                VALUES (:key, 1, clock_timestamp() + :window * interval '1 second')
+                INSERT INTO identity_throttle (scope, attempts, expires_at, blocked_until)
+                VALUES (:key, 1, clock_timestamp() + :window * interval '1 second',
+                        CASE WHEN :progressive AND :maximum = 1
+                             THEN clock_timestamp() + interval '1 second' END)
                 ON CONFLICT (scope) DO UPDATE SET
                     attempts = CASE WHEN identity_throttle.expires_at <= clock_timestamp()
                                     THEN 1 ELSE least(identity_throttle.attempts + 1, :ceiling) END,
                     expires_at = CASE WHEN identity_throttle.expires_at <= clock_timestamp()
                                       THEN EXCLUDED.expires_at ELSE identity_throttle.expires_at END,
                     blocked_until = CASE WHEN identity_throttle.expires_at <= clock_timestamp()
-                                        THEN NULL WHEN :progressive AND identity_throttle.attempts >= :maximum
+                                        THEN EXCLUDED.blocked_until
+                                        WHEN :progressive AND identity_throttle.attempts + 1 >= :maximum
                                         THEN clock_timestamp() + interval '1 second' *
-                                            power(2, least(identity_throttle.attempts - :maximum, 8))
+                                            power(2, least(identity_throttle.attempts + 1 - :maximum, 8))
                                         ELSE NULL END
                 WHERE identity_throttle.blocked_until IS NULL
                    OR identity_throttle.blocked_until <= clock_timestamp()
@@ -94,6 +97,23 @@ class IdentidadPostgres:
         key = hmac.digest(secret, scope.encode(), "sha256").hex()
         with self.engine.begin() as conn:
             conn.execute(text("DELETE FROM identity_throttle WHERE scope = :scope"), {"scope": key})
+
+
+def sesion_vigente(conn: Connection, session: SesionAutorizada) -> bool:
+    """Llamar después de bloquear la cuenta, antes de realizar trabajo sensible."""
+    return (
+        conn.execute(
+            text("""
+        SELECT account_id FROM identity_session
+        WHERE digest = :digest AND account_id = :account
+          AND expires_at > clock_timestamp()
+          AND last_used > clock_timestamp() - :idle * interval '1 second'
+        FOR UPDATE
+        """),
+            {"digest": session.digest, "account": session.account_id, "idle": session.idle},
+        ).scalar_one_or_none()
+        is not None
+    )
 
 
 class TransaccionCuentas:
@@ -143,6 +163,27 @@ class TransaccionCuentas:
             """),
             {"digest": token_digest, "id": id, "purpose": purpose, "lifetime": lifetime},
         )
+
+    def request_recovery(self, email: str, token_digest: str, lifetime: int) -> UUID | None:
+        account: UUID | None = self.connection.execute(
+            text("""
+            WITH eligible AS (
+                SELECT id FROM identity_account
+                WHERE email = :email AND active AND verified_at IS NOT NULL FOR UPDATE
+            )
+            INSERT INTO identity_token (digest, account_id, purpose, expires_at)
+            SELECT :digest, id, 'recovery', clock_timestamp() + :lifetime * interval '1 second'
+            FROM eligible
+            ON CONFLICT (account_id, purpose) DO UPDATE
+                SET digest = EXCLUDED.digest, expires_at = EXCLUDED.expires_at
+            RETURNING account_id
+            """),
+            {"digest": token_digest, "email": email, "lifetime": lifetime},
+        ).scalar_one_or_none()
+        return account
+
+    def session_valid(self, session: SesionAutorizada) -> bool:
+        return sesion_vigente(self.connection, session)
 
     def token_account(self, purpose: str, token_digest: str) -> UUID | None:
         result: UUID | None = self.connection.execute(
