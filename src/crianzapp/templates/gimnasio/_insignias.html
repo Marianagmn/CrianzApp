@@ -1,0 +1,21 @@
+{#- Insignias (S12, RC-17, SUP-14). SVG en línea con los colores y formas de los principios:
+    Conexión = círculo, Empoderamiento = cuadrado, Corrección = triángulo; sin principio = estrella.
+    Bloqueada: solo contorno punteado y el texto «Bloqueada» (nunca solo color). -#}
+{% macro insignia(i, obtenida, avance=0) -%}
+{%- set p = i.principio or "general" %}
+<li class="insignia insignia--{{ p }}{% if not obtenida %} insignia--bloqueada{% endif %}">
+  <svg class="insignia__dibujo" viewBox="0 0 64 64" aria-hidden="true">
+    <circle class="insignia__aro" cx="32" cy="32" r="29"/>
+    {% if p == "conexion" %}<circle class="insignia__forma" cx="32" cy="32" r="14"/>
+    {% elif p == "empoderamiento" %}<rect class="insignia__forma" x="19" y="19" width="26" height="26" rx="2"/>
+    {% elif p == "correccion" %}<path class="insignia__forma" d="M32 16 L48 44 L16 44 Z"/>
+    {% else %}<path class="insignia__forma" d="M32 14 L37 27 L51 27 L40 36 L44 50 L32 42 L20 50 L24 36 L13 27 L27 27 Z"/>{% endif %}
+  </svg>
+  <div>
+    <p class="insignia__nombre">{{ i.nombre }}</p>
+    <p class="insignia__estado">{% if obtenida %}Obtenida{% else %}Bloqueada · {{ [avance, i.meta] | min }} de {{ i.meta }}{% endif %}</p>
+    <p class="campo__ayuda">{{ i.criterio }}</p>
+    {% if not obtenida %}<progress class="insignia__avance" max="{{ i.meta }}" value="{{ [avance, i.meta] | min }}" aria-label="Avance hacia {{ i.nombre }}">{{ avance }} de {{ i.meta }}</progress>{% endif %}
+  </div>
+</li>
+{%- endmacro %}

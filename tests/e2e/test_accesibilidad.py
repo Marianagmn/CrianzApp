@@ -21,6 +21,30 @@ PAGINAS = [
     "/verificar-correo",
     "/restablecer-clave",
     "/mi-cuenta",
+    # Caracterización (S4): con JavaScript, un paso a la vez
+    "/_caracterizacion",
+    # Biblioteca (S5): índice por principio y un módulo con infografía
+    "/biblioteca",
+    "/_biblioteca",
+    "/_modulo",
+    # Chat (S6)
+    "/asistente",
+    "/_asistente",
+    # Check-ins (S7)
+    "/_checkin",
+    # Tablero (S8)
+    "/_tablero",
+    # Cuestionarios (S10)
+    "/_instrumento/sus",
+    "/_instrumento/nps",
+    # Simulador (S11)
+    "/_practicar/correccion-golpe-hermano",
+    # Gimnasio (S12)
+    "/_gimnasio/reto/nc01",
+    "/_gimnasio/reto/vf02",
+    "/_gimnasio/progreso",
+    # Muro (S13)
+    "/_muro",
 ]
 TEMAS = ["light", "dark"]
 
@@ -30,7 +54,8 @@ TEMAS = ["light", "dark"]
 def test_axe_sin_violaciones_wcag_aa(navegador, servidor, ruta, tema):
     contexto = navegador.new_context(color_scheme=tema)
     pagina = contexto.new_page()
-    pagina.goto(servidor + ruta)
+    respuesta = pagina.goto(servidor + ruta)
+    assert respuesta.status < 500, f"{ruta} respondió {respuesta.status}: axe revisaría la página de error"
     pagina.evaluate("document.fonts.ready")
 
     violaciones = correr_axe(pagina)
@@ -68,9 +93,21 @@ def test_el_teclado_salta_al_contenido(navegador, servidor, ruta):
     assert destino == "contenido"
 
 
+# Con 0 ms se mide la carga habitual. Con 600 ms la fuente llega después del primer
+# pintado, como en un runner cargado o una red lenta: antes, con font-display: swap,
+# ese caso daba CLS ≈ 0,37–0,41 de forma intermitente (la navegación se recomponía
+# con las métricas nuevas). El retraso fija ese escenario en lugar de depender del azar.
+@pytest.mark.parametrize("retraso_fuente_ms", [0, 600])
 @pytest.mark.parametrize("ruta", ["/", "/marco-tbri", "/transparencia-ia"])
-def test_la_fuente_no_provoca_saltos_de_diseno(navegador, servidor, ruta):
-    pagina = navegador.new_page()
+def test_la_fuente_no_provoca_saltos_de_diseno(navegador, servidor, ruta, retraso_fuente_ms):
+    pagina = navegador.new_page()  # contexto nuevo: caché fría en cada caso
+
+    def entregar_fuente(route):
+        if retraso_fuente_ms:
+            pagina.wait_for_timeout(retraso_fuente_ms)
+        route.continue_()
+
+    pagina.route("**/*.woff2", entregar_fuente)
     pagina.add_init_script(
         """window.__cls = 0;
         new PerformanceObserver(lista => {

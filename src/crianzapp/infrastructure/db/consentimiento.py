@@ -1,11 +1,14 @@
 """Historial de consentimiento en PostgreSQL."""
 
+from collections.abc import Callable
 from uuid import UUID, uuid4
 
 from sqlalchemy import Connection, Engine, text
 
+from crianzapp.application.audit.eventos import Accion, Evento, Objeto
 from crianzapp.application.privacy.consentimiento import CuentaNoDisponible, Eleccion, Finalidad, VersionNoVigente
 from crianzapp.domain.identity.modelo import SesionAutorizada
+from crianzapp.infrastructure.db.auditoria import insertar
 from crianzapp.infrastructure.db.identidad import sesion_vigente
 
 
@@ -50,8 +53,9 @@ def elecciones(conn: Connection, account: UUID, synthetic: bool) -> list[Eleccio
 
 
 class ConsentimientosPostgres:
-    def __init__(self, engine: Engine) -> None:
+    def __init__(self, engine: Engine, correlation: Callable[[], UUID]) -> None:
         self.engine = engine
+        self.correlation = correlation
 
     def choices(self, account: UUID, synthetic: bool) -> list[Eleccion]:
         with self.engine.connect() as conn:
@@ -106,7 +110,8 @@ class ConsentimientosPostgres:
                     return
             elif current != version:
                 raise VersionNoVigente
-            conn.execute(
+            record_id = uuid4()
+            inserted = conn.execute(
                 text("""
                 INSERT INTO consent_record (id, account_id, actor_id, purpose, version, accepted, channel)
                 SELECT :id, :account, :account, :purpose, :version, :accepted, :channel
@@ -117,6 +122,10 @@ class ConsentimientosPostgres:
                         ORDER BY position DESC LIMIT 1
                     ) last WHERE last.version = :version AND last.accepted = :accepted
                 )
+                RETURNING id
                 """),
-                {**params, "version": version, "id": uuid4(), "accepted": accepted, "channel": channel},
-            )
+                {**params, "version": version, "id": record_id, "accepted": accepted, "channel": channel},
+            ).scalar_one_or_none()
+            if inserted is not None:
+                action = Accion.CONSENT_ACCEPT if accepted else Accion.CONSENT_WITHDRAW
+                insertar(conn, Evento(action, Objeto.CONSENT, session.account_id, self.correlation(), record_id))

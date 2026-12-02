@@ -1,6 +1,6 @@
 # Arquitectura — índice
 
-Paquete de diseño preparado en octubre de 2026 y ampliado con los requisitos de la investigadora en noviembre. Si un documento contradice a otro, manda la ADR más reciente.
+Paquete de diseño preparado en octubre de 2026 y ampliado con los requisitos de la investigadora en noviembre. Si un documento contradice a otro, manda la ADR más reciente. Para el estado real del código, empieza por [08](08-arquitectura-implementada.md).
 
 | Documento | Contenido |
 |---|---|
@@ -12,7 +12,9 @@ Paquete de diseño preparado en octubre de 2026 y ampliado con los requisitos de
 | [05-roadmap-validacion.md](05-roadmap-validacion.md) | Métricas, requisitos no funcionales, pruebas y DoD |
 | [06-como-empezar.md](06-como-empezar.md) | Primeros incrementos, backlog y proceso Git |
 | [07-matriz-de-pendientes.md](07-matriz-de-pendientes.md) | Redirige a los supuestos y pendientes vigentes |
-| [adr/](adr/) | ADR-001..008 y plantilla |
+| [**08-arquitectura-implementada.md**](08-arquitectura-implementada.md) | **Lo que existe hoy**: contexto, contenedores, capas, dueños, flujos, modelo de datos, rutas y decisiones, con diagramas |
+| [openapi-s3-s4.yaml](openapi-s3-s4.yaml) | Contrato de la API `/api/v1`; una prueba lo compara con las rutas reales |
+| [adr/](adr/) | ADR-001..010 y plantilla |
 | [plantillas/acta-validacion-requisitos.md](plantillas/acta-validacion-requisitos.md) | Acta para las demos con la investigadora |
 
 **Cambio importante de noviembre:** el diseño base dejaba fuera del MVP el muro, el role-play, la gamificación y WhatsApp. La investigadora los pidió y [ADR-008](adr/ADR-008-alcance-ampliado-por-cliente.md) los incluye en la fase 4 con controles propios.

@@ -1,0 +1,8 @@
+{#- Tarjeta de un micro-módulo en las listas. El estado «completado» va en texto, no solo con color. -#}
+{% macro tarjeta(modulo, completados, nivel=3) -%}
+<article class="tarjeta modulo-tarjeta">
+  <h{{ nivel }} class="modulo-tarjeta__titulo"><a href="{{ url_for('biblioteca.modulo', slug=modulo.item.slug) }}">{{ modulo.version.titulo }}</a></h{{ nivel }}>
+  <p>{{ modulo.version.descripcion }}</p>
+  <p class="modulo-tarjeta__meta">{{ modulo.version.minutos }} minutos{% if modulo.item.id in completados %} · <strong>Completado</strong>{% endif %}</p>
+</article>
+{%- endmacro %}

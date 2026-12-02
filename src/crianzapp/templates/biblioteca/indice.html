@@ -1,0 +1,17 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/estados.html" import etiqueta_principio, estado_vacio %}
+{% from "biblioteca/_tarjeta.html" import tarjeta %}
+{% block titulo %}Biblioteca{% endblock %}
+{% block contenido %}
+<h1>Biblioteca</h1>
+<p>Micro-módulos de 10 a 15 minutos, organizados por los tres principios del programa. Puedes verlos en el orden que quieras.</p>
+{% for principio, modulos in por_principio.items() %}
+<section aria-labelledby="titulo-{{ principio.value }}" class="biblioteca__principio">
+  <h2 id="titulo-{{ principio.value }}">{{ etiqueta_principio(principio.value) }}</h2>
+  <p>{{ descripciones[principio] }} <a href="{{ url_for('biblioteca.principio', principio=principio.value) }}">Ver todo {{ nombres[principio] }}<span class="visualmente-oculto"> en la biblioteca</span></a></p>
+  {% for modulo in modulos %}{{ tarjeta(modulo, completados) }}{% else %}
+  <p>Todavía no hay módulos publicados de este principio.</p>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

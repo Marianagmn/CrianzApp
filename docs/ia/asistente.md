@@ -20,15 +20,17 @@
 `application/` no importa nada de `infrastructure/`: el agente recibe todo por su constructor.
 
 ```python
+base, manifiesto = reconstruir(ruta_corpus, ruta_indice)  # solo lo aprobado en registro.json (M3)
 agente = AgenteCrianza(
-    base_conocimiento=BaseConocimientoLocal.cargar(ruta_corpus, ruta_vectores),
+    base_conocimiento=base,
     llm=ClienteGroq(clave_groq),  # None → el agente responde «sin LLM» sin romperse
     buscador_web=BuscadorTavily(clave_tavily),  # None → buscar_en_web devuelve un error controlado
-    registrar_evento=...,  # por defecto, al log; en S6, AssistantTurn
+    registrar_evento=...,  # por defecto, al log (metadatos sin texto)
 )
+app = create_app(asistente=agente)  # sin asistente, /asistente responde 503
 ```
 
-Esa composición la hace `create_app()` en S6 (M2), con las claves que entrega la configuración de Julián. Ningún módulo del asistente lee el entorno.
+Desde S6 (M2), `create_app(asistente=...)` recibe el agente ya armado. El chat lo envuelve con el historial en el servidor y `AssistantTurn` ([ADR-010](../arquitectura/adr/ADR-010-historial-servidor-ttl.md)). En producción, el agente se inyecta cuando estén los controles de Julián: rate limit, cuota, redacción y lista blanca. Ningún módulo del asistente lee el entorno.
 
 ## 2. Qué cambió respecto del Avance 3
 
@@ -40,7 +42,7 @@ Esa composición la hace `create_app()` en S6 (M2), con las claves que entrega l
 | El flujo de seguridad no dejaba rastro | También emite un evento (`modo=safety`), sin el mensaje | Se podrá contar para RC-22.2 (tasa de escalamiento) |
 | Sin ruta, el índice vectorial se guardaba junto al repo | Sin `directorio_vectorstore` la búsqueda es solo BM25 | La ruta la decide la composición (M3) |
 
-El comportamiento del agente no cambió: el loop, los límites, el prompt, el contrato y las citas son los mismos. La corrección de las citas (`[Fuente N]`) es de S6, como dice la línea base.
+En M1 el comportamiento del agente no cambió. En S6 cambiaron las citas, que ahora son `[Fuente N]` numeradas y verificadas ([evaluación](evaluacion.md)), y el resultado trae principio, abstención y escalado para `AssistantTurn`.
 
 ## 3. Pruebas
 
@@ -64,9 +66,9 @@ En la CI esas 16 pruebas se omiten con el motivo a la vista. Con el corpus local
 
 ## 4. Dependencias
 
-`nltk`, `pypdf` y `python-docx` entran al runtime, con hashes. Tres versiones quedan fijadas por debajo de lanzamientos de menos de dos semanas (`pypdf`, `regex` y `lxml`), con la razón escrita en `requirements.in`. `groq`, `tavily-python` y `chromadb` entran en M2 y M3 (S6), cuando el chat se conecte a la app.
+`nltk`, `pypdf` y `python-docx` entran al runtime, con hashes. Tres versiones quedan fijadas por debajo de lanzamientos de menos de dos semanas (`pypdf`, `regex` y `lxml`), con la razón escrita en `requirements.in`. `groq==1.7.0` y `tavily-python==0.8.5` entraron en S6, con sus transitivas fijadas por la misma política. `chromadb` sigue fuera del runtime: sin él la búsqueda es solo BM25, y entra cuando se decida dónde vive el corpus (SUP-20).
 
 ## 5. Lo que queda de M1
 
-- Trasladar el pipeline fijo del Avance 2 (`rag_chat.py` y sus prompts) y los scripts de Ragas a `evaluation/`, con su propio entorno en Python 3.12. Solo hacen falta para las comparaciones de S6 y S14.
+- El generador de respuestas del agente para Ragas ya está en `evaluation/agente/`. Falta trasladar el pipeline fijo del Avance 2 (`rag_chat.py`) y el script de puntaje de Ragas, con su propio entorno, para la comparación real de S6 y la de S14.
 - Decidir con Julián y la investigadora dónde vive el corpus (SUP-20): un repositorio privado, un volumen o un artefacto cifrado.

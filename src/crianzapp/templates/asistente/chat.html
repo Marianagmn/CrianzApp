@@ -1,0 +1,34 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/estados.html" import mensaje, estado_error %}
+{% block titulo %}Asistente{% endblock %}
+{% block cabeza %}
+  {{ super() }}
+  {% if disponible %}<script type="module" src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endif %}
+{% endblock %}
+{% block contenido %}
+<h1>Asistente de crianza</h1>
+{{ mensaje("info", "Responde con la guía del programa y fuentes públicas confiables, y te muestra de dónde sale cada idea. No reemplaza a un profesional. No escribas nombres, teléfonos ni documentos.", titulo="Antes de preguntar") }}
+<p><a href="{{ url_si_existe('publico.transparencia') or '/' }}">Cómo funciona y qué guarda</a>: tu conversación no se guarda; se olvida tras 30 minutos sin uso.</p>
+
+{% if not disponible %}
+{{ estado_error("El asistente todavía no está disponible", "Lo activaremos cuando terminen las pruebas de seguridad. Mientras tanto, puedes explorar la biblioteca.", url_si_existe('biblioteca.indice'), "Ir a la biblioteca") }}
+{% else %}
+<section class="chat" aria-labelledby="titulo-conversacion" data-chat data-maximo="{{ maximo }}">
+  <h2 id="titulo-conversacion" class="visualmente-oculto">Conversación</h2>
+  <ol class="chat__mensajes" data-mensajes aria-live="polite" aria-relevant="additions"></ol>
+  <p class="chat__estado" data-estado role="status" aria-live="polite"></p>
+  <form class="formulario chat__formulario" data-formulario novalidate>
+    <div class="campo">
+      <label class="campo__etiqueta" for="campo-mensaje">Tu pregunta</label>
+      <p class="campo__ayuda" id="ayuda-mensaje">Hasta {{ maximo }} caracteres. <span data-contador></span></p>
+      <p class="campo__error" id="error-mensaje" hidden></p>
+      <textarea class="campo__entrada chat__entrada" id="campo-mensaje" name="message" rows="3" maxlength="{{ maximo }}" required aria-describedby="ayuda-mensaje error-mensaje"></textarea>
+    </div>
+    <div class="acciones">
+      <button class="boton" type="submit" data-enviar>Enviar</button>
+      <button class="boton boton--secundario" type="button" data-nueva>Nueva conversación</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

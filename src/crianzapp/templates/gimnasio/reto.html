@@ -1,0 +1,25 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/estados.html" import etiqueta_principio %}
+{% block titulo %}Reto del gimnasio{% endblock %}
+{% block cabeza %}
+  {{ super() }}
+  <script type="module" src="{{ url_for('static', filename='js/gimnasio.js') }}"></script>
+{% endblock %}
+{% block contenido %}
+{% if borrador %}<p><span class="borrador">Preguntas en borrador: pendientes de la investigadora</span></p>{% endif %}
+<h1>Reto de hoy</h1>
+<p>{{ etiqueta_principio(item.principio) }} · 1 minuto</p>
+<section class="reto" aria-labelledby="titulo-reto" data-reto data-api="{{ api }}" data-item="{{ item.id }}" data-tipo="{{ item.tipo }}">
+  <h2 id="titulo-reto">{% if item.tipo == "necesidad" %}¿Qué necesidad puede estar detrás de esta conducta?{% else %}¿Verdadero o falso?{% endif %}</h2>
+  <p class="reto__texto">{{ item.texto }}</p>
+  <div class="checkin__opciones" role="group" aria-labelledby="titulo-reto">
+    {% if item.tipo == "necesidad" %}
+      {% for clave, etiqueta in necesidades.items() %}<button class="boton boton--secundario checkin__opcion" type="button" data-respuesta="{{ clave }}">{{ etiqueta }}</button>{% endfor %}
+    {% else %}
+      <button class="boton boton--secundario checkin__opcion" type="button" data-respuesta="true">Verdadero</button>
+      <button class="boton boton--secundario checkin__opcion" type="button" data-respuesta="false">Falso</button>
+    {% endif %}
+  </div>
+  <div class="reto__resultado" role="status" data-resultado></div>
+</section>
+{% endblock %}

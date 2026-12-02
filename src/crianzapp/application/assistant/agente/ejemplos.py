@@ -42,6 +42,7 @@ def construir_few_shot() -> list[dict]:
             "content": json.dumps(
                 [
                     {
+                        "fuente": 1,
                         "documento": "TBRI — Principios de Corrección",
                         "pagina": 25,
                         "seccion": None,
@@ -57,10 +58,7 @@ def construir_few_shot() -> list[dict]:
                 {
                     "validacion": "Qué desgastante llegar al grito en plena rabieta.",
                     "lectura_conducta": None,
-                    "estrategias": [
-                        "Baja tu voz y ofrécele un lugar seguro elegido de antemano "
-                        "(Fuente: TBRI — Principios de Corrección, p.25)."
-                    ],
+                    "estrategias": ["Baja tu voz y ofrécele un lugar seguro elegido de antemano [Fuente 1]."],
                     "limite_de_la_guia": None,
                     "senal_alerta": None,
                     "derivar_a_profesional": False,

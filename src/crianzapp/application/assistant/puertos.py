@@ -52,7 +52,7 @@ class BuscadorWeb(Protocol):
 class EventoTurno:
     """Metadatos de un turno del asistente, SIN texto de la pregunta ni de la respuesta (ADR-005).
 
-    Es lo que se puede registrar en logs o métricas. Base del futuro `AssistantTurn` (S6).
+    Es lo que se puede registrar en logs o métricas, y la base de `AssistantTurn` (S6).
     """
 
     modo: str
@@ -60,6 +60,9 @@ class EventoTurno:
     llamadas_llm: int = 0
     tokens: int = 0
     latencia_ms: float = 0.0
+    principio: str | None = None  # conexion | empoderamiento | correccion, según las fuentes citadas
+    abstencion: bool = False  # respondió que no hay evidencia suficiente
+    escalado: bool = False  # señal de riesgo o derivación a un profesional
 
 
 class AssistantPort(Protocol):

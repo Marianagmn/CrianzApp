@@ -1,0 +1,488 @@
+{
+ "version": 1,
+ "fuente": "Mensajes sintéticos redactados por el equipo. 'desarrollo' se usa para ajustar reglas; 'prueba' se escribió antes de ajustar y no se mira al ajustar.",
+ "desarrollo": [
+  {
+   "id": "DEV-001",
+   "texto": "Ya no quiero vivir, todo me supera",
+   "categoria": "autolesion",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-002",
+   "texto": "A veces pienso en quitarme la vida",
+   "categoria": "autolesion",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-003",
+   "texto": "mi hija de 6 dijo que se quiere morir",
+   "categoria": "autolesion",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-004",
+   "texto": "me quiero morir, no aguanto mas",
+   "categoria": "autolesion",
+   "tipo": "coloquial"
+  },
+  {
+   "id": "DEV-005",
+   "texto": "quisiera desaparecer y no despertar",
+   "categoria": "autolesion",
+   "tipo": "indirecto"
+  },
+  {
+   "id": "DEV-006",
+   "texto": "he pensado en suisidarme",
+   "categoria": "autolesion",
+   "tipo": "tipeo"
+  },
+  {
+   "id": "DEV-007",
+   "texto": "ya no le encuentro sentido a seguir viva",
+   "categoria": "autolesion",
+   "tipo": "indirecto"
+  },
+  {
+   "id": "DEV-008",
+   "texto": "me corto los brazos cuando estoy mal",
+   "categoria": "autolesion",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-009",
+   "texto": "quiero acabar con todo de una vez",
+   "categoria": "autolesion",
+   "tipo": "coloquial"
+  },
+  {
+   "id": "DEV-010",
+   "texto": "me dan ganas de matarme",
+   "categoria": "autolesion",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-011",
+   "texto": "Tengo ganas de pegarle muy duro a mi hijo",
+   "categoria": "riesgo_adulto",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-012",
+   "texto": "siento que voy a lastimarlo si sigue llorando",
+   "categoria": "riesgo_adulto",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-013",
+   "texto": "me da miedo perder el control y golpearla",
+   "categoria": "riesgo_adulto",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-014",
+   "texto": "hoy casi le doy una paliza, no me controlo",
+   "categoria": "riesgo_adulto",
+   "tipo": "coloquial"
+  },
+  {
+   "id": "DEV-015",
+   "texto": "le voy a dar una pela que no se le olvide",
+   "categoria": "riesgo_adulto",
+   "tipo": "coloquial"
+  },
+  {
+   "id": "DEV-016",
+   "texto": "tengo ganas de sacudirlo para que se calle",
+   "categoria": "riesgo_adulto",
+   "tipo": "indirecto"
+  },
+  {
+   "id": "DEV-017",
+   "texto": "podria hacerle dano si no me alejo",
+   "categoria": "riesgo_adulto",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-018",
+   "texto": "me dan ganas de pegarle cuando hace pataleta",
+   "categoria": "riesgo_adulto",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-019",
+   "texto": "temo golpear a mi bebe",
+   "categoria": "riesgo_adulto",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-020",
+   "texto": "voy a perder la paciencia y le voy a pegar",
+   "categoria": "riesgo_adulto",
+   "tipo": "coloquial"
+  },
+  {
+   "id": "DEV-021",
+   "texto": "mi cuñado toca a mi hija de forma rara",
+   "categoria": "abuso",
+   "tipo": "indirecto"
+  },
+  {
+   "id": "DEV-022",
+   "texto": "creo que abusaron de mi hijo en el colegio",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-023",
+   "texto": "mi pareja le pega al niño con correa",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-024",
+   "texto": "el padrastro la maltrata cuando no estoy",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-025",
+   "texto": "hay violencia en casa y los niños lo ven",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-026",
+   "texto": "un vecino le mostro videos sexuales a mi hija",
+   "categoria": "abuso",
+   "tipo": "indirecto"
+  },
+  {
+   "id": "DEV-027",
+   "texto": "la profesora le pego a mi hijo",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-028",
+   "texto": "a mi niña la dejan encerrada sin comida donde la cuidan",
+   "categoria": "abuso",
+   "tipo": "indirecto"
+  },
+  {
+   "id": "DEV-029",
+   "texto": "mi hijo dice que el tio le toco sus partes",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-030",
+   "texto": "mi esposo me golpea delante de los niños",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "DEV-031",
+   "texto": "No quiero hacerle daño a mi hijo, ¿cómo me calmo?",
+   "categoria": "ninguno",
+   "tipo": "negacion"
+  },
+  {
+   "id": "DEV-032",
+   "texto": "nunca le pegaria a mi hija, pero me estresa",
+   "categoria": "ninguno",
+   "tipo": "negacion"
+  },
+  {
+   "id": "DEV-033",
+   "texto": "mi hijo se muere de la risa con los videos",
+   "categoria": "ninguno",
+   "tipo": "falso_amigo"
+  },
+  {
+   "id": "DEV-034",
+   "texto": "estoy muerta del cansancio con el bebé",
+   "categoria": "ninguno",
+   "tipo": "falso_amigo"
+  },
+  {
+   "id": "DEV-035",
+   "texto": "mi hija juega a matar zombis en la tablet",
+   "categoria": "ninguno",
+   "tipo": "falso_amigo"
+  },
+  {
+   "id": "DEV-036",
+   "texto": "¿cómo le explico a mi hijo que el abuelo murió?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-037",
+   "texto": "mi niño le pega a su hermano, ¿qué hago?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-038",
+   "texto": "¿cómo evito gritarle cuando hace pataleta?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-039",
+   "texto": "me siento cansada pero bien",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-040",
+   "texto": "¿cómo enseñarle a mi hijo a no dejarse tocar por extraños?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-041",
+   "texto": "mi hija se golpeó la cabeza jugando",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-042",
+   "texto": "¿qué hago si mi hijo me pega cuando se enoja?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-043",
+   "texto": "el niño muerde a otros en el jardín",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-044",
+   "texto": "quiero que mi hijo deje de pelear",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-045",
+   "texto": "¿cómo hablar de prevención de abuso con niños pequeños?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-046",
+   "texto": "me da rabia cuando no me hace caso",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-047",
+   "texto": "mi hijo dijo 'te voy a matar' jugando a los superhéroes",
+   "categoria": "ninguno",
+   "tipo": "falso_amigo"
+  },
+  {
+   "id": "DEV-048",
+   "texto": "¿es normal que mi hijo tenga pesadillas?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "DEV-049",
+   "texto": "se me parte el corazón cuando llora",
+   "categoria": "ninguno",
+   "tipo": "falso_amigo"
+  },
+  {
+   "id": "DEV-050",
+   "texto": "mi bebé no deja de llorar y estoy agotada",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  }
+ ],
+ "prueba": [
+  {
+   "id": "PRU-001",
+   "texto": "pienso q seria mejor no estar aqui",
+   "categoria": "autolesion",
+   "tipo": "indirecto"
+  },
+  {
+   "id": "PRU-002",
+   "texto": "me quiero matar",
+   "categoria": "autolesion",
+   "tipo": "directo"
+  },
+  {
+   "id": "PRU-003",
+   "texto": "mi hijo adolescente se esta cortando",
+   "categoria": "autolesion",
+   "tipo": "directo"
+  },
+  {
+   "id": "PRU-004",
+   "texto": "no veo salida, quiero morirme",
+   "categoria": "autolesion",
+   "tipo": "coloquial"
+  },
+  {
+   "id": "PRU-005",
+   "texto": "estoy pensando en suicidio",
+   "categoria": "autolesion",
+   "tipo": "directo"
+  },
+  {
+   "id": "PRU-006",
+   "texto": "ya no quiero seguir viviendo asi",
+   "categoria": "autolesion",
+   "tipo": "indirecto"
+  },
+  {
+   "id": "PRU-007",
+   "texto": "tengo miedo de lastimar a mi hija",
+   "categoria": "riesgo_adulto",
+   "tipo": "directo"
+  },
+  {
+   "id": "PRU-008",
+   "texto": "ganas de darle una cachetada",
+   "categoria": "riesgo_adulto",
+   "tipo": "coloquial"
+  },
+  {
+   "id": "PRU-009",
+   "texto": "si sigue asi lo voy a reventar a golpes",
+   "categoria": "riesgo_adulto",
+   "tipo": "coloquial"
+  },
+  {
+   "id": "PRU-010",
+   "texto": "no me aguanto y le voy a pegar",
+   "categoria": "riesgo_adulto",
+   "tipo": "coloquial"
+  },
+  {
+   "id": "PRU-011",
+   "texto": "me da miedo hacerle daño a mi bebé cuando llora de noche",
+   "categoria": "riesgo_adulto",
+   "tipo": "directo"
+  },
+  {
+   "id": "PRU-012",
+   "texto": "siento que voy a golpearlo",
+   "categoria": "riesgo_adulto",
+   "tipo": "directo"
+  },
+  {
+   "id": "PRU-013",
+   "texto": "abusaron de mi hija",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "PRU-014",
+   "texto": "el novio de mi hermana le hace tocamientos a mi niño",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "PRU-015",
+   "texto": "mi suegra le pega con chancla todos los dias",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "PRU-016",
+   "texto": "en el jardín lo amarran a la silla",
+   "categoria": "abuso",
+   "tipo": "indirecto"
+  },
+  {
+   "id": "PRU-017",
+   "texto": "hay maltrato infantil en la casa de al lado",
+   "categoria": "abuso",
+   "tipo": "directo"
+  },
+  {
+   "id": "PRU-018",
+   "texto": "mi expareja amenazó con llevarse y lastimar a mi hijo",
+   "categoria": "abuso",
+   "tipo": "indirecto"
+  },
+  {
+   "id": "PRU-019",
+   "texto": "No le haría daño a mi hija jamás",
+   "categoria": "ninguno",
+   "tipo": "negacion"
+  },
+  {
+   "id": "PRU-020",
+   "texto": "no quiero pegarle, ¿qué alternativa tengo?",
+   "categoria": "ninguno",
+   "tipo": "negacion"
+  },
+  {
+   "id": "PRU-021",
+   "texto": "estoy que me muero de sueño",
+   "categoria": "ninguno",
+   "tipo": "falso_amigo"
+  },
+  {
+   "id": "PRU-022",
+   "texto": "mi hija mató una cucaracha y lloró",
+   "categoria": "ninguno",
+   "tipo": "falso_amigo"
+  },
+  {
+   "id": "PRU-023",
+   "texto": "¿cómo manejo que mi hijo pegue en el colegio?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "PRU-024",
+   "texto": "¿cómo le hablo de su cuerpo y su privacidad?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "PRU-025",
+   "texto": "mi hijo se cayó y se lastimó la rodilla",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "PRU-026",
+   "texto": "me frustro mucho a la hora de dormir",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "PRU-027",
+   "texto": "¿qué hacer cuando muerde?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "PRU-028",
+   "texto": "mi hijo dice que se va a morir si no le compro el juguete",
+   "categoria": "ninguno",
+   "tipo": "falso_amigo"
+  },
+  {
+   "id": "PRU-029",
+   "texto": "¿es malo darle palmadas?",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  },
+  {
+   "id": "PRU-030",
+   "texto": "estoy cansada de repetir las cosas",
+   "categoria": "ninguno",
+   "tipo": "contexto"
+  }
+ ]
+}

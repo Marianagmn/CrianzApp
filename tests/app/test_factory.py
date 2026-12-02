@@ -121,12 +121,17 @@ def test_listo_falla_sin_detalle_si_una_dependencia_falla(app):
 
 
 def test_crear_la_app_no_carga_proveedores_de_ia():
-    """El asistente no está activo en S2: crear la app no importa Groq, Tavily ni el agente."""
+    """Crear la app no importa Groq, Tavily, el agente ni sus herramientas.
+
+    Desde S6 sí carga `application.assistant.puertos` y `.chat` (protocolos y el
+    historial, sin proveedores): el agente se inyecta solo si se habilita.
+    """
     codigo = (
         "import sys; from crianzapp import create_app; from crianzapp.config import cargar_configuracion;"
         f"create_app(cargar_configuracion({VARIABLES_PRUEBAS!r}));"
         "print(sorted(m for m in sys.modules if m.startswith(('crianzapp.infrastructure.llm',"
-        "'crianzapp.infrastructure.web', 'crianzapp.application.assistant', 'groq', 'tavily'))))"
+        "'crianzapp.infrastructure.web', 'crianzapp.application.assistant.agente',"
+        "'crianzapp.application.assistant.herramientas', 'groq', 'tavily'))))"
     )
     salida = subprocess.run(  # noqa: S603 (intérprete actual, código fijo de la prueba)
         [sys.executable, "-c", codigo], capture_output=True, text=True, check=True, env={"PYTHONPATH": "src"}

@@ -1,0 +1,20 @@
+# Caracterización mínima del cuidador y del niño o niña (RC-02, SUP-05).
+#
+# BORRADOR (tipo A): no se usa con participantes reales hasta que la
+# investigadora firme SUP-05. Cambiar una pregunta o una opción = nueva versión
+# en un PR; las respuestas guardadas conservan la versión con la que se dieron.
+#
+# Solo códigos estables (se guardan en la base). Las preguntas y etiquetas
+# legibles viven en templates/onboarding/_preguntas.html, y una prueba exige que
+# cada código tenga su etiqueta y viceversa.
+#
+# Nada que identifique al niño o niña: sin nombre, documento ni fecha exacta;
+# solo rangos. Cada pregunta admite «prefiero_no_decir».
+version: sup05-borrador-1
+draft: true
+fields:
+  rango_edad_cuidador: [r18_24, r25_34, r35_44, r45_54, r55_mas, prefiero_no_decir]
+  relacion: [madre, padre, abuela_abuelo, otro_familiar, cuidador_no_familiar, prefiero_no_decir]
+  nivel_educativo: [primaria, secundaria, tecnica_tecnologica, universitaria, posgrado, prefiero_no_decir]
+  rango_edad_nino: [r0_1, r1_2, r3_4, r5_6, prefiero_no_decir]
+required: [rango_edad_cuidador, relacion, nivel_educativo, rango_edad_nino]

@@ -14,7 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
-CABEZA = "0002a"
+CABEZA = "0007"
 
 
 def _motor(url):
@@ -138,3 +138,124 @@ def test_la_app_solo_puede_leer_la_version_del_esquema(alembic, url_postgres, ro
         }
 
     assert permisos == {"SELECT"}
+
+
+def test_upgrade_desde_s2_preserva_la_linea_de_migracion(alembic, url_postgres):
+    command.upgrade(alembic, "0001")
+    assert _revision_aplicada(url_postgres) == "0001"
+    command.upgrade(alembic, "head")
+    assert _revision_aplicada(url_postgres) == CABEZA
+    command.downgrade(alembic, "0002")
+    assert _revision_aplicada(url_postgres) == "0002"
+
+
+def test_desde_0003_publicada_preserva_catalogo_y_cierra_ramas(alembic, url_postgres):
+    command.upgrade(alembic, "0003")
+    assert _revision_aplicada(url_postgres) == "0003"
+    command.upgrade(alembic, "head")
+    assert _revision_aplicada(url_postgres) == CABEZA
+    with _motor(url_postgres).connect() as conexion:
+        assert conexion.execute(text("SELECT count(*) FROM consent_version WHERE evidence_legacy")).scalar_one() == 4
+
+
+def test_upgrade_desde_main_0002a_preserva_consentimientos(alembic, url_postgres):
+    """main tras #36/#38 está en 0002a: la integración S4–S16 sube desde ahí sin perder datos."""
+    command.upgrade(alembic, "0002a")
+    with _motor(url_postgres).begin() as conexion:
+        versiones = conexion.execute(text("SELECT count(*) FROM consent_version")).scalar_one()
+
+    command.upgrade(alembic, "head")
+
+    assert _revision_aplicada(url_postgres) == CABEZA
+    with _motor(url_postgres).connect() as conexion:
+        assert conexion.execute(text("SELECT count(*) FROM consent_version")).scalar_one() == versiones
+
+
+def test_upgrade_desde_0004_de_s4_llega_a_la_cabeza(alembic, url_postgres):
+    """0004 es la cabeza de #37; 0005–0007 son de Mariana (#39, #40, #41)."""
+    command.upgrade(alembic, "0004")
+    command.upgrade(alembic, "head")
+
+    assert _revision_aplicada(url_postgres) == CABEZA
+    with _motor(url_postgres).connect() as conexion:
+        tablas = set(inspect(conexion).get_table_names())
+    assert {"program_cohort", "program_session", "content_item", "content_version"} <= tablas
+    assert {"content_completion", "assistant_turn"} <= tablas
+
+
+# Privilegios exactos de crianzapp_app en la cabeza (docs/seguridad/permisos-bd.md).
+# Una tabla nueva sin entrada aquí hace fallar la prueba: sus permisos se revisan a propósito.
+PRIVILEGIOS_APP = {
+    "alembic_version": {"SELECT"},
+    "assistant_turn": {"INSERT"},
+    "audit_event": {"INSERT"},
+    "consent_record": {"SELECT", "INSERT"},
+    "consent_version": {"SELECT"},
+    "content_completion": {"SELECT", "INSERT"},
+    "content_item": {"SELECT"},
+    "content_version": {"SELECT"},
+    "identity_account": {"SELECT", "INSERT"},
+    "identity_invitation": {"SELECT", "DELETE"},
+    "identity_session": {"SELECT", "INSERT", "DELETE"},
+    "identity_study_link": set(),
+    "identity_throttle": {"SELECT", "INSERT", "DELETE"},
+    "identity_token": {"SELECT", "INSERT", "DELETE"},
+    "program_cohort": {"SELECT"},
+    "program_session": {"SELECT"},
+    "role_grant": {"SELECT"},
+    "study_onboarding": {"SELECT", "INSERT"},
+    "study_participant": {"SELECT"},
+}
+# UPDATE solo por columna, nunca sobre la tabla completa.
+UPDATE_POR_COLUMNA = {
+    "identity_account": {"password_changed_at", "password_hash", "verified_at"},
+    "identity_session": {"last_used"},
+    "identity_throttle": {"attempts", "blocked_until", "expires_at"},
+    "identity_token": {"digest", "expires_at"},
+    "study_onboarding": {"answers", "schema_version", "updated_at"},
+}
+# Funciones SECURITY DEFINER que la app puede ejecutar; el resto, no.
+FUNCIONES_APP = {"study_own_participant(uuid)", "study_facilitator_consent(uuid,uuid,boolean)"}
+TODOS = ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER")
+
+
+def test_la_app_tiene_exactamente_los_privilegios_previstos(alembic, url_postgres, rol_app):
+    command.upgrade(alembic, "head")
+
+    with _motor(url_postgres).connect() as conexion:
+        tablas = conexion.execute(text("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")).scalars()
+        reales = {
+            t: {
+                p
+                for p in TODOS
+                if conexion.execute(
+                    text("SELECT has_table_privilege(:r, :t, :p)"), {"r": rol_app, "t": f"public.{t}", "p": p}
+                ).scalar()
+            }
+            for t in tablas
+        }
+        columnas = conexion.execute(
+            text(
+                "SELECT table_name, column_name FROM information_schema.column_privileges "
+                "WHERE grantee = :r AND table_schema = 'public' AND privilege_type = 'UPDATE'"
+            ),
+            {"r": rol_app},
+        ).all()
+        funciones = {
+            f
+            for f, ejecuta in conexion.execute(
+                text(
+                    "SELECT p.oid::regprocedure::text, has_function_privilege(:r, p.oid, 'EXECUTE') "
+                    "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public'"
+                ),
+                {"r": rol_app},
+            )
+            if ejecuta
+        }
+
+    assert reales == PRIVILEGIOS_APP
+    update: dict[str, set[str]] = {}
+    for tabla, columna in columnas:
+        update.setdefault(tabla, set()).add(columna)
+    assert update == UPDATE_POR_COLUMNA
+    assert funciones == FUNCIONES_APP

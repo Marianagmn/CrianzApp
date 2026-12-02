@@ -4,7 +4,7 @@ Plataforma web de apoyo a un programa de parentalidad basado en **TBRI®** (Inte
 
 Trabajo de grado de **Mariana Alejandra Gordillo Meneses** y **Julián David Cristancho Niño**.
 
-> **Estado:** semana 2 de 16 (núcleo seguro): **implementada y en revisión, todavía sin integrar en `main`**. Ya existen la app Flask con su configuración por entorno, PostgreSQL con migraciones, cabeceras de seguridad y CSP, las páginas públicas y el entorno con Docker. Todavía no hay cuentas, consentimiento ni asistente activo (llegan en S3–S6). Ver el [plan de trabajo](docs/plan/plan-de-trabajo.md).
+> **Estado:** S1–S3 en `main`. S4–S16 se consolidan en un PR de integración en revisión ([registro](docs/plan/integracion-s4-s16.md)); varias piezas siguen sintéticas o deshabilitadas fuera de desarrollo y pruebas, y las responsabilidades de seguridad de S5–S16 están pendientes ([estado](docs/plan/estado.md), [inventario](docs/plan/inventario-julian-s5-s16.md)). No es una versión publicada.
 >
 > **Datos:** solo datos sintéticos hasta contar con el aval de ética institucional. CrianzApp no es un servicio de diagnóstico ni de atención de crisis.
 
@@ -126,10 +126,29 @@ El resto se trabaja en carga compartida y equitativa; las reglas están en el [p
 | [Requisitos de la investigadora](docs/requisitos/01-requisitos-cliente.md) | Lo que pidió, trazado a requisitos y semanas |
 | [Supuestos y pendientes](docs/requisitos/02-supuestos-y-pendientes.md) | Lo que no definió y el valor con el que avanzamos |
 | [Migración del chatbot](docs/plan/migracion-chatbot.md) | Cómo entra el agente del Avance 3 |
-| [Arquitectura](docs/arquitectura/00-LEEME.md) | Diseño base, especificación, API, privacidad, roadmap y ADR |
+| [Arquitectura implementada](docs/arquitectura/08-arquitectura-implementada.md) | **Empieza aquí**: qué existe hoy, cómo se conecta y quién es dueño, con diagramas |
+| [Estado del plan](docs/plan/estado.md) | Lo planeado frente a lo hecho, semana por semana y por persona |
+| [Arquitectura (índice)](docs/arquitectura/00-LEEME.md) | Diseño base, especificación, API, privacidad, roadmap y ADR |
+| [Asistente e IA](docs/ia/asistente.md) | Agente, [evaluación final](docs/ia/evaluacion-final.md), [evaluación de citas](docs/ia/evaluacion.md), [gobernanza del corpus](docs/ia/gobernanza-corpus.md) y [alt-text](docs/ia/alt-text-vision.md) |
+| [Diseño y plantillas](docs/diseno/plantillas.md) | Sistema de diseño, componentes, pantallas y cómo se verifica la accesibilidad |
+| [Demos](docs/demos/demo-1.md) | Guiones y actas de las demos 1 a 4 |
+| [Manuales](docs/manuales/cuidador.md) | Del [cuidador](docs/manuales/cuidador.md) y del [facilitador](docs/manuales/facilitador.md) |
+| [CHANGELOG](CHANGELOG.md) | Cambios hasta la 1.0.0 y [lista de publicación](docs/cierre/publicacion-v1.md) |
 | [CONTRIBUTING](CONTRIBUTING.md) | Ramas, commits, PR y definición de terminado |
 | [SECURITY](SECURITY.md) | Cómo reportar una vulnerabilidad y reglas de datos |
 
 ## Origen
 
 El asistente viene del repositorio `AsistenteCrianza` (avances 2 y 3 del curso de IA): RAG con evaluación Ragas y luego un agente con tool calling y búsqueda web controlada. Su incorporación está en el [plan de migración](docs/plan/migracion-chatbot.md).
+
+## Identidad y estudio
+
+El backend de S3 y S4 tiene contratos para integrar las plantillas Jinja,
+la caracterización y el catálogo del programa. Las pruebas usan cuentas
+`example.com`, PostgreSQL desechable y consentimiento marcado BORRADOR.
+
+- [Autenticación y consentimiento](docs/seguridad/autenticacion.md)
+- [Matriz de permisos y rutas](docs/seguridad/matriz-permisos.md)
+- [Integración de onboarding y cohortes](docs/seguridad/integracion-estudio.md)
+- [Auditoría de seguridad](docs/seguridad/auditoria.md)
+- [Diccionario de datos](docs/datos/diccionario.md)

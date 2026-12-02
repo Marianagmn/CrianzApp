@@ -1,0 +1,33 @@
+# Banco de ítems del gimnasio relacional (S12, RC-17). BORRADOR del equipo, con palabras
+# propias a partir de los principios generales de TBRI; pendiente de revisión de la investigadora.
+# La respuesta correcta la valida el servidor (Julián); el navegador nunca la recibe por adelantado.
+version: banco-borrador-1
+borrador: true
+necesidades: [hambre_sed, cansancio, conexion, sensorial, control]
+etiquetas_necesidad:
+  hambre_sed: "Hambre o sed"
+  cansancio: "Cansancio o sueño"
+  conexion: "Necesita conexión contigo"
+  sensorial: "Demasiado ruido o estímulos"
+  control: "Necesita algo de control o elección"
+items:
+  - {id: nc01, tipo: necesidad, principio: empoderamiento, texto: "A las 11 de la mañana, antes del almuerzo, Juan llora por todo.", correcta: hambre_sed, explicacion: "Antes de comer, la energía baja y regularse cuesta más. Un refrigerio a tiempo previene muchas lágrimas."}
+  - {id: nc02, tipo: necesidad, principio: empoderamiento, texto: "En la fiesta de cumpleaños, con música alta, Ana se tapa los oídos y empuja a otros niños.", correcta: sensorial, explicacion: "El exceso de ruido puede desbordar al cuerpo. Un rincón tranquilo unos minutos ayuda."}
+  - {id: nc03, tipo: necesidad, principio: conexion, texto: "Cada vez que hablas por teléfono, Leo se sube a la mesa.", correcta: conexion, explicacion: "Busca tu atención de la forma que conoce. Unos minutos de atención antes de la llamada pueden evitarlo."}
+  - {id: nc04, tipo: necesidad, principio: empoderamiento, texto: "Después de un día largo sin siesta, Sara grita cuando le pides ponerse la pijama.", correcta: cansancio, explicacion: "Sin descanso, el cuerpo tiene menos recursos para calmarse."}
+  - {id: nc05, tipo: necesidad, principio: correccion, texto: "Tomás dice «¡no!» a todo lo que le propones esta mañana.", correcta: control, explicacion: "Ofrecer dos opciones aceptables le da una sensación de control y suele bajar la resistencia."}
+  - {id: nc06, tipo: necesidad, principio: conexion, texto: "Desde que nació su hermanita, Mía habla como bebé y pide que la carguen.", correcta: conexion, explicacion: "Busca seguridad en el vínculo. Momentos a solas contigo le confirman que sigue siendo importante."}
+  - {id: nc07, tipo: necesidad, principio: empoderamiento, texto: "En el bus de regreso, Martín está irritable y no ha tomado agua en toda la tarde.", correcta: hambre_sed, explicacion: "La sed también afecta el ánimo. Ofrecer agua con frecuencia es una forma de prevenir."}
+  - {id: nc08, tipo: necesidad, principio: correccion, texto: "Valeria se niega a vestirse cuando le eliges tú toda la ropa.", correcta: control, explicacion: "Dejarle elegir entre dos camisetas mantiene el límite (hay que vestirse) y le da una elección."}
+  - {id: vf01, tipo: verdadero_falso, principio: empoderamiento, texto: "Ofrecer agua y un refrigerio cada dos o tres horas puede prevenir pataletas.", correcta: true, explicacion: "Atender el cuerpo antes de que la necesidad sea urgente ayuda a regularse."}
+  - {id: vf02, tipo: verdadero_falso, principio: correccion, texto: "Corregir significa castigar para que no lo vuelva a hacer.", correcta: false, explicacion: "Corregir es enseñar otra forma de actuar y darle la oportunidad de intentarlo de nuevo."}
+  - {id: vf03, tipo: verdadero_falso, principio: conexion, texto: "Unos pocos minutos de atención completa al día fortalecen el vínculo.", correcta: true, explicacion: "No hace falta mucho tiempo: la calidad de la atención es lo que cuenta."}
+  - {id: vf04, tipo: verdadero_falso, principio: correccion, texto: "Si un niño está muy alterado, es el mejor momento para explicarle por qué estuvo mal.", correcta: false, explicacion: "Primero se ayuda a calmar el cuerpo; cuando está tranquilo puede escuchar y aprender."}
+  - {id: vf05, tipo: verdadero_falso, principio: empoderamiento, texto: "Avisar con tiempo los cambios de actividad reduce la resistencia.", correcta: true, explicacion: "Anticipar las transiciones le da tiempo de prepararse."}
+  - {id: vf06, tipo: verdadero_falso, principio: conexion, texto: "Ponerse a la altura de sus ojos al hablarle ayuda a que se sienta seguro.", correcta: true, explicacion: "La cercanía y la mirada transmiten que estás con él o ella."}
+  - {id: vf07, tipo: verdadero_falso, principio: correccion, texto: "Dar opciones es perder la autoridad.", correcta: false, explicacion: "Las opciones las defines tú; dar a elegir entre dos alternativas aceptables mantiene el límite."}
+  - {id: vf08, tipo: verdadero_falso, principio: conexion, texto: "Reparar después de un error (pedir perdón) le enseña cómo arreglar las relaciones.", correcta: true, explicacion: "Reparar muestra con el ejemplo que los vínculos se pueden sanar."}
+insignias:
+  - {codigo: guardian-conexion, nombre: "Guardián de la Conexión", criterio: "Completar 7 retos de conexión", meta: 7, principio: conexion}
+  - {codigo: maestro-regulacion, nombre: "Maestro de la Regulación", criterio: "Completar los módulos de Empoderamiento y responder 5 check-ins", meta: 6, principio: empoderamiento}
+  - {codigo: primer-paso, nombre: "Primer paso", criterio: "Responder tu primer reto del gimnasio", meta: 1, principio: null}

@@ -1,0 +1,51 @@
+{#- Check-ins de 1 clic (S7, RC-10..12, RF-11). Contrato propuesto a Julián en docs/datos/metricas-adherencia.md §4:
+    POST /api/v1/checkins con Idempotency-Key. Se muestran solo si esa API existe (url_si_existe).
+    SUP-02: como máximo uno al iniciar sesión por día y uno al terminar cada módulo; siempre se puede omitir.
+    SUP-03: escala 1-5. Cada opción lleva texto, no solo color ni emoji. -#}
+
+{% set NIVELES = [(1, "Muy tranquila/o"), (2, "Tranquila/o"), (3, "Más o menos"), (4, "Estresada/o"), (5, "Muy estresada/o")] %}
+
+{% macro estres(api, momento="inicio_sesion") -%}
+<section class="checkin" aria-labelledby="titulo-checkin-{{ momento }}" data-checkin data-api="{{ api }}" data-tipo="estres" data-momento="{{ momento }}">
+  <h2 id="titulo-checkin-{{ momento }}">¿Cómo te sientes hoy con la crianza?</h2>
+  <p class="campo__ayuda">Un clic. Nos ayuda a acompañarte mejor; puedes omitirlo.</p>
+  <div class="checkin__opciones" role="group" aria-labelledby="titulo-checkin-{{ momento }}">
+    {% for valor, texto in NIVELES %}
+    <button class="boton boton--secundario checkin__opcion" type="button" data-valor="{{ valor }}"><span class="checkin__numero" aria-hidden="true">{{ valor }}</span> {{ texto }}</button>
+    {% endfor %}
+  </div>
+  <p><button class="boton boton--enlace" type="button" data-omitir>Omitir por hoy</button></p>
+  <p class="checkin__resultado" role="status" data-resultado></p>
+</section>
+{%- endmacro %}
+
+{% macro modulo(api, slug) -%}
+<section class="checkin" aria-labelledby="titulo-checkin-modulo" data-checkin data-api="{{ api }}" data-tipo="modulo" data-momento="fin_modulo" data-modulo="{{ slug }}">
+  <h2 id="titulo-checkin-modulo">¿Te sirvió este módulo?</h2>
+  <div class="checkin__opciones" role="group" aria-labelledby="titulo-checkin-modulo">
+    <button class="boton boton--secundario checkin__opcion" type="button" data-valor="3">Me sirvió mucho</button>
+    <button class="boton boton--secundario checkin__opcion" type="button" data-valor="2">Algo</button>
+    <button class="boton boton--secundario checkin__opcion" type="button" data-valor="1">Poco</button>
+  </div>
+  <div class="campo">
+    <label class="campo__etiqueta" for="comentario-{{ slug }}">¿Quieres contarnos algo más? <span class="campo__opcional">(opcional)</span></label>
+    <p class="campo__ayuda" id="ayuda-comentario-{{ slug }}">Sin nombres ni datos personales. Solo lo leemos en conjunto, nunca uno por uno.</p>
+    <textarea class="campo__entrada" id="comentario-{{ slug }}" data-comentario maxlength="280" rows="2" aria-describedby="ayuda-comentario-{{ slug }}"></textarea>
+  </div>
+  <p><button class="boton boton--enlace" type="button" data-omitir>Omitir</button></p>
+  <p class="checkin__resultado" role="status" data-resultado></p>
+</section>
+{%- endmacro %}
+
+{% macro practica(api, slug) -%}
+<section class="checkin" aria-labelledby="titulo-practica" data-checkin data-api="{{ api }}" data-tipo="practica" data-momento="semana" data-modulo="{{ slug }}">
+  <h2 id="titulo-practica">Práctica en casa esta semana</h2>
+  <p class="campo__ayuda">¿Cuántas veces probaste lo que propone el módulo?</p>
+  <div class="checkin__opciones" role="group" aria-labelledby="titulo-practica">
+    {% for valor, texto in [(0, "Ninguna"), (1, "1 vez"), (2, "2 o 3 veces"), (4, "4 o más")] %}
+    <button class="boton boton--secundario checkin__opcion" type="button" data-valor="{{ valor }}">{{ texto }}</button>
+    {% endfor %}
+  </div>
+  <p class="checkin__resultado" role="status" data-resultado></p>
+</section>
+{%- endmacro %}

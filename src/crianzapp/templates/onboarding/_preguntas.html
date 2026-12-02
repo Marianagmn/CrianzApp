@@ -1,0 +1,39 @@
+{#- Texto de cada pregunta y etiqueta de cada código de recursos/onboarding/caracterizacion.yaml.
+    Los códigos son estables (se guardan); estas etiquetas se pueden reescribir sin migrar datos.
+    tests/onboarding exige que cada código del YAML tenga etiqueta y que no sobren. -#}
+{%- set PREGUNTAS = {
+  "rango_edad_cuidador": {
+    "pregunta": "¿Cuántos años tienes?",
+    "ayuda": "Usamos rangos, no tu edad exacta.",
+    "opciones": {
+      "r18_24": "18 a 24 años", "r25_34": "25 a 34 años", "r35_44": "35 a 44 años",
+      "r45_54": "45 a 54 años", "r55_mas": "55 años o más", "prefiero_no_decir": "Prefiero no decirlo",
+    },
+  },
+  "relacion": {
+    "pregunta": "¿Qué relación tienes con el niño o niña que cuidas?",
+    "ayuda": "Si cuidas a varios, piensa en el menor.",
+    "opciones": {
+      "madre": "Madre", "padre": "Padre", "abuela_abuelo": "Abuela o abuelo",
+      "otro_familiar": "Otro familiar", "cuidador_no_familiar": "Cuidador o cuidadora sin parentesco",
+      "prefiero_no_decir": "Prefiero no decirlo",
+    },
+  },
+  "nivel_educativo": {
+    "pregunta": "¿Cuál es el último nivel de estudios que terminaste?",
+    "ayuda": "Nos ayuda a escribir los contenidos de forma clara para todos.",
+    "opciones": {
+      "primaria": "Primaria", "secundaria": "Secundaria (bachillerato)",
+      "tecnica_tecnologica": "Técnica o tecnológica", "universitaria": "Universitaria",
+      "posgrado": "Posgrado", "prefiero_no_decir": "Prefiero no decirlo",
+    },
+  },
+  "rango_edad_nino": {
+    "pregunta": "¿Qué edad tiene el niño o niña?",
+    "ayuda": "Usamos rangos, no fechas exactas, para no identificar al niño o niña.",
+    "opciones": {
+      "r0_1": "Menos de 1 año", "r1_2": "1 a 2 años", "r3_4": "3 a 4 años", "r5_6": "5 a 6 años",
+      "prefiero_no_decir": "Prefiero no decirlo",
+    },
+  },
+} -%}

@@ -1,0 +1,69 @@
+# Changelog
+
+Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado: [SemVer](https://semver.org/lang/es/).
+
+## [Sin publicar] — candidata a 1.0.0
+
+Recoge las semanas 1 a 16 del [plan](docs/plan/plan-de-trabajo.md). El estado de cada pieza (fusionada, en PR o pendiente) está en [docs/plan/estado.md](docs/plan/estado.md).
+
+### Fundaciones y núcleo seguro (S1–S4)
+
+- **Repositorio y CI** (#1–#16, #22–#26):
+  - repositorio profesional: plan, requisitos y supuestos, ADR-001..008;
+  - CI con ruff, pytest, mypy, bandit, pip-audit, gitleaks y e2e;
+  - `main` protegido y CODEOWNERS.
+- **Línea base del Avance 3:** golden set y Ragas, congelados con SHA-256 (#2).
+- **Diseño y páginas públicas:**
+  - sistema de diseño con contraste AA y wireframes (#3, #4);
+  - plantillas accesibles, páginas públicas, Playwright y axe-core con WCAG 2.2 AA (#17–#19).
+- **Aplicación base:** configuración que falla cerrada, `create_app`, PostgreSQL 16 con Alembic, CSP estricta, CSRF y Docker (#27–#35).
+- **Cuentas:** sesiones opacas en el servidor (ADR-009) y consentimiento por finalidad y versión (#36), con sus pantallas (#38).
+- **Autorización y estudio:** autorización por alcance con 404 en recursos ajenos, auditoría sin contenido e identidad separada del seudónimo (#37).
+- **Caracterización y programa:** caracterización multipaso desde YAML, catálogo de cohortes y sesiones (#39).
+- **Asistente:** el agente del Avance 3 queda detrás de puertos (M1, #20).
+- **Datos sintéticos:** generador (#21).
+
+### Programa digital (S5–S7)
+
+- **Biblioteca** (#40):
+  - micro-módulos por principio en cinco formatos;
+  - lo no publicado da 404;
+  - alt-text que propone un modelo de visión y aprueba una persona.
+- **Chat integrado** (#41):
+  - citas `[Fuente N]` verificables;
+  - historial en el servidor con TTL (ADR-010);
+  - `AssistantTurn` sin texto;
+  - gobernanza del corpus con `flask corpus rebuild`.
+- **Recomendación, clasificador y check-ins** (#43):
+  - recomendación de módulos publicados;
+  - clasificador de principio TBRI (macro-F1 0,781);
+  - interfaz de check-in de 1 clic con `Idempotency-Key`; la API de check-ins (S7, Julián) está pendiente y la interfaz no aparece sin ella.
+
+### Monitoreo y escalamiento (S8–S10)
+
+- **Tablero del equipo facilitador** (#44): métricas RC-19, RC-20, RC-21 y RC-22, supresión k=5 por celda y gráficas SVG accesibles con tabla. Solo con fuente sintética; la autorización por rol y cohorte y la supresión complementaria son de S8 (Julián).
+- **Detector de riesgo v2** (#45): recall de 0,28 a 1,00 en 30 casos de prueba sintéticos escritos por el equipo; la señal al facilitador lleva solo la categoría (su cola, `SafetySignal`, es de S9).
+- **Instrumentos y sentimiento** (#46): motor de instrumentos (SUS, NPS, UES-SF, WAI-SR, chatbot) y sentimiento del micro-feedback, solo como agregados.
+
+### Práctica y comunidad (S11–S13, detrás de banderas)
+
+- **Simulador de role-play** (#47): guionizado, con 6 escenarios y rúbrica TBRI (ADR-011).
+- **Gimnasio relacional** (#48): banco de ítems, regla de corrección para el servidor (sin endpoint todavía, S12) e insignias SVG.
+- **Muro y boosters** (#49): feed que solo muestra lo aprobado (de solo lectura hasta la API y la moderación de S13) y avatares no enlazables; aterrizaje de boosters con medición de clics (RC-19.4), sin enlaces firmados todavía.
+
+### Endurecimiento, validación y cierre (S14–S16)
+
+- **Evaluación final de IA** frente al Avance 3, con proyección de embeddings (#50).
+- **Prueba de usabilidad:** guion y análisis SUS.
+- **Cierre:** manuales, borradores de los capítulos de la tesis, guion del video y lista de publicación.
+
+### Integración y estabilización (S4–S16)
+
+- PR de integración único con #37 y #39–#52 ([registro](docs/plan/integracion-s4-s16.md)).
+- E2E: la fuente ya no provoca saltos de diseño (`font-display: optional` y precarga de ambos pesos).
+- Prueba de usabilidad reproducible con una fixture inventada versionada.
+- Asistente, tablero, simulador, muro y booster no arrancan en staging ni producción hasta tener sus controles; el servidor de demo solo acepta una base local.
+
+### Pendiente antes de publicar la 1.0.0
+
+Ver [docs/cierre/publicacion-v1.md](docs/cierre/publicacion-v1.md).
