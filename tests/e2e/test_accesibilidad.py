@@ -8,7 +8,20 @@ y se prueba el foco con el teclado de verdad.
 import pytest
 from conftest import correr_axe, describir
 
-PAGINAS = ["/", "/marco-tbri", "/transparencia-ia", "/_muestrario", "/no-existe"]
+PAGINAS = [
+    "/",
+    "/marco-tbri",
+    "/transparencia-ia",
+    "/_muestrario",
+    "/no-existe",
+    # Identidad (S3): pantallas públicas y la página que pide ingresar
+    "/registro",
+    "/ingresar",
+    "/recuperar-clave",
+    "/verificar-correo",
+    "/restablecer-clave",
+    "/mi-cuenta",
+]
 TEMAS = ["light", "dark"]
 
 
