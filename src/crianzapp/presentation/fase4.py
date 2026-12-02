@@ -1,7 +1,8 @@
 """Rutas de la fase 4 que solo existen con bandera (ADR-008): muro y aterrizaje de boosters (S13).
 
 - `/muro`: feed con solo publicaciones aprobadas (pre-moderación, SUP-11). Publicar,
-  reaccionar, reportar y moderar van por la API de Julián.
+  reaccionar, reportar y moderar van por la API de Julián (S13): mientras el blueprint
+  `muro_api` no exista, la pantalla es de solo lectura y lo dice.
 - `/b/<token>`: aterrizaje del booster. El token lo verifica el adaptador de Julián (HMAC,
   expiración, sin identidad); si es válido se registra el clic (RC-19.4) y se ofrece el módulo.
 """
@@ -12,7 +13,7 @@ import re
 from collections.abc import Sequence
 from typing import Protocol
 
-from flask import Blueprint, Flask, abort, make_response, redirect, render_template, request, url_for
+from flask import Blueprint, Flask, abort, current_app, make_response, redirect, render_template, request, url_for
 from flask.typing import ResponseReturnValue
 
 from crianzapp.application.booster import RegistroClics, VerificadorEnlaces
@@ -29,6 +30,12 @@ from crianzapp.domain.muro.modelo import (
 from crianzapp.presentation.auth import principal
 
 _TOKEN = re.compile(r"[A-Za-z0-9_-]{16,200}")
+# Endpoints de la API del muro (S13). Sin ellos, la pantalla no ofrece acciones que fallarían.
+API_MURO = {
+    "api_publicar": ("muro_api.publicar", "/api/v1/muro/publicaciones"),
+    "api_reaccionar": ("muro_api.reaccionar", "/api/v1/muro/publicaciones/ID/reacciones"),
+    "api_reportar": ("muro_api.reportar", "/api/v1/muro/publicaciones/ID/reportes"),
+}
 
 
 class FuenteMuro(Protocol):
@@ -54,9 +61,10 @@ def registrar_muro(app: Flask, fuente: FuenteMuro, consentimiento: Consentimient
                 tipos=TIPOS,
                 reacciones=REACCIONES,
                 maximo=MAX_CARACTERES,
-                api_publicar="/api/v1/muro/publicaciones",
-                api_reaccionar="/api/v1/muro/publicaciones/ID/reacciones",
-                api_reportar="/api/v1/muro/publicaciones/ID/reportes",
+                **{
+                    clave: ruta if endpoint in current_app.view_functions else None
+                    for clave, (endpoint, ruta) in API_MURO.items()
+                },
             )
         )
         respuesta.headers["Cache-Control"] = "no-store"

@@ -17,6 +17,12 @@
 </section>
 {% endif %}
 
+{% if not api_publicar %}
+<section aria-labelledby="titulo-publicar">
+  <h2 id="titulo-publicar">Compartir</h2>
+  {{ mensaje("info", "Publicar, reaccionar y reportar todavía no están disponibles: se habilitan cuando el equipo active la moderación. Por ahora solo puedes leer.", titulo="Solo lectura") }}
+</section>
+{% else %}
 <section aria-labelledby="titulo-publicar" class="formulario" data-muro-publicar data-api="{{ api_publicar }}">
   <h2 id="titulo-publicar">Compartir</h2>
   {{ mensaje("info", "No escribas nombres, colegios, direcciones ni datos que permitan reconocer a nadie. Si algo te preocupa de la seguridad de un niño o una niña, usa las líneas 123 o 141.", titulo="Antes de publicar") }}
@@ -35,6 +41,7 @@
     <p class="muro__resultado" role="status" data-resultado></p>
   </form>
 </section>
+{% endif %}
 
 <section aria-labelledby="titulo-feed">
   <h2 id="titulo-feed">Lo que comparten otras familias</h2>
@@ -45,12 +52,16 @@
       <p id="pub-{{ p.id }}" class="muro__firma"><strong>{{ p.firma }}</strong> · {{ tipos[p.tipo] }}</p>
     </div>
     <p class="muro__texto">{{ p.texto }}</p>
+    {% if api_reaccionar and api_reportar %}
     <div class="muro__reacciones" role="group" aria-label="Reacciones" data-reacciones data-api="{{ api_reaccionar | replace('ID', p.id) }}">
       {% for clave, nombre in reacciones.items() %}
       <button class="boton boton--secundario muro__reaccion" type="button" data-reaccion="{{ clave }}" aria-pressed="false">{{ nombre }} <span class="muro__conteo" data-conteo>{{ p.reacciones.get(clave, 0) }}</span></button>
       {% endfor %}
       <button class="boton boton--enlace" type="button" data-reportar data-api="{{ api_reportar | replace('ID', p.id) }}">Reportar</button>
     </div>
+    {% else %}
+    <p class="muro__reacciones">{% for clave, nombre in reacciones.items() %}{{ nombre }}: {{ p.reacciones.get(clave, 0) }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% endif %}
   </article>
   {% else %}
   {{ estado_vacio("Todavía no hay publicaciones", "Cuando el equipo apruebe la primera historia, aparecerá aquí.") }}

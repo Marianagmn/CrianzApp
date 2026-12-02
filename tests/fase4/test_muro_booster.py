@@ -129,3 +129,23 @@ def test_enlace_valido_registra_el_clic_y_lleva_al_modulo():
     assert 'href="/biblioteca/modulo/agua-comida-y-calma"' in pagina.get_data(as_text=True)
     assert accesibilidad.problemas(pagina.get_data(as_text=True)) == []
     assert cliente.get("/recordatorio?modulo=../../etc").status_code == 404
+
+
+def test_feed_de_solo_lectura_accesible_sin_acciones():
+    app = create_app(cargar_configuracion(VARIABLES))
+    with app.test_request_context("/muro"):
+        html = render_template(
+            "muro/feed.html",
+            publicaciones=[_pub("x")],
+            avatares={"x": avatar("x")},
+            pregunta=None,
+            tipos={"historia": "Historia"},
+            reacciones={"apoyo": "Te acompaño"},
+            maximo=500,
+            api_publicar=None,
+            api_reaccionar=None,
+            api_reportar=None,
+        )
+
+    assert "Solo lectura" in html and "<form" not in html and "data-reaccion" not in html
+    assert accesibilidad.problemas(html) == []
