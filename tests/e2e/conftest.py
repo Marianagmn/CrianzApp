@@ -72,6 +72,11 @@ def servidor():
         esquema = app.extensions["crianzapp.esquema_onboarding"]
         return render_template("onboarding/caracterizacion.html", esquema=esquema, orden=list(esquema.campos))
 
+    # Chat sin sesión ni asistente real: las pruebas interceptan /api/v1/assistant con page.route.
+    @app.get("/_asistente")
+    def asistente():
+        return render_template("asistente/chat.html", disponible=True, maximo=1000)
+
     # Biblioteca sin sesión ni base: el primer módulo de ejemplo (tiene infografía) y el índice.
     @app.get("/_modulo")
     def modulo():

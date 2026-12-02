@@ -17,6 +17,8 @@ from uuid import UUID, uuid4
 import click
 from flask import Flask, has_request_context
 
+from crianzapp.application.assistant.chat import Chat, HistorialTTL
+from crianzapp.application.assistant.puertos import AssistantPort
 from crianzapp.application.authorization.acceso import CatalogoPrograma, SeguridadEstudio
 from crianzapp.application.authorization.onboarding import Esquema
 from crianzapp.application.content.biblioteca import Biblioteca
@@ -25,6 +27,7 @@ from crianzapp.application.privacy.consentimiento import Consentimiento
 from crianzapp.config import Configuracion, Entorno, cargar_configuracion
 from crianzapp.infrastructure.credenciales import Argon2id, CorreoSintetico
 from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
+from crianzapp.infrastructure.db.asistente import TurnosPostgres
 from crianzapp.infrastructure.db.auditoria import AuditoriaPostgres
 from crianzapp.infrastructure.db.consentimiento import ConsentimientosPostgres
 from crianzapp.infrastructure.db.contenido import ContenidoPostgres
@@ -33,6 +36,7 @@ from crianzapp.infrastructure.db.identidad import IdentidadPostgres
 from crianzapp.infrastructure.db.programa import CatalogoProgramaPostgres
 from crianzapp.infrastructure.esquema_onboarding import cargar_esquema
 from crianzapp.presentation import registrar as registrar_presentacion
+from crianzapp.presentation.asistente import registrar as registrar_asistente
 from crianzapp.presentation.auth import registrar as registrar_identidad
 from crianzapp.presentation.authz import registrar as registrar_autorizacion
 from crianzapp.presentation.biblioteca import registrar as registrar_biblioteca
@@ -65,6 +69,7 @@ def create_app(
     *,
     esquema: Esquema | _PorDefecto | None = POR_DEFECTO,
     catalogo_programa: CatalogoPrograma | _PorDefecto | None = POR_DEFECTO,
+    asistente: AssistantPort | None = None,
 ) -> Flask:
     """Crea una aplicación nueva. Sin argumento, lee y valida las variables de entorno.
 
@@ -113,6 +118,10 @@ def create_app(
     registrar_autorizacion(app, estudio, OperadorGrants(base.motor), catalogo_programa)
     registrar_presentacion(app)  # capa de presentación (Mariana)
     registrar_biblioteca(app, Biblioteca(ContenidoPostgres(base.motor)), consentimiento)
+    # Sin asistente inyectado, el chat se muestra como no disponible (ADR-010): se habilita
+    # cuando estén los controles de Julián (rate limit, cuota, redacción, lista blanca).
+    chat = Chat(asistente, HistorialTTL(), TurnosPostgres(base.motor)) if asistente is not None else None
+    registrar_asistente(app, chat, consentimiento)
     _registrar_comandos(app)
     return app
 
@@ -157,6 +166,49 @@ def _registrar_comandos(app: Flask) -> None:
         if configuracion_de(app).entorno not in (Entorno.DESARROLLO, Entorno.PRUEBAS):
             raise click.ClickException("El contenido de ejemplo solo se siembra en desarrollo o pruebas.")
         click.echo(f"Sembrados {sembrar_contenido(base_de_datos(app).motor)} módulos de ejemplo.")
+
+    corpus = click.Group("corpus", help="Gobernanza del corpus del asistente (M3).")
+    app.cli.add_command(corpus)
+
+    @corpus.command("verificar")
+    @click.option("--corpus", "ruta", type=click.Path(file_okay=False, path_type=Path), envvar="CRIANZAPP_CORPUS_DIR")
+    def corpus_verificar(ruta: Path | None) -> None:
+        """Compara registro.json con los archivos: aprobados, retirados, pendientes y alterados."""
+        from crianzapp.infrastructure.knowledge.registro import RegistroInvalido, verificar
+
+        if ruta is None:
+            raise click.ClickException("Indica --corpus o CRIANZAPP_CORPUS_DIR.")
+        try:
+            informe = verificar(ruta)
+        except RegistroInvalido as error:
+            raise click.ClickException(str(error)) from error
+        click.echo(
+            f"Aprobados: {len(informe.aprobados)}  Retirados: {len(informe.retirados)}  "
+            f"Pendientes: {len(informe.pendientes)}  Sin registrar: {len(informe.sin_registrar)}"
+        )
+        for nombre in informe.alterados + informe.faltantes:
+            click.echo(f"ALTERADO O FALTANTE: {nombre}")
+        if not informe.valido:
+            raise click.ClickException("El corpus no coincide con el registro.")
+
+    @corpus.command("rebuild")
+    @click.option("--corpus", "ruta", type=click.Path(file_okay=False, path_type=Path), envvar="CRIANZAPP_CORPUS_DIR")
+    @click.option("--indice", type=click.Path(file_okay=False, path_type=Path), envvar="CRIANZAPP_INDICE_DIR")
+    @click.option("--sin-vectores", is_flag=True, help="Solo BM25 (sin descargar el modelo de embeddings).")
+    def corpus_rebuild(ruta: Path | None, indice: Path | None, sin_vectores: bool) -> None:
+        """Reconstruye el índice solo con documentos aprobados y escribe manifiesto_indice.json."""
+        from crianzapp.infrastructure.knowledge.registro import CorpusAlterado, RegistroInvalido, reconstruir
+
+        if ruta is None or indice is None:
+            raise click.ClickException("Indica --corpus e --indice (o CRIANZAPP_CORPUS_DIR y CRIANZAPP_INDICE_DIR).")
+        try:
+            _base, manifiesto = reconstruir(ruta, indice, usar_vectores=not sin_vectores)
+        except (CorpusAlterado, RegistroInvalido) as error:
+            raise click.ClickException(str(error)) from error
+        click.echo(
+            f"Índice {manifiesto['huella'][:12]}: {len(manifiesto['documentos'])} documentos, "
+            f"{manifiesto['fragmentos']} fragmentos, vectores={manifiesto['vectores']}."
+        )
 
     @app.cli.command("proponer-alt-text")
     @click.argument("imagen", type=click.Path(exists=True, dir_okay=False, path_type=Path))

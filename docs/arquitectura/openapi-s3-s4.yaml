@@ -138,6 +138,59 @@ paths:
       responses:
         '204': {description: Caracterización guardada}
         default: {$ref: '#/components/responses/Error'}
+  /assistant/messages:
+    post:
+      operationId: conversarConAsistente
+      description: >-
+        Un turno del chat (S6, RC-07). El historial vive en el servidor con TTL
+        (ADR-010). No se guarda el texto; solo AssistantTurn sin texto. 503 si el
+        asistente no está habilitado; 403 sin consentimiento de servicio.
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [message]
+              properties:
+                message: {type: string, minLength: 1, maxLength: 1000}
+      responses:
+        '200':
+          description: Respuesta con citas [Fuente N] y la tabla de las fuentes citadas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer, sources, mode, notice]
+                properties:
+                  answer: {type: string}
+                  mode: {type: string, enum: [agent, no_evidence, safety, no_llm]}
+                  notice: {type: [string, 'null']}
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      required: [fuente, origen]
+                      properties:
+                        fuente: {type: integer, minimum: 1}
+                        origen: {type: string, enum: [base, web]}
+                        documento: {type: string}
+                        pagina: {type: integer}
+                        seccion: {type: string}
+                        titulo: {type: string}
+                        url: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+  /assistant/conversation:
+    delete:
+      operationId: nuevaConversacion
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      responses:
+        '204': {description: Historial olvidado}
+        default: {$ref: '#/components/responses/Error'}
   /content/modules/{slug}/completion:
     post:
       operationId: completarModulo

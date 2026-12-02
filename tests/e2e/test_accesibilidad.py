@@ -27,6 +27,9 @@ PAGINAS = [
     "/biblioteca",
     "/_biblioteca",
     "/_modulo",
+    # Chat (S6)
+    "/asistente",
+    "/_asistente",
 ]
 TEMAS = ["light", "dark"]
 

@@ -120,6 +120,18 @@ Sin sesión, las pantallas privadas responden 401 con una página que invita a i
   - descargable con tipo y tamaño en el enlace.
 - En `tests/e2e` las rutas de prueba `/_biblioteca` y `/_modulo` muestran los ejemplos sin sesión, para axe en tema claro y oscuro y para el ancho de 375 px.
 
+## 3.4 Chat del asistente (S6, RC-07)
+
+| Ruta | Plantilla | Notas |
+|---|---|---|
+| `/asistente` | `asistente/chat.html` + `static/js/chat.js` | Privada, `no-store` y con consentimiento de servicio. Sin asistente habilitado muestra «todavía no está disponible» y no carga el JS |
+
+- **Texto seguro:** todo se pinta con `textContent`. El HTML del modelo se ve como texto (prueba e2e con `<img onerror>`).
+- **Fuentes:** las citas `[Fuente N]` se acompañan de una tabla («Fuentes citadas») con `caption` y encabezados.
+- **Teclado:** Enter envía y Mayús+Enter hace un salto de línea.
+- **Estado y errores:** el estado se anuncia con `role=status`. Si hay un error, la pregunta queda en el campo y se explica (400, 401, 403, 429, 503).
+- **Nueva conversación:** el botón olvida el historial en el servidor ([ADR-010](../arquitectura/adr/ADR-010-historial-servidor-ttl.md)).
+
 ## 4. Reglas
 
 1. **Nada en línea.** Ni `<script>`, ni `<style>`, ni `style=""`, ni `onclick`. La CSP de Julián no los permitirá. Lo verifican las pruebas en cada página.

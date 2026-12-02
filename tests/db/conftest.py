@@ -95,13 +95,24 @@ def catalogo_programa():
 
 
 @pytest.fixture
-def identidad_app(url_postgres, variables, rol_app, monkeypatch, esquema_onboarding, catalogo_programa):
+def asistente():
+    """Sin asistente por defecto (chat no disponible); tests/db/test_chat lo inyecta."""
+    return None
+
+
+@pytest.fixture
+def identidad_app(url_postgres, variables, rol_app, monkeypatch, esquema_onboarding, catalogo_programa, asistente):
     monkeypatch.setenv("DATABASE_URL", url_postgres)
     monkeypatch.setenv("CRIANZAPP_ENTORNO", "pruebas")
     admin = crear_motor(url_postgres)
     cfg = Config(str(ROOT / "alembic.ini"))
     command.upgrade(cfg, "head")
-    web = create_app(cargar_configuracion(variables), esquema=esquema_onboarding, catalogo_programa=catalogo_programa)
+    web = create_app(
+        cargar_configuracion(variables),
+        esquema=esquema_onboarding,
+        catalogo_programa=catalogo_programa,
+        asistente=asistente,
+    )
     engine = base_de_datos(web).motor
 
     @event.listens_for(engine, "connect")
