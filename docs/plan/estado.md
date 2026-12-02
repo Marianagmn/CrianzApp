@@ -1,4 +1,4 @@
-# Estado del plan (corte: 2026-12-02)
+# Estado del plan (corte: 2026-12-02, actualizado hasta S10)
 
 **Alcance de este corte:**
 - **Julián**, semanas 1 a 4 completas;
@@ -23,6 +23,10 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 | S4 Roles, onboarding y auditoría | 🔵 #39 | 🔵 #37 (aprobado; se integra en #39) | — |
 | S5 Biblioteca | 🔵 #40 | ⏳ | 🟡 3 micro-módulos reales (investigadora) |
 | S6 Chat integrado | 🔵 #41 | ⏳ | — |
+| S7 Recomendación y check-ins | 🔵 #43 | ⏳ | 🟡 **Demo 2**: guion y acta ([demo-2](../demos/demo-2.md)) |
+| S8 Tablero | 🔵 #44 | ⏳ | — |
+| S9 Escalamiento | 🔵 #45 | ⏳ | 🟡 Firma del protocolo (SUP-18) |
+| S10 Encuestas y sentimiento | 🔵 #46 | ⏳ | 🟡 **Demo 3**: guion y acta ([demo-3](../demos/demo-3.md)) |
 
 ## S1 · Fundaciones
 
@@ -90,6 +94,20 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 | Rate limit, cuota, redacción, lista blanca, timeouts y circuit breaker | Julián | ⏳ S6 | El chat queda apagado (503) hasta tenerlos |
 | Suite de prompt injection v1 | Julián ataca, Mariana corrige | ⏳ S6 | — |
 
+## S7 a S10 (parte de Mariana, adelantada con los supuestos vigentes)
+
+| Semana | Entregable de Mariana | Estado | Evidencia | Qué falta de otros |
+|---|---|---|---|---|
+| S7 | Recomendación de módulos (RC-08, RC-09) | 🔵 | [recomendación](../ia/recomendacion.md) | — |
+| S7 | Clasificador de principio (RC-22.1): macro-F1 0,781 (meta 0,80) | 🔵 | [clasificador](../ia/clasificador-principios.md) | Etiquetas y 30 preguntas de la investigadora; corrida zero-shot con clave de Groq |
+| S7 | Interfaz de check-in de 1 clic | 🔵 | [métricas](../datos/metricas-adherencia.md) §4 | API `POST /api/v1/checkins` y telemetría (Julián) |
+| S8 | Métricas y gráficas del tablero, supresión k = 5 | 🔵 | [variables](../dashboard/variables.md) | Autorización, auditoría, asistencia y export (Julián) |
+| S9 | Detector de riesgo v2 y señal sin texto; RC-22.2 y 22.3 | 🔵 | [detector](../ia/detector-riesgo.md) | `SafetySignal` y cola (Julián); casos de expertos |
+| S10 | Motor de instrumentos (SUS, NPS, UES-SF, WAI-SR, chatbot) | 🔵 | [instrumentos](../instrumentos/README.md) | Textos con licencia (SUP-01, SUP-10); guardado y programación (Julián) |
+| S10 | Sentimiento del micro-feedback | 🔵 | [sentimiento](../ia/sentimiento.md) | Muestra real etiquetada: **todavía no hay una cifra válida** |
+
+Supuestos usados para adelantar: SUP-02, 03, 04, 06, 13 y 16 (tipo E, por adoptar), más SUP-05, 10 y 17 en borrador.
+
 ## Pendientes que bloquean, por responsable
 
 | Responsable | Pendiente | Bloquea |
@@ -104,5 +122,4 @@ Cada fila enlaza la evidencia. El plan completo está en [plan-de-trabajo.md](pl
 
 1. **#37** (Julián, S4) a `main` con squash. Ya está aprobado.
 2. **#38** (S3): si hay conflictos con `main`, Mariana actualiza su rama. Necesita la aprobación de Julián.
-3. **#39 → #40 → #41**: cuando entra uno, se cambia la base del siguiente a `main`, se actualiza la rama y se aprueba.
-4. Este PR de documentación, al final.
+3. **#39 → #40 → #41 → #42 → #43 → #44 → #45 → #46**, en ese orden: cuando entra uno, se cambia la base del siguiente a `main`, se actualiza la rama y se aprueba.

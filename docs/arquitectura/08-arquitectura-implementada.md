@@ -1,6 +1,6 @@
 # 08. Arquitectura implementada (corte semana 6)
 
-- **Estado:** vigente al 2026-12-02. Incluye lo fusionado en `main` y lo que está en los PR abiertos #37 a #41.
+- **Estado:** vigente al 2026-12-02. Incluye lo fusionado en `main` y lo que está en los PR abiertos #37 a #46 (hasta S10).
 - **Para qué:** explicar qué existe hoy, cómo se conecta y quién es dueño de cada parte. El diseño objetivo de octubre está en [03](03-arquitectura-y-api.md); las decisiones, en los [ADR](#7-decisiones).
 - **Cómo se mantiene:** cada PR que agrega un módulo, una tabla, una ruta o una decisión actualiza la sección correspondiente. Las tablas de rutas y de tablas salen del código (`app.url_map` y `migrations/`), no de memoria.
 
@@ -103,6 +103,10 @@ flowchart TB
 | `infrastructure/db/programa.py`, migración 0005, `sinteticos/` | Mariana | Catálogo de cohortes y sesiones; generador y sembrado sintético |
 | `domain/content`, `application/content`, `presentation/biblioteca`, migración 0006 | Mariana (Julián: flujo editorial, subidas y CSP de video) | Micro-módulos por principio, cinco formatos y completado |
 | `application/assistant`, `infrastructure/knowledge`, `llm`, `web`, migración 0007 | Mariana (Julián: rate limit, cuota, redacción y lista blanca) | Agente con tool calling, citas `[Fuente N]`, chat, `AssistantTurn` y gobernanza del corpus |
+| `infrastructure/content/recomendador.py`, `infrastructure/knowledge/{vectores,clasificador_principios,sentimiento}.py` | Mariana | Recomendación de módulos publicados, principio TBRI por turno y sentimiento del micro-feedback (S7, S10) |
+| `domain/safety/riesgo.py` (v2) y puerto `EmisorSenales` | Mariana (Julián: `SafetySignal` y cola) | Detector de riesgo con prioridad en recall; señal con solo la categoría (S9) |
+| `application/dashboard`, `presentation/{tablero,graficas}.py`, `templates/tablero` | Mariana (Julián: autorización, auditoría y export) | Métricas RC-19/20/21/22 con supresión k = 5 y gráficas SVG accesibles (S8–S10) |
+| `domain/instruments`, `infrastructure/instrumentos.py`, `recursos/instrumentos/*.yaml`, `templates/instrumentos`, `templates/checkin` | Mariana (Julián: API, programación y consentimiento) | Motor de escalas (SUS, NPS, UES-SF, WAI-SR, chatbot) y check-ins de 1 clic (S7, S10) |
 
 ## 4. Flujos principales
 
@@ -237,6 +241,7 @@ erDiagram
 | API de identidad (Julián) | `GET /api/v1/auth/csrf`, `POST /api/v1/auth/{register,verify,login,logout,password,recovery,recovery/confirm}`, `GET /api/v1/me`, `GET/POST /api/v1/me/consents` |
 | API del estudio (Julián, con `@requiere`) | `GET/PUT /api/v1/me/onboarding`, `GET /api/v1/participants/{id}`, `GET /api/v1/program/sessions` |
 | API de producto (Mariana) | `POST /api/v1/content/modules/{slug}/completion`, `POST /api/v1/assistant/messages`, `DELETE /api/v1/assistant/conversation` |
+| Equipo (solo con una fuente inyectada) | `/equipo/tablero` (S8) |
 | Operación | `/health/live`, `/health/ready` |
 
 - El contrato está en [openapi-s3-s4.yaml](openapi-s3-s4.yaml).
@@ -276,4 +281,4 @@ Otras decisiones técnicas, registradas en su documento:
 | Navegador | axe-core 4.14.1 en tema claro y oscuro, 375 px, teclado, CLS, recorridos JS con la API interceptada | `tests/e2e` (Chromium con Playwright) |
 | CI (5 checks obligatorios) | ruff, pytest, bandit, pip-audit, gitleaks | `.github/workflows/ci.yml` |
 
-Al corte: **823 pruebas en verde**. Se omiten 16 porque necesitan el corpus real, que no se versiona.
+Al corte de S10: **913 pruebas en verde**. Se omiten 16 porque necesitan el corpus real, que no se versiona.
