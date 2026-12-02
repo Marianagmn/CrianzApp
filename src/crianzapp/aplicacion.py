@@ -31,6 +31,7 @@ from crianzapp.application.privacy.consentimiento import Consentimiento
 from crianzapp.config import Configuracion, ConfiguracionInvalida, Entorno, cargar_configuracion
 from crianzapp.domain.identity.modelo import SesionAutorizada
 from crianzapp.infrastructure.archivos import AlmacenLocal
+from crianzapp.infrastructure.booster import EnlacesBooster
 from crianzapp.infrastructure.credenciales import Argon2id, CorreoSintetico
 from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
 from crianzapp.infrastructure.db.asistente import TurnosPostgres
@@ -89,6 +90,8 @@ def create_app(
     muro: FuenteMuro | None = None,
     booster: tuple[VerificadorEnlaces, RegistroClics] | None = None,
     vision: DescriptorImagenes | None = None,
+    booster_enlaces: EnlacesBooster | None = None,
+    muro_postgres: bool = False,
 ) -> Flask:
     """Crea una aplicación nueva. Sin argumento, lee y valida las variables de entorno.
 
@@ -101,10 +104,15 @@ def create_app(
         asistente=asistente is not None,
         tablero=tablero is not None or configuracion.tablero_postgres,
         simulador=simulador,
-        muro=muro is not None,
-        booster=booster is not None,
+        muro=muro is not None or muro_postgres,
+        booster=booster is not None or booster_enlaces is not None,
         vision=vision is not None,
     )
+
+    if booster_enlaces is not None and any(
+        c.clave == configuracion.secret_key.encode() for c in booster_enlaces.claves.values()
+    ):
+        raise ConfiguracionInvalida(["Los boosters requieren una clave distinta de SECRET_KEY."])
 
     # El nombre del paquete hace que Flask use crianzapp/templates y crianzapp/static.
     app = Flask("crianzapp")
@@ -221,9 +229,23 @@ def create_app(
         registrar_simulador(
             app, escenarios, consentimiento, borrador, practicas, cuentas, configuracion.secret_key.encode()
         )
-    if muro is not None:  # fase 4, detrás de bandera (ADR-008)
+    if muro_postgres:
+        from crianzapp.infrastructure.db.muro import MuroPostgres
+        from crianzapp.presentation.muro import registrar as registrar_muro_postgres
+
+        registrar_muro_postgres(
+            app,
+            MuroPostgres(base.motor, synthetic, configuracion.secret_key),
+            cuentas,
+            configuracion.secret_key.encode(),
+        )
+    elif muro is not None:  # fase 4, detrás de bandera (ADR-008)
         registrar_muro(app, muro, consentimiento)
-    if booster is not None:
+    if booster_enlaces is not None:
+        from crianzapp.infrastructure.db.booster import ClicsPostgres
+
+        registrar_booster(app, booster_enlaces, ClicsPostgres(base.motor, synthetic))
+    elif booster is not None:
         registrar_booster(app, *booster)
     if configuracion.tablero_postgres:
         from crianzapp.infrastructure.db.tablero import TableroPostgres
@@ -249,8 +271,8 @@ PENDIENTES_DE_CONTROLES: Final = {
     ),
     "tablero": "la validación del corte agregado, la autorización del piloto y el aval institucional",
     "simulador": "la revisión de los escenarios y del ADR-011 (SUP-12) antes del piloto",
-    "muro": "S13: API, moderación, reportes y rate limit",
-    "booster": "S13: enlaces HMAC con expiración, opt-in por canal y token fuera de los logs",
+    "muro": "la aprobación de SUP-11 y las políticas de moderación",
+    "booster": "validar SUP-09, custodia de claves y redacción en la infraestructura de despliegue",
     "vision": "S6: lista blanca de salida, timeouts y presupuesto para el proveedor de visión",
 }
 

@@ -15,6 +15,7 @@ from typing import Protocol
 
 from flask import Blueprint, Flask, abort, current_app, make_response, redirect, render_template, request, url_for
 from flask.typing import ResponseReturnValue
+from sqlalchemy.exc import SQLAlchemyError
 
 from crianzapp.application.booster import RegistroClics, VerificadorEnlaces
 from crianzapp.application.privacy.consentimiento import Consentimiento, Finalidad
@@ -29,7 +30,7 @@ from crianzapp.domain.muro.modelo import (
 )
 from crianzapp.presentation.auth import principal
 
-_TOKEN = re.compile(r"[A-Za-z0-9_-]{16,200}")
+_TOKEN = re.compile(r"[A-Za-z0-9_-]{16,360}(?:\.[A-Za-z0-9_-]{43})?")
 # Endpoints de la API del muro (S13). Sin ellos, la pantalla no ofrece acciones que fallarían.
 API_MURO = {
     "api_publicar": ("muro_api.publicar", "/api/v1/muro/publicaciones"),
@@ -51,30 +52,39 @@ def registrar_muro(app: Flask, fuente: FuenteMuro, consentimiento: Consentimient
     def feed() -> ResponseReturnValue:
         if not consentimiento.vigente(principal(), Finalidad.SERVICE):
             abort(403)
-        publicaciones = visibles(fuente.publicaciones())
-        respuesta = make_response(
-            render_template(
-                "muro/feed.html",
-                publicaciones=publicaciones,
-                avatares={p.id: avatar(p.semilla_avatar) for p in publicaciones},
-                pregunta=fuente.pregunta(),
-                tipos=TIPOS,
-                reacciones=REACCIONES,
-                maximo=MAX_CARACTERES,
-                **{
-                    clave: ruta if endpoint in current_app.view_functions else None
-                    for clave, (endpoint, ruta) in API_MURO.items()
-                },
-            )
-        )
-        respuesta.headers["Cache-Control"] = "no-store"
-        return respuesta
+        return mostrar_muro(fuente.publicaciones(), fuente.pregunta())
 
     app.register_blueprint(bp)
 
 
+def mostrar_muro(originales: Sequence[Publicacion], pregunta: PreguntaSemanal | None) -> ResponseReturnValue:
+    publicaciones = visibles(originales)
+    respuesta = make_response(
+        render_template(
+            "muro/feed.html",
+            publicaciones=publicaciones,
+            avatares={p.id: avatar(p.semilla_avatar) for p in publicaciones},
+            pregunta=pregunta,
+            tipos=TIPOS,
+            reacciones=REACCIONES,
+            maximo=MAX_CARACTERES,
+            **{
+                clave: ruta if endpoint in current_app.view_functions else None
+                for clave, (endpoint, ruta) in API_MURO.items()
+            },
+        )
+    )
+    respuesta.headers["Cache-Control"] = "no-store"
+    return respuesta
+
+
 def registrar_booster(app: Flask, verificador: VerificadorEnlaces, clics: RegistroClics) -> None:
     bp = Blueprint("booster", __name__)
+
+    @bp.errorhandler(SQLAlchemyError)
+    def error_booster(error: SQLAlchemyError) -> ResponseReturnValue:
+        app.logger.error("booster_bd error=%s", type(error).__name__)
+        return make_response(render_template("booster/invalido.html"), 503)
 
     @bp.get("/b/<token>")
     def aterrizaje(token: str) -> ResponseReturnValue:

@@ -1,6 +1,36 @@
 """Configuración de Gunicorn para el contenedor. La app se crea con crianzapp:create_app()."""
 
+import logging
 import os
+import re
+
+from gunicorn.glogging import Logger
+
+_PATRON_BOOSTER = re.compile(r"(?i)(?:/|%2f)(?:b|%62)(?:/|%2f)[^\s?\x22\x27]+")
+
+
+def _redactar_enlace(texto: str) -> str:
+    return _PATRON_BOOSTER.sub("/b/[redactado]", texto)
+
+
+class _FormatoPrivado(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        return _redactar_enlace(super().format(record))
+
+
+class RegistroGunicorn(Logger):
+    def setup(self, cfg):
+        super().setup(cfg)
+        for handler in self.error_log.handlers:
+            formatter = handler.formatter
+            handler.setFormatter(_FormatoPrivado(formatter._fmt if formatter else None))
+
+    def atoms(self, resp, req, environ, request_time):
+        atoms = super().atoms(resp, req, environ, request_time)
+        return {k: _redactar_enlace(v) if isinstance(v, str) else v for k, v in atoms.items()}
+
+
+logger_class = RegistroGunicorn
 
 # El paquete vive en src/ (layout src).
 pythonpath = "src"

@@ -186,6 +186,100 @@ paths:
         '404': {description: Sesión o participante fuera del alcance}
         '409': {description: Corte de publicación cerrado}
         default: {$ref: '#/components/responses/Error'}
+  /muro/publicaciones:
+    post:
+      operationId: publicarEnMuro
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tipo, texto, anonima]
+              properties: {tipo: {type: string, enum: [historia, victoria, respuesta]}, texto: {type: string, maxLength: 500}, anonima: {type: boolean}}
+      responses:
+        '201': {description: Operación autorizada y aplicada}
+        default: {$ref: '#/components/responses/Error'}
+  /muro/publicaciones/{id_}/reacciones:
+    post:
+      operationId: reaccionarEnMuro
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tipo]
+              properties: {tipo: {type: string, enum: [apoyo, identifica, gracias]}}
+      responses:
+        '200': {description: Operación autorizada y aplicada}
+        default: {$ref: '#/components/responses/Error'}
+  /muro/publicaciones/{id_}/reportes:
+    post:
+      operationId: reportarEnMuro
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: []
+              properties: {}
+      responses:
+        '204': {description: Operación autorizada y aplicada}
+        default: {$ref: '#/components/responses/Error'}
+  /muro/publicaciones/{id_}/moderacion:
+    post:
+      operationId: moderarPublicacion
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accion]
+              properties: {accion: {type: string, enum: [aprobar, rechazar, ocultar, bloquear]}}
+      responses:
+        '204': {description: Operación autorizada y aplicada}
+        default: {$ref: '#/components/responses/Error'}
+  /muro/cohortes/{id_}/preguntas:
+    post:
+      operationId: programarPreguntaSemanal
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [texto]
+              properties: {texto: {type: string, maxLength: 500}}
+      responses:
+        '201': {description: Operación autorizada y aplicada}
+        default: {$ref: '#/components/responses/Error'}
   /gimnasio/respuestas:
     post:
       operationId: responderReto
