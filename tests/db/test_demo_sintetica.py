@@ -1,5 +1,7 @@
 """Demo 1 a través de Chromium y las rutas reales, con correo sintético."""
 
+import os
+from pathlib import Path
 from threading import Thread
 from uuid import uuid4
 
@@ -22,6 +24,11 @@ def test_demo_sintetica_navegador(identidad_app):
     invitation = IdentidadPostgres(admin).invitacion_sintetica(email)
     try:
         with sync_playwright() as playwright:
+            if not Path(playwright.chromium.executable_path).exists():
+                motivo = "Falta Chromium de Playwright (python -m playwright install chromium)"
+                if os.environ.get("CRIANZAPP_EXIGIR_E2E") == "1":
+                    pytest.fail(motivo)
+                pytest.skip(motivo)
             browser = playwright.chromium.launch()
             page = browser.new_page()
             assert page.goto(f"http://127.0.0.1:{server.server_port}/").ok

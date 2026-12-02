@@ -4,7 +4,7 @@
 
 **Monolito modular Flask**, organizado en presentación, aplicación, dominio e infraestructura, desplegado inicialmente como una unidad web y una base de datos relacional PostgreSQL. Los módulos deben tener límites de importación y servicios pequeños por caso de uso. Evitar microservicios: el equipo, la tesis y el alcance MVP no justifican la complejidad operativa distribuida. El RAG puede ejecutarse dentro de un adaptador modular inicialmente, con tareas de indexación fuera de la petición web.
 
-Este es un objetivo, no una descripción del código actual. El código actual mezcla ruta, instancia y composición del RAG en `main.py`; no implementa estas capas. El árbol siguiente es el estado final de destino incremental. No requiere mover todo de una vez: primero crear pruebas de contrato y aplicar extracción vertical por módulo.
+Este árbol describe el objetivo original de octubre. En ese corte, el prototipo mezclaba ruta, instancia y composición del RAG en `main.py`. El árbol de implementación figura en §3.1. No requiere mover todo de una vez: primero crear pruebas de contrato y aplicar extracción vertical por módulo.
 
 ## 2. Capas y dependencias permitidas
 
