@@ -6,7 +6,7 @@ Mapa de la carpeta `docs/` según quién la lee y para qué. El estado al día d
 
 | Si eres… | Lee primero |
 |---|---|
-| **Investigadora / jurado** | [Requisitos](requisitos/01-requisitos-cliente.md) → [Estado del plan](plan/estado.md) → [Auditoría integral](auditoria/auditoria-integral.md) |
+| **Investigadora / jurado** | [Requisitos](requisitos/01-requisitos-cliente.md) → [Estado del plan](plan/estado.md) → [Auditoría integral](auditoria/auditoria-integral.md) → [Plan de mejora](plan/plan-de-mejora.md) |
 | **Persona que desarrolla** | [Cómo empezar](arquitectura/06-como-empezar.md) → [Arquitectura implementada](arquitectura/08-arquitectura-implementada.md) → [ADR](arquitectura/adr/) |
 | **Facilitador/a o cuidador/a** | [Manual del facilitador](manuales/facilitador.md) · [Manual del cuidador](manuales/cuidador.md) |
 | **Revisión de seguridad** | [Modelo de amenazas](seguridad/modelo-amenazas.md) → [Matriz de permisos](seguridad/matriz-permisos.md) → [Permisos en BD](seguridad/permisos-bd.md) |
@@ -16,7 +16,7 @@ Mapa de la carpeta `docs/` según quién la lee y para qué. El estado al día d
 | Carpeta | Contenido | Dueña/o principal |
 |---|---|---|
 | [requisitos/](requisitos/) | Lo que pidió la investigadora, supuestos (SUP-xx) y comunicado | Ambos |
-| [plan/](plan/) | Plan de 16 semanas, estado, integración S4–S16, inventario de Julián, migración del chatbot | Ambos |
+| [plan/](plan/) | Plan de 16 semanas, [plan de mejora y versiones](plan/plan-de-mejora.md), estado, integración S4–S16, inventario de Julián, migración del chatbot | Ambos |
 | [arquitectura/](arquitectura/) | Diseño base, especificación funcional (RF-xx), arquitectura objetivo e **implementada**, OpenAPI y [ADR-001 a 011](arquitectura/adr/) | Ambos |
 | [auditoria/](auditoria/) | Auditoría integral del código, del producto y de la estrategia de adherencia | Mariana |
 | [seguridad/](seguridad/) | Amenazas, autenticación, permisos, auditoría, secretos, proxies, enlaces firmados, inscripción | Julián |
