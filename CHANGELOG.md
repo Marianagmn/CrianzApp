@@ -37,25 +37,32 @@ Recoge las semanas 1 a 16 del [plan](docs/plan/plan-de-trabajo.md). El estado de
 - **Recomendación, clasificador y check-ins** (#43):
   - recomendación de módulos publicados;
   - clasificador de principio TBRI (macro-F1 0,781);
-  - check-ins de 1 clic con idempotencia.
+  - interfaz de check-in de 1 clic con `Idempotency-Key`; la API de check-ins (S7, Julián) está pendiente y la interfaz no aparece sin ella.
 
 ### Monitoreo y escalamiento (S8–S10)
 
-- **Tablero del equipo facilitador** (#44): métricas RC-19, RC-20, RC-21 y RC-22, supresión k=5 y gráficas SVG accesibles con tabla.
-- **Detector de riesgo v2** (#45): recall en prueba de 0,28 a 1,00; la señal al facilitador lleva solo la categoría.
+- **Tablero del equipo facilitador** (#44): métricas RC-19, RC-20, RC-21 y RC-22, supresión k=5 por celda y gráficas SVG accesibles con tabla. Solo con fuente sintética; la autorización por rol y cohorte y la supresión complementaria son de S8 (Julián).
+- **Detector de riesgo v2** (#45): recall de 0,28 a 1,00 en 30 casos de prueba sintéticos escritos por el equipo; la señal al facilitador lleva solo la categoría (su cola, `SafetySignal`, es de S9).
 - **Instrumentos y sentimiento** (#46): motor de instrumentos (SUS, NPS, UES-SF, WAI-SR, chatbot) y sentimiento del micro-feedback, solo como agregados.
 
 ### Práctica y comunidad (S11–S13, detrás de banderas)
 
 - **Simulador de role-play** (#47): guionizado, con 6 escenarios y rúbrica TBRI (ADR-011).
-- **Gimnasio relacional** (#48): banco de ítems corregido en el servidor e insignias SVG.
-- **Muro y boosters** (#49): muro con pre-moderación y avatares no enlazables; aterrizaje de boosters con medición de clics (RC-19.4).
+- **Gimnasio relacional** (#48): banco de ítems, regla de corrección para el servidor (sin endpoint todavía, S12) e insignias SVG.
+- **Muro y boosters** (#49): feed que solo muestra lo aprobado (de solo lectura hasta la API y la moderación de S13) y avatares no enlazables; aterrizaje de boosters con medición de clics (RC-19.4), sin enlaces firmados todavía.
 
 ### Endurecimiento, validación y cierre (S14–S16)
 
 - **Evaluación final de IA** frente al Avance 3, con proyección de embeddings (#50).
 - **Prueba de usabilidad:** guion y análisis SUS.
 - **Cierre:** manuales, borradores de los capítulos de la tesis, guion del video y lista de publicación.
+
+### Integración y estabilización (S4–S16)
+
+- PR de integración único con #37 y #39–#52 ([registro](docs/plan/integracion-s4-s16.md)).
+- E2E: la fuente ya no provoca saltos de diseño (`font-display: optional` y precarga de ambos pesos).
+- Prueba de usabilidad reproducible con una fixture inventada versionada.
+- Asistente, tablero, simulador, muro y booster no arrancan en staging ni producción hasta tener sus controles; el servidor de demo solo acepta una base local.
 
 ### Pendiente antes de publicar la 1.0.0
 

@@ -4,8 +4,10 @@ El tag se crea **después** de fusionar todo en `main`. No se etiqueta una rama.
 
 ## Antes del tag
 
-- [ ] Fusionar en orden: #37 → #38 → #39 → … → #50 y los PR de S15 y S16. Después de cada squash, cambiar la base del siguiente a `main` y actualizar la rama.
-- [ ] CI en verde en `main`: ruff, pytest (PostgreSQL), mypy, bandit, pip-audit, gitleaks y e2e.
+- [x] #38 fusionado en `main` (`bae359e`).
+- [ ] Fusionar el PR de integración S4–S16 (`integration/s4-s16-base`, con #37 y #39–#52; ver [integración](../plan/integracion-s4-s16.md)) y cerrar los PR originales con un enlace a él.
+- [ ] CI en verde en `main`: ruff, pytest (PostgreSQL), mypy, bandit, pip-audit, gitleaks, e2e y docker; los tres últimos, marcados como obligatorios por la propietaria.
+- [ ] `PENDIENTES_DE_CONTROLES` (`aplicacion.py`) vacío, o la pieza que siga en él declarada fuera de la v1.0.
 - [ ] Partes de Julián de S5 a S16 fusionadas:
   - flujo editorial;
   - controles del asistente;

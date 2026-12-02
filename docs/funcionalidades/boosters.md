@@ -2,7 +2,7 @@
 
 - **Dueños:**
   - Mariana (lidera): página de aterrizaje y medición de clics en el tablero;
-  - Julián: enlaces firmados con HMAC y expiración, sin identidad en la URL, plantillas sin datos sensibles y opt-in por canal (SUP-09).
+  - Julián: enlaces firmados con HMAC y expiración, sin identidad en la URL, plantillas sin datos sensibles y opt-in por canal (SUP-09). Propuesta y riesgo verificado del token en los logs: [enlaces firmados](../seguridad/enlaces-firmados.md).
 - **Código:**
   - puertos: `application/booster.py`;
   - rutas: `presentation/fase4.py`;

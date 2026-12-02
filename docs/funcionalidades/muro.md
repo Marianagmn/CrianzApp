@@ -36,4 +36,4 @@
 - **Seguridad y accesibilidad:** el XSS se escapa y la página es accesible (axe en claro y oscuro).
 - **E2E:** publicar queda «en revisión» y cada reacción se envía una sola vez.
 
-**Pendiente de Julián:** la API (`POST /api/v1/muro/publicaciones`, `/{id}/reacciones`, `/{id}/reportes`), la cola de moderación, el rate limit y la sanitización.
+**Pendiente de Julián:** la API (`POST /api/v1/muro/publicaciones`, `/{id}/reacciones`, `/{id}/reportes`), la cola de moderación, el rate limit y la sanitización. Mientras no exista el blueprint `muro_api`, la pantalla es de solo lectura y lo dice (no ofrece acciones que fallarían).

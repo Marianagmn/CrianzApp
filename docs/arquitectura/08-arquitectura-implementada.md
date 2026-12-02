@@ -1,6 +1,6 @@
 # 08. Arquitectura implementada (corte semana 6)
 
-- **Estado:** vigente al 2026-12-02. Incluye lo fusionado en `main` y lo que está en los PR abiertos #37 a #50 (hasta S14).
+- **Estado:** vigente al 2026-12-02. Describe la rama de integración S4–S16 (`main` `bae359e` + #37 y #39–#52; [registro](../plan/integracion-s4-s16.md)), todavía sin fusionar. Asistente, tablero, simulador, muro y booster solo se pueden inyectar en desarrollo y pruebas: `create_app` los rechaza en staging y producción hasta tener sus controles (`PENDIENTES_DE_CONTROLES`).
 - **Para qué:** explicar qué existe hoy, cómo se conecta y quién es dueño de cada parte. El diseño objetivo de octubre está en [03](03-arquitectura-y-api.md); las decisiones, en los [ADR](#7-decisiones).
 - **Cómo se mantiene:** cada PR que agrega un módulo, una tabla, una ruta o una decisión actualiza la sección correspondiente. Las tablas de rutas y de tablas salen del código (`app.url_map` y `migrations/`), no de memoria.
 
