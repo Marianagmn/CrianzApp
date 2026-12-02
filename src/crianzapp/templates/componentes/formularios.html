@@ -1,0 +1,40 @@
+{#- Componentes de formulario accesibles. Uso:
+    {% from "componentes/formularios.html" import campo, resumen_errores, mensaje_resultado %}
+
+    - Cada campo tiene <label> visible, ayuda asociada con aria-describedby y un
+      lugar para su error (id="error-<nombre>"), que el módulo JS llena y anuncia.
+    - El resumen de errores va al inicio del formulario y recibe el foco si algo
+      falla (patrón GOV.UK / WCAG 3.3.1 y 3.3.3).
+    - Nada en línea: el comportamiento vive en static/js/formularios.js (CSP). -#}
+
+{% macro campo(nombre, etiqueta, tipo="text", autocomplete=None, ayuda=None, requerido=True, minimo=None, maximo=None, enviar=True) -%}
+{%- set id_campo = "campo-" ~ nombre -%}
+<div class="campo">
+  <label class="campo__etiqueta" for="{{ id_campo }}">{{ etiqueta }}{% if not requerido %} <span class="campo__opcional">(opcional)</span>{% endif %}</label>
+  {% if ayuda %}<p class="campo__ayuda" id="ayuda-{{ nombre }}">{{ ayuda }}</p>{% endif %}
+  <p class="campo__error" id="error-{{ nombre }}" hidden></p>
+  <input class="campo__entrada" id="{{ id_campo }}" name="{{ nombre }}" type="{{ tipo }}"
+    {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}
+    {%- if requerido %} required{% endif %}
+    {%- if minimo %} minlength="{{ minimo }}"{% endif %}
+    {%- if maximo %} maxlength="{{ maximo }}"{% endif %}
+    {%- if not enviar %} data-no-enviar{% endif %}
+    {%- if tipo == "email" %} spellcheck="false" autocapitalize="none" inputmode="email"{% endif %}
+    aria-describedby="{% if ayuda %}ayuda-{{ nombre }} {% endif %}error-{{ nombre }}">
+</div>
+{%- endmacro %}
+
+{#- Se muestra solo si hay errores. role=alert para que se anuncie al aparecer. -#}
+{% macro resumen_errores() -%}
+<div class="resumen-errores" role="alert" tabindex="-1" data-resumen-errores hidden>
+  <h2 class="resumen-errores__titulo">Revisa lo siguiente</h2>
+  <ul class="resumen-errores__lista"></ul>
+</div>
+{%- endmacro %}
+
+{#- Resultado positivo o neutro de un envío (p. ej. «si la cuenta existe, te enviamos un correo»). -#}
+{% macro mensaje_resultado() -%}
+<div class="mensaje mensaje--exito" role="status" data-resultado hidden>
+  <div><p data-resultado-texto></p></div>
+</div>
+{%- endmacro %}
