@@ -82,6 +82,34 @@ def servidor():
     def checkin():
         return render_template("checkin/_muestra.html")
 
+    # Tablero con la fuente sintética, sin sesión (la sesión y el permiso se prueban en tests/db).
+    @app.get("/_tablero")
+    def tablero_muestra():
+        from datetime import date
+
+        from crianzapp.application.dashboard import metricas
+        from crianzapp.presentation import graficas
+        from crianzapp.sinteticos.tablero import TableroSintetico
+
+        fuente = TableroSintetico()
+        corte = date(2027, 3, 1)
+        datos = fuente.datos("C-01", corte)
+        puntos = metricas.serie_semanal(datos, hasta=corte)
+        return render_template(
+            "tablero/tablero.html",
+            cohortes=fuente.cohortes(),
+            elegida="C-01",
+            corte=corte,
+            sintetico=True,
+            resumen=metricas.resumen(datos),
+            puntos=puntos,
+            serie=graficas.lineas(puntos),
+            embudo=graficas.barras(metricas.embudo_completitud(datos)),
+            estres=graficas.barras(metricas.distribucion_estres(datos)),
+            calor=graficas.calor(metricas.mapa_de_calor(datos, corte)),
+            k=metricas.K_MINIMO,
+        )
+
     # Biblioteca sin sesión ni base: el primer módulo de ejemplo (tiene infografía) y el índice.
     @app.get("/_modulo")
     def modulo():

@@ -32,6 +32,8 @@ PAGINAS = [
     "/_asistente",
     # Check-ins (S7)
     "/_checkin",
+    # Tablero (S8)
+    "/_tablero",
 ]
 TEMAS = ["light", "dark"]
 
@@ -41,7 +43,8 @@ TEMAS = ["light", "dark"]
 def test_axe_sin_violaciones_wcag_aa(navegador, servidor, ruta, tema):
     contexto = navegador.new_context(color_scheme=tema)
     pagina = contexto.new_page()
-    pagina.goto(servidor + ruta)
+    respuesta = pagina.goto(servidor + ruta)
+    assert respuesta.status < 500, f"{ruta} respondió {respuesta.status}: axe revisaría la página de error"
     pagina.evaluate("document.fonts.ready")
 
     violaciones = correr_axe(pagina)
