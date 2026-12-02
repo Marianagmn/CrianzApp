@@ -53,6 +53,10 @@ Crea las cohortes y sesiones en `program_cohort` y `program_session` (migración
 
 Una prueba exige que los perfiles sintéticos pasen la validación del esquema real, para que los códigos del generador y del YAML no se separen.
 
+## Contenido de ejemplo (S5)
+
+`flask sembrar-contenido` publica los tres micro-módulos de ejemplo de `sinteticos/contenido_ejemplo.py` ([guía editorial](../contenido/guia-editorial.md)). También es idempotente y solo funciona en desarrollo y pruebas.
+
 ## Pendiente
 
 - Cargar los eventos de actividad cuando existan sus tablas (S6–S7).

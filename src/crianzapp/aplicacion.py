@@ -19,6 +19,7 @@ from flask import Flask, has_request_context
 
 from crianzapp.application.authorization.acceso import CatalogoPrograma, SeguridadEstudio
 from crianzapp.application.authorization.onboarding import Esquema
+from crianzapp.application.content.biblioteca import Biblioteca
 from crianzapp.application.identity.cuentas import Identidad
 from crianzapp.application.privacy.consentimiento import Consentimiento
 from crianzapp.config import Configuracion, Entorno, cargar_configuracion
@@ -26,6 +27,7 @@ from crianzapp.infrastructure.credenciales import Argon2id, CorreoSintetico
 from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
 from crianzapp.infrastructure.db.auditoria import AuditoriaPostgres
 from crianzapp.infrastructure.db.consentimiento import ConsentimientosPostgres
+from crianzapp.infrastructure.db.contenido import ContenidoPostgres
 from crianzapp.infrastructure.db.estudio import EstudioPostgres, OperadorGrants
 from crianzapp.infrastructure.db.identidad import IdentidadPostgres
 from crianzapp.infrastructure.db.programa import CatalogoProgramaPostgres
@@ -33,6 +35,7 @@ from crianzapp.infrastructure.esquema_onboarding import cargar_esquema
 from crianzapp.presentation import registrar as registrar_presentacion
 from crianzapp.presentation.auth import registrar as registrar_identidad
 from crianzapp.presentation.authz import registrar as registrar_autorizacion
+from crianzapp.presentation.biblioteca import registrar as registrar_biblioteca
 from crianzapp.presentation.salud import registrar as registrar_salud
 from crianzapp.presentation.seguridad import registrar as registrar_seguridad
 from crianzapp.presentation.trazabilidad import registrar as registrar_trazabilidad
@@ -109,6 +112,7 @@ def create_app(
     estudio = SeguridadEstudio(EstudioPostgres(base.motor), esquema, synthetic=synthetic)
     registrar_autorizacion(app, estudio, OperadorGrants(base.motor), catalogo_programa)
     registrar_presentacion(app)  # capa de presentación (Mariana)
+    registrar_biblioteca(app, Biblioteca(ContenidoPostgres(base.motor)), consentimiento)
     _registrar_comandos(app)
     return app
 
@@ -143,3 +147,34 @@ def _registrar_comandos(app: Flask) -> None:
             raise click.ClickException("Los datos sintéticos solo se siembran en desarrollo o pruebas (SUP-19).")
         resumen = sembrar_programa(base_de_datos(app).motor, semilla=semilla)
         click.echo(f"Sembradas {resumen['cohortes']} cohortes y {resumen['sesiones']} sesiones.")
+
+    @app.cli.command("sembrar-contenido")
+    def sembrar_contenido_cmd() -> None:
+        """Publica los 3 micro-módulos de ejemplo (solo desarrollo y pruebas; rol de migraciones)."""
+        from crianzapp.infrastructure.db import base_de_datos
+        from crianzapp.sinteticos.contenido_ejemplo import sembrar_contenido
+
+        if configuracion_de(app).entorno not in (Entorno.DESARROLLO, Entorno.PRUEBAS):
+            raise click.ClickException("El contenido de ejemplo solo se siembra en desarrollo o pruebas.")
+        click.echo(f"Sembrados {sembrar_contenido(base_de_datos(app).motor)} módulos de ejemplo.")
+
+    @app.cli.command("proponer-alt-text")
+    @click.argument("imagen", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+    @click.option("--titulo", required=True, help="Título de la infografía, como contexto para el modelo.")
+    def proponer_alt_text_cmd(imagen: Path, titulo: str) -> None:
+        """Propone un alt-text con visión. Es una PROPUESTA: el equipo editorial la aprueba o corrige."""
+        import mimetypes as tipos
+        import os
+
+        from crianzapp.application.content.alt_text import ImagenNoAdmitida, proponer
+        from crianzapp.infrastructure.llm.vision import DescriptorGroq
+
+        clave = os.environ.get("GROQ_API_KEY", "")
+        if not clave:
+            raise click.ClickException("Falta GROQ_API_KEY en el entorno.")
+        tipo = tipos.guess_type(imagen.name)[0] or ""
+        try:
+            propuesta = proponer(DescriptorGroq(clave), imagen.read_bytes(), tipo, titulo)
+        except ImagenNoAdmitida as error:
+            raise click.ClickException(str(error)) from error
+        click.echo(f"Propuesta ({propuesta.modelo}), pendiente de revisión humana:\n{propuesta.texto}")
