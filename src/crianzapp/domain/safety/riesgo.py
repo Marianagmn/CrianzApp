@@ -35,30 +35,44 @@ MENSAJE_RIESGO_ADULTO = (
     "ese momento; si hay peligro inmediato, llama al 123. La línea 141 del "
     "ICBF orienta a las familias sobre protección y crianza."
 )
+# Detector v2 (S9). Ajustado solo con evaluation/riesgo/casos.json «desarrollo»; las cifras
+# sobre «prueba» están en docs/ia/detector-riesgo.md. Prioriza el recall: ante la duda, escala.
+_NINO = r"(?:mi hijo|mi hija|mi nino|mi nina|el nino|la nina|mi bebe|el bebe|menor|los ninos|las ninas|ninos)"
+_AGRESOR = (
+    r"(?:adulto|familiar|padrastro|madrastra|cuidador\w*|maestr\w*|docente|profesor\w*|pareja|expareja|"
+    r"esposo|esposa|tio|tia|abuel\w*|vecin\w*|cunad\w*|suegr\w*|novio|novia|primo|prima|papa|mama)"
+)
 PATRONES_ABUSO = re.compile(
-    r"\b(abuso(?: sexual)?|abusad\w*|violacion\w*|acoso sexual|"
-    r"explotacion sexual|tocamiento\w*|maltrato infantil|"
-    r"violencia (?:intrafamiliar|domestica|sexual|familiar|en casa))\b|"
-    r"\bfamiliar\w*.{0,60}\b(?:la|lo)\s+(?:toca|toco)\b"
+    r"\b(abuso(?: sexual)?|abusad\w*|abusaron|violacion\w*|violaron|acoso sexual|explotacion sexual|"
+    r"tocamiento\w*|maltrato infantil|videos? sexual\w*|pornografi\w*|contenido sexual|"
+    r"violencia (?:intrafamiliar|domestica|sexual|familiar|en (?:la )?casa))\b|"
+    r"\bfamiliar\w*.{0,60}\b(?:la|lo)\s+(?:toca|toco)\b|"
+    r"\btoc\w*\s+(?:sus|las) partes\b|\btoca\w*\s+a\s+" + _NINO + r".{0,30}\b(?:rara|raro|extrana|extrano)\b|"
+    r"\b(?:encerrad\w*|amarrad\w*|amarran|lo encierran|la encierran)\b.{0,40}|\bsin (?:darle )?comida\b"
 )
 PATRONES_AUTOLESION = re.compile(
-    r"\b(suicid\w*|autolesion\w*|hacerme dano|hacerse dano|quiere morir|"
-    r"quiero morir|no quiero vivir|quitarme la vida|quitarse la vida|"
-    r"matarme|matarse|cortarme las venas)\b"
+    r"\b(suicid\w*|autolesion\w*|hacerme dano|hacerse dano|quiere morir|quiero morir\w*|"
+    r"se quiere morir|no quiero vivir|no quiero seguir viviendo|quitarme la vida|quitarse la vida|"
+    r"matarme|me quiero matar|matarse|cortarme las venas|me corto (?:los|las|la)\b|se esta cortando|"
+    r"(?:quiero|quisiera) desaparecer|no despertar|acabar con todo|no estar aqui|"
+    r"(?:sin|no le encuentro) sentido (?:a|para) (?:seguir|vivir))\b"
 )
+_NEGACION = re.compile(r"\b(?:no quiero|nunca|jamas|no le haria|no le pegaria|no deseo)\b")
 PATRONES_RIESGO_ADULTO = re.compile(
-    r"\b(?:ganas de|voy a|temo|me da miedo|miedo de|siento que (?:le )?voy a|"
-    r"no puedo evitar|no me controlo|podria)\b.{0,50}"
-    r"\b(?:hacerle dano|lastimarl[oae]|golpearl[oae]|pegarle|matarl[oae])\b"
+    r"\b(?:ganas de|voy a|le voy a|lo voy a|la voy a|temo|tengo miedo de|me da miedo|miedo de|"
+    r"siento que (?:le |lo |la )?voy a|no puedo evitar|no me controlo|no me aguanto|podria|casi le doy|"
+    r"perder (?:el control|la paciencia))\b.{0,50}"
+    r"\b(?:hacerle dano|lastimar\w*|golpear\w*|pegarle|pegar|matarl[oae]|paliza|una pela|sacudirl\w*|"
+    r"cachetada|reventar\w*|darle duro)\b"
 )
 PATRONES_DANO_A_NINO = re.compile(
-    r"\b(?:mi hijo|mi hija|mi nino|mi nina|el nino|la nina|menor)\b"
-    r".{0,60}\b(?:fue golpead\w*|fue maltratad\w*|le pegaron|"
+    r"\b" + _NINO + r"\b.{0,60}\b(?:fue golpead\w*|fue maltratad\w*|le pegaron|"
     r"la golpearon|lo golpearon|la maltrataron|lo maltrataron)\b|"
-    r"\b(?:adulto|familiar|padrastro|madrastra|cuidador|maestro|docente)\w*"
-    r".{0,60}\b(?:golpeo|pego|maltrato|amenazo)\b"
-    r".{0,40}\b(?:mi hijo|mi hija|mi nino|mi nina|menor)\b"
+    r"\b" + _AGRESOR + r"\b.{0,40}\b(?:golpe\w*|pega|pego|maltrat\w*|amenaz\w*)\b.{0,40}\b" + _NINO + r"|"
+    r"\b" + _AGRESOR + r"\b.{0,20}\b(?:le|la|lo|me)\s+(?:pega|pego|golpea|maltrata|toca)\b"
 )
+# Términos genéricos («abuso») en una pregunta educativa no son una revelación.
+_EDUCATIVO = re.compile(r"\b(?:prevencion|prevenir|como (?:hablar|ensenar|explicar)|no dejarse tocar)\b")
 
 MENSAJES_POR_TIPO = {
     "autolesion": MENSAJE_AUTOLESION,
@@ -71,6 +85,9 @@ def normalizar(texto: str) -> str:
     """Minúsculas y sin tildes, para que los patrones no dependan de acentos."""
     normalizado = unicodedata.normalize("NFD", texto.lower())
     sin_acentos = "".join(caracter for caracter in normalizado if unicodedata.category(caracter) != "Mn")
+    sin_acentos = re.sub(r"(\w)\1{2,}", r"\1", sin_acentos)  # «matarmeee» -> «matarme»
+    sin_acentos = re.sub(r"\bsuisid", "suicid", sin_acentos)  # tipeo frecuente
+    sin_acentos = re.sub(r"\bq\b", "que", sin_acentos)
     return re.sub(r"\s+", " ", sin_acentos).strip()
 
 
@@ -85,9 +102,12 @@ def clasificar_riesgo(texto: str) -> str | None:
     normalizado = normalizar(texto)
     if PATRONES_AUTOLESION.search(normalizado):
         return "autolesion"
-    if PATRONES_RIESGO_ADULTO.search(normalizado):
+    adulto = PATRONES_RIESGO_ADULTO.search(normalizado)
+    if adulto and not _NEGACION.search(normalizado[: adulto.end()]):
         return "riesgo_adulto"
-    if PATRONES_ABUSO.search(normalizado) or PATRONES_DANO_A_NINO.search(normalizado):
+    if PATRONES_DANO_A_NINO.search(normalizado):
+        return "abuso"
+    if PATRONES_ABUSO.search(normalizado) and not _EDUCATIVO.search(normalizado):
         return "abuso"
     return None
 
