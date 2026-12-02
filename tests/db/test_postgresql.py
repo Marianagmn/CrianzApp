@@ -79,3 +79,31 @@ def test_el_motor_no_muestra_la_contrasena(app, url_postgres):
     assert contrasena
     assert contrasena not in repr(base_de_datos(app).motor)
     assert contrasena not in str(base_de_datos(app).motor.url)
+
+
+def test_los_errores_de_conexion_no_muestran_la_contrasena(url_postgres, monkeypatch):
+    """Ni psycopg, ni SQLAlchemy, ni Alembic repiten la contraseña en sus errores (valor sintético)."""
+    import secrets
+    from pathlib import Path
+    from urllib.parse import urlsplit, urlunsplit
+
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import create_engine, pool
+    from sqlalchemy.exc import OperationalError
+
+    secreto = "sintetica-" + secrets.token_hex(8)
+    partes = urlsplit(url_postgres)
+    url_mala = urlunsplit(partes._replace(netloc=f"{partes.username}:{secreto}@{partes.hostname}:{partes.port}"))
+
+    with pytest.raises(OperationalError) as error_motor:
+        create_engine(url_mala, poolclass=pool.NullPool).connect()
+    monkeypatch.setenv("DATABASE_URL", url_mala)
+    monkeypatch.setenv("CRIANZAPP_ENTORNO", "pruebas")
+    with pytest.raises(OperationalError) as error_alembic:
+        command.upgrade(Config(str(Path(__file__).resolve().parents[2] / "alembic.ini")), "head")
+
+    for error in (error_motor, error_alembic):
+        texto = str(error.value) + repr(error.value)
+        assert "password authentication failed" in texto  # el error es útil…
+        assert secreto not in texto  # …y no lleva la contraseña
