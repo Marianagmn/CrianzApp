@@ -30,6 +30,8 @@ PAGINAS = [
     # Chat (S6)
     "/asistente",
     "/_asistente",
+    # Check-ins (S7)
+    "/_checkin",
 ]
 TEMAS = ["light", "dark"]
 

@@ -1,6 +1,12 @@
 {% extends "identidad/_base.html" %}
 {% from "componentes/estados.html" import etiqueta_principio, mensaje %}
 {% from "componentes/formularios.html" import resumen_errores, mensaje_resultado %}
+{% import "checkin/_componentes.html" as checkin %}
+{% set api_checkins = url_si_existe('checkins_api.crear') %}
+{% block cabeza %}
+  {{ super() }}
+  {% if api_checkins %}<script type="module" src="{{ url_for('static', filename='js/checkin.js') }}"></script>{% endif %}
+{% endblock %}
 {% block titulo %}{{ modulo.version.titulo }} · Biblioteca{% endblock %}
 {% block contenido %}
 {%- set item, version = modulo.item, modulo.version %}
@@ -52,4 +58,8 @@
   {{ mensaje_resultado() }}
   {% endif %}
 </section>
+{% if api_checkins %}
+{{ checkin.modulo(api_checkins, item.slug) }}
+{{ checkin.practica(api_checkins, item.slug) }}
+{% endif %}
 {% endblock %}

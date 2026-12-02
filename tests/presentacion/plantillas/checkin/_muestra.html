@@ -1,0 +1,13 @@
+{% extends "identidad/_base.html" %}
+{% import "checkin/_componentes.html" as checkin %}
+{% block titulo %}Muestra de check-ins{% endblock %}
+{% block cabeza %}
+  {{ super() }}
+  <script type="module" src="{{ url_for('static', filename='js/checkin.js') }}"></script>
+{% endblock %}
+{% block contenido %}
+<h1>Muestra de check-ins</h1>
+{{ checkin.estres("/api/v1/checkins") }}
+{{ checkin.modulo("/api/v1/checkins", "agua-comida-y-calma") }}
+{{ checkin.practica("/api/v1/checkins", "agua-comida-y-calma") }}
+{% endblock %}

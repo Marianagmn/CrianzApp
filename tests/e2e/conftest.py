@@ -77,6 +77,11 @@ def servidor():
     def asistente():
         return render_template("asistente/chat.html", disponible=True, maximo=1000)
 
+    # Check-ins (S7) con el contrato propuesto; las pruebas interceptan /api/v1/checkins.
+    @app.get("/_checkin")
+    def checkin():
+        return render_template("checkin/_muestra.html")
+
     # Biblioteca sin sesión ni base: el primer módulo de ejemplo (tiene infografía) y el índice.
     @app.get("/_modulo")
     def modulo():
