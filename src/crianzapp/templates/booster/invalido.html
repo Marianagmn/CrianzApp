@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "componentes/estados.html" import estado_error %}
+{% block titulo %}Enlace vencido{% endblock %}
+{% block contenido %}
+<h1>Este enlace ya no funciona</h1>
+{{ estado_error("El enlace venció o no es válido", "Puedes entrar directamente a la biblioteca para seguir con tu programa.", url_si_existe('biblioteca.indice') or '/', "Ir a la biblioteca") }}
+{% endblock %}

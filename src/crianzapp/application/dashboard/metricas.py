@@ -185,6 +185,7 @@ class Resumen:
     participantes: int
     asistencia_pct: float | None  # RC-20.1
     completitud_pct: float | None  # RC-19.3 promedio
+    boosters_pct: float | None = None  # RC-19.4: clics ÷ boosters enviados
 
 
 def resumen(datos: DatosCohorte, k: int = K_MINIMO) -> Resumen:
@@ -207,7 +208,10 @@ def resumen(datos: DatosCohorte, k: int = K_MINIMO) -> Resumen:
         if datos.modulos_en_ruta
         else None
     )
-    return Resumen(n, asistencia, completitud)
+    enviados = sum(e.tipo == "booster_enviado" for e in datos.eventos)
+    clics = sum(e.tipo == "booster_clic" for e in datos.eventos)
+    boosters = round(100 * clics / enviados, 1) if enviados else None
+    return Resumen(n, asistencia, completitud, boosters)
 
 
 def eventos_de(registros: Iterable[tuple[str, str, datetime, int | None]]) -> tuple[Evento, ...]:
