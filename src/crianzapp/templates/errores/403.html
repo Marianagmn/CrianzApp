@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "componentes/estados.html" import estado_error %}
+{% block titulo %}Sin acceso{% endblock %}
+{% block contenido %}
+{{ estado_error(
+    "No tienes acceso a esta página",
+    "Tu cuenta no tiene permiso para ver este contenido. Si crees que es un error, avísale a tu facilitador.",
+    accion_url=url_si_existe('publico.inicio'),
+    accion_texto="Ir al inicio",
+    nivel=1,
+) }}
+{% endblock %}
