@@ -1,0 +1,19 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import resumen_errores, mensaje_resultado %}
+{% block titulo %}Confirmar tu correo{% endblock %}
+{% block contenido %}
+<div class="formulario" data-zona-formulario>
+  <h1>Confirmar tu correo</h1>
+  {{ mensaje_resultado() }}
+  {#- El token llega en el fragmento del enlace (#token=…); el módulo lo toma y lo borra del historial. -#}
+  <form data-api="/api/v1/auth/verify" data-token novalidate
+        data-mensaje-exito="Tu correo quedó confirmado. Ya puedes ingresar."
+        data-token-invalido="El enlace no es válido o ya se usó. Pídele una invitación nueva a tu facilitador."
+        data-error400="El enlace venció o ya se usó. Pídele una invitación nueva a tu facilitador.">
+    {{ resumen_errores() }}
+    <p>Pulsa el botón para terminar de crear tu cuenta.</p>
+    <div class="acciones"><button class="boton" type="submit">Confirmar mi correo</button></div>
+  </form>
+  <p><a href="{{ url_si_existe('identidad.login') or '#' }}">Ir a ingresar</a></p>
+</div>
+{% endblock %}

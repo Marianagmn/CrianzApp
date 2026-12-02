@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "componentes/estados.html" import estado_error %}
+{% block titulo %}Necesitas ingresar{% endblock %}
+{% block contenido %}
+{{ estado_error(
+    "Necesitas ingresar para ver esta página",
+    "Puede que tu sesión haya vencido por inactividad. Ingresa de nuevo para continuar.",
+    accion_url=url_si_existe('identidad.login') or url_si_existe('publico.inicio'),
+    accion_texto="Ingresar" if url_si_existe('identidad.login') else "Ir al inicio",
+    nivel=1,
+) }}
+{% endblock %}

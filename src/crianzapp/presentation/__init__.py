@@ -31,6 +31,8 @@ NAVEGACION = (
 def registrar(app: Flask) -> None:
     """Registra los blueprints de la capa web, los errores en HTML y el contexto común."""
     app.register_blueprint(publico_bp)
+    app.register_error_handler(401, _sin_sesion)
+    app.register_error_handler(403, _sin_permiso)
     app.register_error_handler(404, _no_encontrado)
     app.register_error_handler(500, _error_interno)
     app.context_processor(_contexto_comun)
@@ -51,6 +53,19 @@ def _contexto_comun() -> dict:
         "url_si_existe": url_si_existe,
         "anio_actual": date.today().year,
     }
+
+
+def _sin_sesion(_error):
+    # Una página HTML que pide sesión invita a ingresar; la API sigue respondiendo JSON.
+    if es_api():
+        return error_api(401)
+    return render_template("errores/401.html"), 401
+
+
+def _sin_permiso(_error):
+    if es_api():
+        return error_api(403)
+    return render_template("errores/403.html"), 403
 
 
 def _no_encontrado(_error):

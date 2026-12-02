@@ -471,6 +471,141 @@ main:focus {
   font-size: var(--fuente-tamano-sm);
 }
 
+/* ---------- Formularios ---------- */
+
+.formulario {
+  max-width: 32rem;
+}
+
+.campo {
+  margin-block: var(--espacio-4);
+}
+
+.campo__etiqueta {
+  display: block;
+  margin-bottom: var(--espacio-1);
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+.campo__opcional {
+  color: var(--color-texto-suave);
+  font-weight: var(--fuente-peso-normal);
+}
+
+.campo__ayuda {
+  margin: 0 0 var(--espacio-2);
+  color: var(--color-texto-suave);
+  font-size: var(--fuente-tamano-sm);
+}
+
+/* El error va antes de la entrada (lo lee primero el lector de pantalla) y con texto, no solo color. */
+.campo__error {
+  margin: 0 0 var(--espacio-2);
+  color: var(--color-peligro);
+  font-weight: var(--fuente-peso-fuerte);
+}
+
+.campo__error::before {
+  content: "⚠ ";
+}
+
+.campo__entrada {
+  display: block;
+  width: 100%;
+  min-height: var(--interaccion-objetivo-tactil);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 2px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.campo__entrada[aria-invalid="true"] {
+  border-color: var(--color-peligro);
+  border-width: 3px;
+}
+
+.resumen-errores {
+  margin-block: var(--espacio-4);
+  padding: var(--espacio-4);
+  border: 3px solid var(--color-peligro);
+  border-radius: var(--radio-md);
+  background: var(--color-peligro-suave);
+  color: var(--color-texto);
+}
+
+.resumen-errores__titulo {
+  margin: 0 0 var(--espacio-2);
+  font-size: var(--fuente-tamano-lg);
+  color: var(--color-peligro);
+}
+
+.resumen-errores__lista {
+  margin: 0;
+}
+
+.resumen-errores a {
+  color: var(--color-peligro);
+}
+
+form[aria-busy="true"] {
+  cursor: progress;
+}
+
+.enlace-boton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-enlace);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: var(--interaccion-objetivo-tactil);
+}
+
+/* ---------- Consentimiento por capas ---------- */
+
+.eleccion {
+  margin-block: var(--espacio-4);
+}
+
+.eleccion__estado {
+  display: inline-block;
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radio-pildora);
+  font-size: var(--fuente-tamano-sm);
+  font-weight: var(--fuente-peso-fuerte);
+  background: var(--color-superficie-hundida);
+  color: var(--color-texto);
+}
+
+.eleccion__estado--aceptado {
+  background: var(--color-exito-suave);
+  color: var(--color-exito);
+}
+
+.eleccion details {
+  margin-block: var(--espacio-3);
+}
+
+.eleccion summary {
+  min-height: var(--interaccion-objetivo-tactil);
+  display: flex;
+  align-items: center;
+  color: var(--color-enlace);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.eleccion__texto {
+  white-space: pre-wrap;
+  max-width: var(--fuente-medida-maxima);
+  padding: var(--espacio-3);
+  border-left: 4px solid var(--color-borde-fuerte);
+  background: var(--color-superficie-hundida);
+}
+
 /* ---------- Pantallas anchas ---------- */
 
 @media (min-width: 48rem) {

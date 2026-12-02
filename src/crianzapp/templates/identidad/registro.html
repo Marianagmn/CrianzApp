@@ -1,0 +1,21 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import campo, resumen_errores, mensaje_resultado %}
+{% block titulo %}Crear tu cuenta{% endblock %}
+{% block contenido %}
+<div class="formulario" data-zona-formulario>
+  <h1>Crear tu cuenta</h1>
+  <p>Para entrar al programa necesitas el <strong>código de invitación</strong> que te entregó tu facilitador.</p>
+  {{ mensaje_resultado() }}
+  <form data-api="/api/v1/auth/register" novalidate
+        data-mensaje-exito="Si tu invitación es válida, te enviamos un correo para confirmar la cuenta. Revisa tu bandeja de entrada (y la de correo no deseado).">
+    {{ resumen_errores() }}
+    {{ campo("invitation", "Código de invitación", autocomplete="off", ayuda="Está en el mensaje de tu facilitador. Cópialo tal cual.") }}
+    {{ campo("email", "Correo electrónico", tipo="email", autocomplete="email", maximo=254) }}
+    {{ campo("password", "Contraseña", tipo="password", autocomplete="new-password", minimo=15, maximo=128,
+             ayuda="Al menos 15 caracteres. Una frase de varias palabras es fácil de recordar y difícil de adivinar.") }}
+    {{ campo("confirmacion", "Repite la contraseña", tipo="password", autocomplete="new-password", enviar=False) }}
+    <div class="acciones"><button class="boton" type="submit">Crear cuenta</button></div>
+  </form>
+  <p>¿Ya tienes cuenta? <a href="{{ url_si_existe('identidad.login') or '#' }}">Ingresa</a>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import resumen_errores %}
+{% from "componentes/estados.html" import mensaje %}
+{% from "identidad/_finalidades.html" import FINALIDADES with context %}
+{% block titulo %}Mis consentimientos{% endblock %}
+{% block contenido %}
+<p><span class="borrador">Textos en borrador: pendientes de aprobación por la investigadora (SUP-17)</span></p>
+<h1>Mis consentimientos</h1>
+<p>Cada finalidad se acepta por separado y puedes cambiar tu decisión cuando quieras. Primero va un resumen; el texto completo de cada una está debajo.</p>
+{{ mensaje("info", "Retirar un consentimiento detiene lo que depende de él desde ese momento. Lo que ya se registró se conserva como evidencia según la política de datos.", titulo="Antes de decidir") }}
+
+{% for eleccion in choices %}
+{%- set info = FINALIDADES.get(eleccion.purpose, {"titulo": eleccion.purpose, "resumen": ""}) %}
+<section class="tarjeta eleccion" aria-labelledby="titulo-{{ eleccion.purpose }}">
+  <h2 id="titulo-{{ eleccion.purpose }}">{{ info.titulo }}</h2>
+  <p>
+    {% if eleccion.accepted %}
+    <span class="eleccion__estado eleccion__estado--aceptado">✓ Aceptado</span>
+    {% elif eleccion.prior_acceptance_version %}
+    <span class="eleccion__estado">Hay una versión nueva por aceptar</span>
+    {% else %}
+    <span class="eleccion__estado">No aceptado</span>
+    {% endif %}
+    {% if eleccion.draft %}<span class="borrador">Borrador</span>{% endif %}
+  </p>
+  <p>{{ info.resumen }}</p>
+  <details>
+    <summary>Leer el texto completo (versión {{ eleccion.version }})</summary>
+    <div class="eleccion__texto" lang="{{ eleccion.language }}">{{ eleccion.content }}</div>
+  </details>
+  <form data-api="/api/v1/me/consents" data-recargar novalidate
+        data-error409="Este texto cambió mientras lo leías. Recarga la página para ver la versión vigente.">
+    {{ resumen_errores() }}
+    <input type="hidden" name="purpose" value="{{ eleccion.purpose }}" data-json>
+    {% if eleccion.accepted %}
+    <input type="hidden" name="version" value="{{ eleccion.version }}" data-json>
+    <button class="boton boton--secundario" type="submit" data-campo="accepted" data-valor="false">Retirar mi consentimiento</button>
+    {% else %}
+    <input type="hidden" name="version" value="{{ eleccion.version }}" data-json>
+    <div class="acciones">
+      <button class="boton" type="submit" data-campo="accepted" data-valor="true">Aceptar</button>
+    </div>
+    {% endif %}
+  </form>
+  {% if not eleccion.accepted and eleccion.prior_acceptance_version %}
+  <form data-api="/api/v1/me/consents" data-recargar novalidate>
+    {{ resumen_errores() }}
+    <input type="hidden" name="purpose" value="{{ eleccion.purpose }}" data-json>
+    <input type="hidden" name="version" value="{{ eleccion.prior_acceptance_version }}" data-json>
+    <button class="enlace-boton" type="submit" data-campo="accepted" data-valor="false">Retirar también mi aceptación anterior (versión {{ eleccion.prior_acceptance_version }})</button>
+  </form>
+  {% endif %}
+</section>
+{% else %}
+{{ mensaje("info", "Todavía no hay textos de consentimiento publicados.") }}
+{% endfor %}
+
+<p><a href="{{ url_for('identidad.inicio') }}">Volver a mi cuenta</a></p>
+{% endblock %}
