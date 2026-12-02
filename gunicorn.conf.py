@@ -6,6 +6,7 @@ import re
 
 from gunicorn.glogging import Logger
 
+_ID_EN_RUTA = re.compile(r"(?i)/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?=/|$)")
 _PATRON_BOOSTER = re.compile(r"(?i)(?:/|%2f)(?:b|%62)(?:/|%2f)[^\s?\x22\x27]+")
 
 
@@ -27,14 +28,20 @@ class RegistroGunicorn(Logger):
 
     def atoms(self, resp, req, environ, request_time):
         atoms = super().atoms(resp, req, environ, request_time)
-        return {k: _redactar_enlace(v) if isinstance(v, str) else v for k, v in atoms.items()}
+        privados = {k: _redactar_enlace(v) if isinstance(v, str) else v for k, v in atoms.items()}
+        ruta = privados.get("U")
+        if isinstance(ruta, str):
+            privados["U"] = _ID_EN_RUTA.sub("/[id]", ruta)
+        return privados
 
 
 logger_class = RegistroGunicorn
 
 # El paquete vive en src/ (layout src).
 pythonpath = "src"
-bind = "0.0.0.0:8000"
+puerto = int(os.environ.get("PORT", "8000"))
+host = "[::]" if os.environ.get("CRIANZAPP_BIND_IPV6") == "1" else "0.0.0.0"  # noqa: S104  # nosec B104 (red del contenedor)
+bind = f"{host}:{puerto}"
 workers = int(os.environ.get("WEB_CONCURRENCY", "2"))
 # Si una petición tarda más, el worker se reinicia en lugar de quedar colgado.
 timeout = 30
@@ -44,7 +51,7 @@ worker_tmp_dir = "/dev/shm"  # noqa: S108 (memoria compartida del contenedor, no
 accesslog = "-"
 errorlog = "-"
 # Formato del log de acceso sin la query string: puede llevar datos que no deben quedar en logs.
-access_log_format = '%(h)s "%(m)s %(U)s %(H)s" %(s)s %(b)s %(L)ss request_id=%({x-request-id}o)s'
+access_log_format = '"%(m)s %(U)s %(H)s" %(s)s %(b)s %(L)ss request_id=%({x-request-id}o)s'
 # La app crea la configuración en cada worker; no se comparte estado entre procesos.
 preload_app = False
 # Sin socket de control (gunicornc): no se administra en caliente y sería superficie extra.
