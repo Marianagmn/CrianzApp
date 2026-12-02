@@ -12,7 +12,8 @@ from crianzapp.config import cargar_configuracion
 VARIABLES_PRUEBAS = {
     "CRIANZAPP_ENTORNO": "pruebas",
     "SECRET_KEY": secrets.token_hex(32),
-    "DATABASE_URL": "postgresql://crianzapp_app:sintetica@localhost:5432/crianzapp_pruebas",
+    # Puerto 1: nadie escucha. Estas pruebas no usan la base (las de PostgreSQL real están en tests/db).
+    "DATABASE_URL": "postgresql://crianzapp_app:sintetica@127.0.0.1:1/crianzapp_pruebas",
 }
 
 

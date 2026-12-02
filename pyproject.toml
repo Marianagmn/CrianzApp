@@ -30,3 +30,48 @@ xfail_strict = true
 markers = [
     "e2e: navegador real con Playwright y axe-core; se omite si Chromium no está instalado (playwright install chromium)",
 ]
+
+[tool.mypy]
+# ADR-007: mypy en las capas internas. Estricto en domain/, en application/ y en
+# los módulos de S2. Lo que se agregue en S3 y S4 bajo application/ (identity,
+# privacy, audit…) queda revisado solo, sin tocar esta lista.
+python_version = "3.12"
+mypy_path = "src"
+files = [
+    "src/crianzapp/domain",
+    "src/crianzapp/application",
+    "src/crianzapp/config.py",
+    "src/crianzapp/aplicacion.py",
+    "src/crianzapp/infrastructure/db",
+    "src/crianzapp/presentation/salud.py",
+    "src/crianzapp/presentation/seguridad.py",
+]
+# Única exclusión temporal: el asistente (M1, de Mariana) tiene errores de tipos
+# pendientes de revisión. Se quita en cuanto estén resueltos.
+exclude = ["^src/crianzapp/application/assistant/"]
+strict = true
+
+[[tool.mypy.overrides]]
+# Si un módulo revisado importa el asistente o la capa de presentación (código de
+# Mariana, aún sin anotaciones completas), se analiza pero sus errores no se
+# reportan aquí. Solo esos módulos: nada más queda silenciado.
+module = [
+    "crianzapp.application.assistant",
+    "crianzapp.application.assistant.*",
+    "crianzapp.presentation",
+    "crianzapp.presentation.publico",
+]
+follow_imports = "silent"
+
+[[tool.mypy.overrides]]
+# Paquetes sin anotaciones de tipos publicadas.
+module = ["flask_talisman", "flask_talisman.*", "flask_wtf", "flask_wtf.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["crianzapp"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

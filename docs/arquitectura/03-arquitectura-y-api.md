@@ -57,6 +57,38 @@ tests/
 
 El paquete puede empezar bajo `src/` aprovechando el layout actual. La inclusión de componentes no implica construir todo en MVP. No se crean clases “Manager” universales, repositorios genéricos mágicos ni objetos que concentren el proceso completo.
 
+### 3.1 Árbol real al cierre de S2 (diciembre de 2026)
+
+El árbol de arriba es la propuesta de octubre y se conserva como referencia. Este es el código que existe. ✅ existe · 🔜 llega en la semana indicada.
+
+```text
+src/crianzapp/
+  __init__.py                 create_app() diferido: importar domain/ no carga Flask ✅
+  aplicacion.py               composición: configuración, base, seguridad, salud, presentación, CLI ✅
+  config.py                   configuración por entorno validada al arranque (falla cerrada) ✅
+  presentation/
+    __init__.py               registrar(app): blueprints, errores HTML y contexto (Mariana) ✅
+    publico/                  inicio, marco TBRI (RC-01) y transparencia (RC-04) ✅
+    salud.py                  /health/live y /health/ready ✅
+    seguridad.py              Talisman (CSP con nonce, HSTS, cabeceras), CSRF, proxies por red, hosts permitidos ✅
+    auth/ web/ api/v1/        🔜 S3 en adelante
+  application/
+    assistant/                agente del Avance 3 detrás de puertos (M1, no activo) ✅
+    identity/ privacy/ …      🔜 S3–S4
+  domain/
+    safety/                   clasificación de riesgo (M1) ✅
+  infrastructure/
+    db/                       motor SQLAlchemy 2 + psycopg 3, sesión por petición, Base, versión del esquema en /ready ✅
+    knowledge/ llm/ web/      índice, Groq y Tavily (M1; no se cargan al crear la app) ✅
+  sinteticos/                 generador de datos sintéticos ✅
+  templates/ static/          layout, componentes, errores, CSS y fuentes (Mariana) ✅
+migrations/                   Alembic; 0001 = línea base sin tablas (la app solo lee alembic_version) ✅
+compose.yaml, Dockerfile      PostgreSQL 16, migraciones y app con Gunicorn ✅
+docker/postgres/initdb/       roles separados: migraciones (dueño del esquema) y app (permisos tabla por tabla) ✅
+```
+
+Decisiones de S2 que dan forma a este árbol: [ADR-009](adr/ADR-009-sesion-en-servidor.md) (sesión en el servidor, **propuesta** hasta su aceptación conjunta), [proxies y hosts](../seguridad/proxies-y-hosts.md) y [permisos en PostgreSQL](../seguridad/permisos-bd.md).
+
 ## 4. Módulos y responsabilidades
 
 | Módulo | Responsabilidad / datos de los que es dueño | No debe hacer |

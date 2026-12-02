@@ -12,12 +12,16 @@
 
 # Pruebas
 pytest
+# Cobertura en la CI.
+pytest-cov
 
 # Pruebas E2E y de accesibilidad en navegador (axe-core va como archivo en tests/e2e/vendor)
 playwright
 
 # Análisis estático y formato
 ruff
+# Tipos en domain/ y en los módulos de S2 (ADR-007; ver [tool.mypy] en pyproject.toml)
+mypy
 
 # Seguridad: SAST y auditoría de dependencias
 bandit
@@ -26,3 +30,8 @@ pip-audit
 # Hooks locales y reproducibilidad
 pre-commit
 pip-tools
+
+# Restricciones transitivas por antigüedad mínima (dos semanas) al 2026-12-01.
+# Se quitan en la próxima actualización de dependencias.
+coverage<=7.17.3  # 7.17.4+ (desde 2026-11-23) y 7.18.0 (2026-11-29)
+librt<0.17  # 0.17.0 (2026-11-19), dependencia de mypy

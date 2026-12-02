@@ -42,6 +42,18 @@ jobs:
     name: pytest
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # PostgreSQL 16 desechable, solo en la red del runner. La contraseña no es un secreto.
+    services:
+      postgres:
+        image: postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a  # 16.16
+        env:
+          POSTGRES_USER: crianzapp
+          POSTGRES_PASSWORD: solo-ci
+          POSTGRES_DB: crianzapp_pruebas
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U crianzapp -d crianzapp_pruebas"
+          --health-interval 5s --health-timeout 3s --health-retries 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -55,5 +67,114 @@ jobs:
         run: python -m pip install --require-hashes -r requirements-dev.txt
       # Sin claves de Groq, Gemini ni Tavily: las pruebas no llaman a servicios
       # de IA (CONTRIBUTING § Pruebas). Las evaluaciones reales van aparte.
-      - name: Pruebas
-        run: python -m pytest
+      # Las pruebas de persistencia corren contra el PostgreSQL de servicio y
+      # fallan (no se omiten) si no está. Las E2E van en su propio job.
+      - name: Pruebas con cobertura
+        env:
+          CRIANZAPP_PRUEBAS_DATABASE_URL: postgresql://crianzapp:solo-ci@127.0.0.1:5432/crianzapp_pruebas
+          CRIANZAPP_EXIGIR_POSTGRES: "1"
+        run: python -m pytest -m "not e2e" --cov --cov-report=term
+
+  mypy:
+    name: mypy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Instalar dependencias fijadas con hashes
+        run: python -m pip install --require-hashes -r requirements-dev.txt
+      # Archivos y nivel de exigencia en [tool.mypy] de pyproject.toml (ADR-007).
+      - name: Tipos
+        run: mypy
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Instalar dependencias fijadas con hashes
+        run: python -m pip install --require-hashes -r requirements-dev.txt
+      - name: Instalar Chromium y sus dependencias del sistema
+        run: python -m playwright install --with-deps chromium
+      # Con CRIANZAPP_EXIGIR_E2E=1, si falta Chromium las pruebas fallan en lugar de
+      # omitirse; si no se recolecta ninguna, pytest sale con código 5 y el job falla.
+      # Incluye la verificación del SHA-256 de axe-core incorporado (tests/e2e/vendor).
+      - name: Accesibilidad y CSP en un navegador real
+        env:
+          CRIANZAPP_EXIGIR_E2E: "1"
+        run: python -m pytest -m e2e -rA
+
+  docker:
+    name: docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # Claves de un solo uso, generadas en el runner: no son secretos del repositorio.
+      - name: Preparar .env desechable
+        run: |
+          umask 077
+          {
+            echo "CRIANZAPP_ENTORNO=desarrollo"
+            for v in SECRET_KEY POSTGRES_PASSWORD CRIANZAPP_DB_MIGRACIONES_PASSWORD CRIANZAPP_DB_APP_PASSWORD; do
+              echo "$v=$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+            done
+          } > .env
+      - name: Construir y arrancar
+        run: docker compose up -d --build
+      - name: Esperar a que la app esté sana
+        run: |
+          for _ in $(seq 1 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' crianzapp-app-1)" = healthy ] && exit 0
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+      - name: Comprobar páginas, base, usuario y migraciones
+        run: |
+          for ruta in / /marco-tbri /transparencia-ia /static/css/base.css /health/ready; do
+            curl -fsS -o /dev/null "http://127.0.0.1:8000$ruta"
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/no-existe)" = 404
+          curl -fsSI http://127.0.0.1:8000/ | grep -qi "^content-security-policy: default-src 'self'"
+          test "$(docker exec crianzapp-app-1 id -u)" = 10001
+          test "$(docker inspect -f '{{.State.ExitCode}}' crianzapp-migraciones-1)" = 0
+      # Con el rol real de la app (no el superusuario): solo puede leer la versión del
+      # esquema; no cambia alembic_version, no crea tablas y no hereda permisos sobre
+      # una tabla nueva de las migraciones (docs/seguridad/permisos-bd.md).
+      - name: Comprobar permisos de PostgreSQL y hosts
+        run: |
+          como() {
+            docker exec crianzapp-db-1 sh -c 'u="$1"; v="$2"; eval "PGPASSWORD=\"\$$v\""; export PGPASSWORD; psql -h 127.0.0.1 -U "$u" -d crianzapp -v ON_ERROR_STOP=1 -tAc "$3"' sh "$1" "$2" "$3"
+          }
+          app() { como crianzapp_app CRIANZAPP_DB_APP_PASSWORD "$1"; }
+          migraciones() { como crianzapp_migraciones CRIANZAPP_DB_MIGRACIONES_PASSWORD "$1"; }
+          test "$(app 'SELECT count(*) FROM alembic_version')" = 1
+          if app "UPDATE alembic_version SET version_num = version_num"; then echo "La app pudo cambiar alembic_version"; exit 1; fi
+          if app "DELETE FROM alembic_version"; then echo "La app pudo borrar alembic_version"; exit 1; fi
+          if app "CREATE TABLE intrusa (x int)"; then echo "La app pudo crear una tabla"; exit 1; fi
+          migraciones "CREATE TABLE prueba_permisos (x int)"
+          test "$(docker exec crianzapp-db-1 psql -U crianzapp_admin -d crianzapp -tAc \
+            "SELECT has_table_privilege('crianzapp_app', 'prueba_permisos', 'SELECT,INSERT,UPDATE,DELETE')")" = f
+          migraciones "DROP TABLE prueba_permisos"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: atacante.example' http://127.0.0.1:8000/)" = 400
+      - name: Apagar y borrar el entorno desechable
+        if: always()
+        run: docker compose down -v

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "componentes/estados.html" import estado_error %}
+{% block titulo %}No pudimos procesar el envío{% endblock %}
+{% block contenido %}
+{{ estado_error(
+    "No pudimos procesar el envío",
+    "Por seguridad, el formulario venció o llegó incompleto. Vuelve a cargar la página e inténtalo de nuevo.",
+    accion_url=url_si_existe('publico.inicio'),
+    accion_texto="Ir al inicio",
+    nivel=1,
+) }}
+{% endblock %}

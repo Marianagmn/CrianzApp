@@ -9,6 +9,9 @@ Variables (ver `.env.example`):
     SECRET_KEY          al menos 32 caracteres, generada por cada persona
     DATABASE_URL        postgresql://… o postgresql+psycopg://…
     CRIANZAPP_DEBUG     true | false (por defecto false; prohibido en staging y producción)
+    CRIANZAPP_PROXIES_CONFIABLES  cuántos proxies reenvían la petición (0 por defecto)
+    CRIANZAPP_PROXIES_REDES       redes (CIDR) de esos proxies; obligatoria si hay proxies
+    CRIANZAPP_HOSTS_PERMITIDOS    hosts que la app atiende; obligatoria en staging y producción
 
 Solo la composición de la aplicación (`create_app`) lee esta configuración.
 Las capas `domain` y `application` no leen variables de entorno ni secretos.
@@ -16,16 +19,24 @@ Las capas `domain` y `application` no leen variables de entorno ni secretos.
 
 from __future__ import annotations
 
+import ipaddress
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
-from urllib.parse import SplitResult, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
 LONGITUD_MINIMA_SECRETO = 32
 # Valores de ejemplo o triviales que nunca deben usarse como clave, en ningún entorno.
 SECRETOS_TRIVIALES = frozenset({"changeme", "change-me", "cambiar", "cambiame", "secret", "secreto", "dev", "test"})
 ESQUEMAS_BD = frozenset({"postgresql", "postgresql+psycopg"})
+# Parámetros de conexión que llevarían un secreto en la URL. La contraseña va en usuario:contraseña@.
+PARAMETROS_SECRETOS_BD = frozenset({"password", "sslpassword"})
+MAXIMO_PROXIES = 3
+# Hosts por defecto en desarrollo y pruebas (incluye el healthcheck del contenedor).
+HOSTS_LOCALES = ("localhost", "127.0.0.1")
+_HOST_VALIDO = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?")
 VERDADERO = frozenset({"1", "true", "si", "sí", "yes"})
 FALSO = frozenset({"", "0", "false", "no"})
 
@@ -56,11 +67,17 @@ class Configuracion:
     secret_key: str = field(repr=False)
     database_url: str = field(repr=False)
     debug: bool = False
+    # Proxies delante de la app cuyas cabeceras X-Forwarded-* se aceptan. Con 0 no se confía en ninguna.
+    proxies_confiables: int = 0
+    # Solo se aceptan cabeceras reenviadas si la conexión llega desde estas redes.
+    redes_proxies: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = ()
+    # Valores aceptados en la cabecera Host (Flask TRUSTED_HOSTS); otro host responde 400.
+    hosts_permitidos: tuple[str, ...] = HOSTS_LOCALES
 
     @property
     def database_url_sin_credenciales(self) -> str:
-        """La URL de la base con la contraseña oculta, para logs y mensajes."""
-        return _ocultar_contrasena(urlsplit(self.database_url))
+        """Para logs y mensajes: motor, host, puerto y base; nada de usuario, contraseña ni parámetros."""
+        return _describir_bd(self.database_url)
 
     @property
     def nombre_cookie_sesion(self) -> str:
@@ -78,6 +95,7 @@ class Configuracion:
             "SESSION_COOKIE_SECURE": self.entorno.usa_https,
             "SESSION_COOKIE_HTTPONLY": True,
             "SESSION_COOKIE_SAMESITE": "Lax",
+            "TRUSTED_HOSTS": list(self.hosts_permitidos),
         }
 
     def __repr__(self) -> str:
@@ -97,13 +115,37 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
     secret_key = variables.get("SECRET_KEY", "")
     _validar_secreto(secret_key, problemas)
     database_url = _validar_url_bd(variables.get("DATABASE_URL", ""), entorno, problemas)
+    proxies = _leer_proxies(variables, problemas)
+    redes = _leer_redes(variables, proxies, problemas)
+    hosts = _leer_hosts(variables, entorno, problemas)
 
     if entorno is not None and entorno.usa_https and debug:
         problemas.append(f"CRIANZAPP_DEBUG no puede estar activo en {entorno.value}.")
 
     if problemas or entorno is None:
         raise ConfiguracionInvalida(problemas)
-    return Configuracion(entorno=entorno, secret_key=secret_key, database_url=database_url, debug=debug)
+    return Configuracion(
+        entorno=entorno,
+        secret_key=secret_key,
+        database_url=database_url,
+        debug=debug,
+        proxies_confiables=proxies,
+        redes_proxies=redes,
+        hosts_permitidos=hosts,
+    )
+
+
+def cargar_url_base_de_datos(variables: Mapping[str, str] | None = None) -> str:
+    """Solo DATABASE_URL, validada: lo que necesitan las migraciones (no requieren SECRET_KEY)."""
+    variables = os.environ if variables is None else variables
+    problemas: list[str] = []
+    entorno = None
+    if variables.get("CRIANZAPP_ENTORNO", "").strip():
+        entorno = _leer_entorno(variables, problemas)
+    url = _validar_url_bd(variables.get("DATABASE_URL", ""), entorno, problemas)
+    if problemas:
+        raise ConfiguracionInvalida(problemas)
+    return url
 
 
 def _leer_entorno(variables: Mapping[str, str], problemas: list[str]) -> Entorno | None:
@@ -125,6 +167,54 @@ def _leer_booleano(variables: Mapping[str, str], nombre: str, problemas: list[st
     if valor not in FALSO:
         problemas.append(f"{nombre} debe ser true o false.")
     return False
+
+
+def _leer_proxies(variables: Mapping[str, str], problemas: list[str]) -> int:
+    valor = variables.get("CRIANZAPP_PROXIES_CONFIABLES", "0").strip() or "0"
+    if not valor.isdigit() or int(valor) > MAXIMO_PROXIES:
+        problemas.append(f"CRIANZAPP_PROXIES_CONFIABLES debe ser un entero entre 0 y {MAXIMO_PROXIES}.")
+        return 0
+    return int(valor)
+
+
+def _leer_redes(
+    variables: Mapping[str, str], proxies: int, problemas: list[str]
+) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
+    valor = variables.get("CRIANZAPP_PROXIES_REDES", "").strip()
+    if not valor:
+        if proxies:
+            # Contar proxies no basta: hay que saber desde dónde llegan, o cualquiera podría fingir serlo.
+            problemas.append("Con CRIANZAPP_PROXIES_CONFIABLES > 0 hace falta CRIANZAPP_PROXIES_REDES (CIDR).")
+        return ()
+    redes = []
+    for parte in (p.strip() for p in valor.split(",")):
+        try:
+            red = ipaddress.ip_network(parte, strict=True)
+        except ValueError:
+            problemas.append("CRIANZAPP_PROXIES_REDES debe ser una lista de redes CIDR, p. ej. 10.0.0.0/8.")
+            return ()
+        if red.prefixlen == 0:
+            problemas.append("CRIANZAPP_PROXIES_REDES no puede incluir todo internet (/0).")
+            return ()
+        redes.append(red)
+    if not proxies:
+        problemas.append("CRIANZAPP_PROXIES_REDES no tiene efecto con CRIANZAPP_PROXIES_CONFIABLES=0.")
+    return tuple(redes)
+
+
+def _leer_hosts(variables: Mapping[str, str], entorno: Entorno | None, problemas: list[str]) -> tuple[str, ...]:
+    valor = variables.get("CRIANZAPP_HOSTS_PERMITIDOS", "").strip().lower()
+    if not valor:
+        if entorno is not None and entorno.usa_https:
+            problemas.append(f"Falta CRIANZAPP_HOSTS_PERMITIDOS en {entorno.value} (p. ej. crianzapp.example.org).")
+        return HOSTS_LOCALES
+    hosts = tuple(h.strip() for h in valor.split(",") if h.strip())
+    if not hosts or not all(_HOST_VALIDO.fullmatch(h) for h in hosts):
+        problemas.append(
+            "CRIANZAPP_HOSTS_PERMITIDOS debe ser una lista de nombres de host, sin esquema, puerto ni comodines."
+        )
+        return HOSTS_LOCALES
+    return hosts
 
 
 def _validar_secreto(secreto: str, problemas: list[str]) -> None:
@@ -153,6 +243,10 @@ def _validar_url_bd(url: str, entorno: Entorno | None, problemas: list[str]) -> 
     if not partes.hostname or not base:
         problemas.append("DATABASE_URL debe incluir el host y el nombre de la base.")
         return ""
+    if any(nombre.lower() in PARAMETROS_SECRETOS_BD for nombre, _ in parse_qsl(partes.query)):
+        # SQLAlchemy muestra los parámetros de la URL tal cual en repr() y en errores.
+        problemas.append("DATABASE_URL no debe llevar contraseñas en sus parámetros: van en usuario:contraseña@host.")
+        return ""
     if entorno is Entorno.PRUEBAS and not ("prueba" in base or "test" in base):
         # Las pruebas crean y borran datos: nunca deben apuntar a una base real por accidente.
         problemas.append("En el entorno pruebas, el nombre de la base debe contener «prueba» o «test».")
@@ -160,11 +254,8 @@ def _validar_url_bd(url: str, entorno: Entorno | None, problemas: list[str]) -> 
     return urlunsplit(partes._replace(scheme="postgresql+psycopg"))
 
 
-def _ocultar_contrasena(partes: SplitResult) -> str:
-    if partes.password is None:
-        return urlunsplit(partes)
-    usuario = partes.username or ""
-    servidor = partes.hostname or ""
-    if partes.port:
-        servidor = f"{servidor}:{partes.port}"
-    return urlunsplit(partes._replace(netloc=f"{usuario}:***@{servidor}"))
+def _describir_bd(url: str) -> str:
+    """Solo motor, host, puerto y base: sin usuario, contraseña ni parámetros de conexión."""
+    partes = urlsplit(url)
+    puerto = f":{partes.port}" if partes.port else ""
+    return f"{partes.scheme}://{partes.hostname}{puerto}{partes.path}"

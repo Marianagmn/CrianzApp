@@ -56,9 +56,11 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - name: Instalar dependencias fijadas con hashes
         run: python -m pip install --require-hashes -r requirements-dev.txt
-      # Hoy solo existen dependencias de desarrollo; las de runtime (S2) y las de
-      # evaluación se agregan aquí cuando existan sus archivos.
-      - name: Auditar dependencias
+      # Runtime (lo que va en la imagen) y desarrollo (incluye el runtime y las
+      # herramientas). Las de evaluación (Ragas) se agregan cuando exista su archivo.
+      - name: Auditar dependencias de runtime
+        run: pip-audit --strict --progress-spinner off -r requirements.txt --require-hashes --disable-pip
+      - name: Auditar dependencias de desarrollo
         run: pip-audit --strict --progress-spinner off -r requirements-dev.txt --require-hashes --disable-pip
 
   gitleaks:

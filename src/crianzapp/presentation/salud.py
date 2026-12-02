@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from flask import Blueprint, Flask, current_app, jsonify
+from flask.typing import ResponseReturnValue
 
 bp = Blueprint("salud", __name__, url_prefix="/health")
 
@@ -45,12 +46,12 @@ def comprobar_dependencias(app: Flask) -> list[str]:
 
 
 @bp.get("/live")
-def vivo():
+def vivo() -> ResponseReturnValue:
     return jsonify(estado="vivo")
 
 
 @bp.get("/ready")
-def listo():
+def listo() -> ResponseReturnValue:
     if comprobar_dependencias(current_app):
         return jsonify(estado="no_listo"), 503
     return jsonify(estado="listo")
