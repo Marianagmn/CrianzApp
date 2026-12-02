@@ -156,6 +156,25 @@ jobs:
           curl -fsSI http://127.0.0.1:8000/ | grep -qi "^content-security-policy: default-src 'self'"
           test "$(docker exec crianzapp-app-1 id -u)" = 10001
           test "$(docker inspect -f '{{.State.ExitCode}}' crianzapp-migraciones-1)" = 0
+      # Con el rol real de la app (no el superusuario): solo puede leer la versión del
+      # esquema; no cambia alembic_version, no crea tablas y no hereda permisos sobre
+      # una tabla nueva de las migraciones (docs/seguridad/permisos-bd.md).
+      - name: Comprobar permisos de PostgreSQL y hosts
+        run: |
+          como() {
+            docker exec crianzapp-db-1 sh -c 'u="$1"; v="$2"; eval "PGPASSWORD=\"\$$v\""; export PGPASSWORD; psql -h 127.0.0.1 -U "$u" -d crianzapp -v ON_ERROR_STOP=1 -tAc "$3"' sh "$1" "$2" "$3"
+          }
+          app() { como crianzapp_app CRIANZAPP_DB_APP_PASSWORD "$1"; }
+          migraciones() { como crianzapp_migraciones CRIANZAPP_DB_MIGRACIONES_PASSWORD "$1"; }
+          test "$(app 'SELECT count(*) FROM alembic_version')" = 1
+          if app "UPDATE alembic_version SET version_num = version_num"; then echo "La app pudo cambiar alembic_version"; exit 1; fi
+          if app "DELETE FROM alembic_version"; then echo "La app pudo borrar alembic_version"; exit 1; fi
+          if app "CREATE TABLE intrusa (x int)"; then echo "La app pudo crear una tabla"; exit 1; fi
+          migraciones "CREATE TABLE prueba_permisos (x int)"
+          test "$(docker exec crianzapp-db-1 psql -U crianzapp_admin -d crianzapp -tAc \
+            "SELECT has_table_privilege('crianzapp_app', 'prueba_permisos', 'SELECT,INSERT,UPDATE,DELETE')")" = f
+          migraciones "DROP TABLE prueba_permisos"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: atacante.example' http://127.0.0.1:8000/)" = 400
       - name: Apagar y borrar el entorno desechable
         if: always()
         run: docker compose down -v
