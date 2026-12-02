@@ -9,7 +9,9 @@ Variables (ver `.env.example`):
     SECRET_KEY          al menos 32 caracteres, generada por cada persona
     DATABASE_URL        postgresql://… o postgresql+psycopg://…
     CRIANZAPP_DEBUG     true | false (por defecto false; prohibido en staging y producción)
-    CRIANZAPP_PROXIES_CONFIABLES  cuántos proxies reenvían la petición (0 por defecto; 1 en Railway)
+    CRIANZAPP_PROXIES_CONFIABLES  cuántos proxies reenvían la petición (0 por defecto)
+    CRIANZAPP_PROXIES_REDES       redes (CIDR) de esos proxies; obligatoria si hay proxies
+    CRIANZAPP_HOSTS_PERMITIDOS    hosts que la app atiende; obligatoria en staging y producción
 
 Solo la composición de la aplicación (`create_app`) lee esta configuración.
 Las capas `domain` y `application` no leen variables de entorno ni secretos.
@@ -17,7 +19,9 @@ Las capas `domain` y `application` no leen variables de entorno ni secretos.
 
 from __future__ import annotations
 
+import ipaddress
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -30,6 +34,9 @@ ESQUEMAS_BD = frozenset({"postgresql", "postgresql+psycopg"})
 # Parámetros de conexión que llevarían un secreto en la URL. La contraseña va en usuario:contraseña@.
 PARAMETROS_SECRETOS_BD = frozenset({"password", "sslpassword"})
 MAXIMO_PROXIES = 3
+# Hosts por defecto en desarrollo y pruebas (incluye el healthcheck del contenedor).
+HOSTS_LOCALES = ("localhost", "127.0.0.1")
+_HOST_VALIDO = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?")
 VERDADERO = frozenset({"1", "true", "si", "sí", "yes"})
 FALSO = frozenset({"", "0", "false", "no"})
 
@@ -62,6 +69,10 @@ class Configuracion:
     debug: bool = False
     # Proxies delante de la app cuyas cabeceras X-Forwarded-* se aceptan. Con 0 no se confía en ninguna.
     proxies_confiables: int = 0
+    # Solo se aceptan cabeceras reenviadas si la conexión llega desde estas redes.
+    redes_proxies: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = ()
+    # Valores aceptados en la cabecera Host (Flask TRUSTED_HOSTS); otro host responde 400.
+    hosts_permitidos: tuple[str, ...] = HOSTS_LOCALES
 
     @property
     def database_url_sin_credenciales(self) -> str:
@@ -84,6 +95,7 @@ class Configuracion:
             "SESSION_COOKIE_SECURE": self.entorno.usa_https,
             "SESSION_COOKIE_HTTPONLY": True,
             "SESSION_COOKIE_SAMESITE": "Lax",
+            "TRUSTED_HOSTS": list(self.hosts_permitidos),
         }
 
     def __repr__(self) -> str:
@@ -104,6 +116,8 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
     _validar_secreto(secret_key, problemas)
     database_url = _validar_url_bd(variables.get("DATABASE_URL", ""), entorno, problemas)
     proxies = _leer_proxies(variables, problemas)
+    redes = _leer_redes(variables, proxies, problemas)
+    hosts = _leer_hosts(variables, entorno, problemas)
 
     if entorno is not None and entorno.usa_https and debug:
         problemas.append(f"CRIANZAPP_DEBUG no puede estar activo en {entorno.value}.")
@@ -111,7 +125,13 @@ def cargar_configuracion(variables: Mapping[str, str] | None = None) -> Configur
     if problemas or entorno is None:
         raise ConfiguracionInvalida(problemas)
     return Configuracion(
-        entorno=entorno, secret_key=secret_key, database_url=database_url, debug=debug, proxies_confiables=proxies
+        entorno=entorno,
+        secret_key=secret_key,
+        database_url=database_url,
+        debug=debug,
+        proxies_confiables=proxies,
+        redes_proxies=redes,
+        hosts_permitidos=hosts,
     )
 
 
@@ -155,6 +175,46 @@ def _leer_proxies(variables: Mapping[str, str], problemas: list[str]) -> int:
         problemas.append(f"CRIANZAPP_PROXIES_CONFIABLES debe ser un entero entre 0 y {MAXIMO_PROXIES}.")
         return 0
     return int(valor)
+
+
+def _leer_redes(
+    variables: Mapping[str, str], proxies: int, problemas: list[str]
+) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
+    valor = variables.get("CRIANZAPP_PROXIES_REDES", "").strip()
+    if not valor:
+        if proxies:
+            # Contar proxies no basta: hay que saber desde dónde llegan, o cualquiera podría fingir serlo.
+            problemas.append("Con CRIANZAPP_PROXIES_CONFIABLES > 0 hace falta CRIANZAPP_PROXIES_REDES (CIDR).")
+        return ()
+    redes = []
+    for parte in (p.strip() for p in valor.split(",")):
+        try:
+            red = ipaddress.ip_network(parte, strict=True)
+        except ValueError:
+            problemas.append("CRIANZAPP_PROXIES_REDES debe ser una lista de redes CIDR, p. ej. 10.0.0.0/8.")
+            return ()
+        if red.prefixlen == 0:
+            problemas.append("CRIANZAPP_PROXIES_REDES no puede incluir todo internet (/0).")
+            return ()
+        redes.append(red)
+    if not proxies:
+        problemas.append("CRIANZAPP_PROXIES_REDES no tiene efecto con CRIANZAPP_PROXIES_CONFIABLES=0.")
+    return tuple(redes)
+
+
+def _leer_hosts(variables: Mapping[str, str], entorno: Entorno | None, problemas: list[str]) -> tuple[str, ...]:
+    valor = variables.get("CRIANZAPP_HOSTS_PERMITIDOS", "").strip().lower()
+    if not valor:
+        if entorno is not None and entorno.usa_https:
+            problemas.append(f"Falta CRIANZAPP_HOSTS_PERMITIDOS en {entorno.value} (p. ej. crianzapp.example.org).")
+        return HOSTS_LOCALES
+    hosts = tuple(h.strip() for h in valor.split(",") if h.strip())
+    if not hosts or not all(_HOST_VALIDO.fullmatch(h) for h in hosts):
+        problemas.append(
+            "CRIANZAPP_HOSTS_PERMITIDOS debe ser una lista de nombres de host, sin esquema, puerto ni comodines."
+        )
+        return HOSTS_LOCALES
+    return hosts
 
 
 def _validar_secreto(secreto: str, problemas: list[str]) -> None:
