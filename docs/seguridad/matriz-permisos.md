@@ -28,9 +28,10 @@ modo de pruebas con datos sintéticos.
 Las rutas de estudio devuelven 401 sin sesión y 404 ante un recurso inválido,
 inexistente o fuera de alcance. Las mutaciones sin CSRF devuelven 400 en el
 control transversal. La API reserva 403 para denegaciones en las que conocer
-la existencia del recurso esté permitido. El decorador protege el límite HTTP
-y los casos de uso aplican de nuevo la política en la misma transacción que
-lee o modifica datos. Los filtros de persistencia restringen las consultas
+la existencia del recurso esté permitido. El decorador exige una sesión y resuelve el identificador de alcance.
+Cada caso de uso toma la decisión y audita en la misma transacción que
+lee o modifica datos. La prueba de contrato compara el mapa de Flask
+con OpenAPI y exige una política declarada a cada ruta del estudio. Los filtros de persistencia restringen las consultas
 por titular o grant de participante. Los grants de mantenimiento se serializan
 por cuenta y revocan sus sesiones al cambiar privilegios.
 

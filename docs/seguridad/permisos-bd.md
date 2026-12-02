@@ -53,3 +53,26 @@ del rol de aplicación en cada tabla nueva y vuelven a conceder solo los
 necesarios. La tabla de enlace no concede acceso directo y las funciones
 de resolución revocan EXECUTE para PUBLIC. Los comandos de grants se
 ejecutan con el rol propietario (ver [Auditoría](auditoria.md)).
+
+La revisión 0004 integra 0002a con 0003 sin cambiar las revisiones
+publicadas y restringe UPDATE a las columnas usadas por el adaptador.
+El init de PostgreSQL otorga CONNECT y USAGE al rol web, sin CREATE ni
+TEMPORARY. Para un volumen creado con el init anterior, el propietario de
+la base puede aplicar `REVOKE TEMPORARY ON DATABASE crianzapp FROM crianzapp_app`
+y verificar el privilegio efectivo. Hacer la comprobación con la cuenta de
+ejecución y revisar cualquier concesión heredada antes de utilizar la base.
+
+Las funciones `study_own_participant(uuid)` y
+`study_facilitator_consent(uuid, uuid, boolean)` son SECURITY DEFINER y
+pertenecen al rol de migraciones en Docker. Usan `search_path=pg_catalog`,
+tablas calificadas en `public` y EXECUTE explícito para la aplicación.
+El UUID nulo devuelve ausencia de vínculo o `false`, respectivamente.
+La primera devuelve el seudónimo para el UUID de cuenta recibido. La segunda
+devuelve un booleano para el facilitador, participante y modo recibidos,
+con grant vigente y consentimiento del titular. El rol web comparte
+credenciales para todos los usuarios de la app. Si el rol ejecuta SQL
+arbitrario, puede resolver vínculos de los UUID de cuenta a los que accede
+y consultar el booleano con los argumentos que él mismo elija. La frontera
+que verifica el principal HTTP y su alcance es la transacción del caso de
+uso. La custodia criptográfica y la identidad individual de mantenimiento
+quedan pendientes de diseño institucional.

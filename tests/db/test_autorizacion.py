@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from threading import Event
 from uuid import UUID, uuid4
 
 import pytest
@@ -11,7 +12,7 @@ from sqlalchemy.exc import IntegrityError, ProgrammingError
 from crianzapp.application.authorization.acceso import SesionPrograma
 from crianzapp.domain.authorization.modelo import Rol
 from crianzapp.infrastructure.db import base_de_datos
-from crianzapp.infrastructure.db.estudio import OperadorGrants
+from crianzapp.infrastructure.db.estudio import OperadorGrants, TransaccionEstudio
 from crianzapp.infrastructure.esquema_onboarding import cargar_esquema
 from crianzapp.sinteticos.generador import generar
 
@@ -28,6 +29,7 @@ def esquema_onboarding(tmp_path):
     path.write_text("""
 version: draft-1
 draft: true
+required: [relacion]
 fields:
   rango_edad_cuidador: ["18-24", "25-34"]
   relacion: [madre, padre]
@@ -309,3 +311,250 @@ def test_yaml_solo_estructura_confiable_y_campos_autorizados(tmp_path):
         path.write_text(raw)
         with pytest.raises(ValueError):
             cargar_esquema(path)
+
+
+def test_onboarding_permite_omitir_opcionales_y_exige_obligatorios(estudio):
+    _, _, _, subjects = estudio
+    client, _, _, _, _, _ = subjects[0]
+    consentimiento(client, "research")
+    assert put(client, {"version": "draft-1", "answers": {"nivel_educativo": "primaria"}}).status_code == 400
+    minimal = {"version": "draft-1", "answers": {"relacion": "madre"}}
+    assert put(client, minimal).status_code == 204
+    assert client.get(ONBOARDING).json == {"onboarding": minimal}
+
+
+def test_solicitud_en_curso_revalida_despues_de_revocar_grant(estudio, monkeypatch):
+    _, admin, _, subjects = estudio
+    client, _, _, participant, _, grant = subjects[0]
+    consentimiento(client, "research")
+    paused, resume = Event(), Event()
+    original = TransaccionEstudio.resource
+
+    def paso(self, *args):
+        paused.set()
+        assert resume.wait(timeout=10)
+        return original(self, *args)
+
+    monkeypatch.setattr(TransaccionEstudio, "resource", paso)
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        request = worker.submit(client.get, PARTICIPANTS + str(participant))
+        try:
+            assert paused.wait(timeout=10)
+            assert OperadorGrants(admin).revocar(grant, uuid4())
+        finally:
+            resume.set()
+        assert request.result(timeout=10).status_code == 404
+    assert client.get(PARTICIPANTS + str(participant)).status_code == 401
+
+
+def test_facilitador_despues_de_retirada_y_punto_de_decision(estudio, catalogo_programa, monkeypatch):
+    web, admin, study, subjects = estudio
+    owner, _, _, participant, cohort, _ = subjects[0]
+    consentimiento(owner, "research")
+    facilitator, _, _, _ = asignar(web, admin, study, cohort, participant, Rol.FACILITATOR)
+    decided, resume = Event(), Event()
+    original = catalogo_programa.sesiones
+
+    def paso(*args):
+        decided.set()
+        assert resume.wait(timeout=10)
+        return original(*args)
+
+    monkeypatch.setattr(catalogo_programa, "sesiones", paso)
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        request = worker.submit(facilitator.get, SESSIONS, query_string={"participant_id": str(participant)})
+        try:
+            assert decided.wait(timeout=10)
+            consentimiento(owner, "research", False)
+        finally:
+            resume.set()
+        assert request.result(timeout=10).status_code == 200
+    assert facilitator.get(SESSIONS, query_string={"participant_id": str(participant)}).status_code == 404
+
+
+def test_nueva_version_invalida_consulta_individual(estudio):
+    web, admin, study, subjects = estudio
+    owner, _, _, participant, cohort, _ = subjects[0]
+    consentimiento(owner, "research")
+    facilitator, _, _, _ = asignar(web, admin, study, cohort, participant, Rol.FACILITATOR)
+    url = PARTICIPANTS + str(participant)
+    assert set(facilitator.get(url).json) == {"participant_id", "cohort_id"}
+    with admin.begin() as conn:
+        conn.execute(text("UPDATE consent_version SET current_version = false WHERE purpose = 'research'"))
+        conn.execute(
+            text("""
+            INSERT INTO consent_version (purpose, version, text_ref, draft, current_version, content)
+            VALUES ('research', 'draft-v2', 'draft/research/v2', true, true, 'BORRADOR v2')
+        """)
+        )
+    assert facilitator.get(url).status_code == 404
+    assert owner.get(ONBOARDING).status_code == 404
+
+
+def test_matriz_api_exige_politica_a_todas_las_rutas_de_estudio(identidad_app):
+    from pathlib import Path
+
+    import yaml
+
+    from crianzapp.domain.authorization.modelo import Permiso
+
+    web, _ = identidad_app
+    contrato = Path(__file__).resolve().parents[2] / "docs/arquitectura/openapi-s3-s4.yaml"
+    paths = yaml.safe_load(contrato.read_text())["paths"]
+    methods = {}
+    protected = {}
+    for rule in web.url_map.iter_rules():
+        if rule.rule.startswith("/api/v1/"):
+            route = rule.rule.removeprefix("/api/v1").replace("<participant_id>", "{participant_id}")
+            methods.setdefault(route, set()).update(rule.methods - {"HEAD", "OPTIONS"})
+            if rule.endpoint.startswith("authz."):
+                protected[rule.endpoint] = web.view_functions[rule.endpoint].permiso_estudio
+    assert methods == {name: {method.upper() for method in endpoints} for name, endpoints in paths.items()}
+    assert protected == {
+        "authz.participante": Permiso.PARTICIPANT_READ,
+        "authz.consultar": Permiso.ONBOARDING_READ,
+        "authz.actualizar": Permiso.ONBOARDING_WRITE,
+        "authz.sesiones": Permiso.PROGRAM_SESSIONS_READ,
+    }
+    visitor = web.test_client()
+    assert visitor.get(PARTICIPANTS + str(uuid4())).status_code == 401
+    assert visitor.get(SESSIONS).status_code == 401
+    assert visitor.get(ONBOARDING).status_code == 401
+    assert put(visitor, payload()).status_code == 401
+
+
+def test_permisos_columna_y_funciones_de_enlace(identidad_app):
+    web, _ = identidad_app
+    engine = base_de_datos(web).motor
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT current_user")).scalar_one() == "crianzapp_app"
+        for table, column in (
+            ("identity_account", "email"),
+            ("identity_session", "account_id"),
+            ("identity_token", "account_id"),
+            ("identity_throttle", "scope"),
+            ("study_onboarding", "participant_id"),
+        ):
+            assert not conn.execute(
+                text("SELECT has_column_privilege(:table, :column, 'UPDATE')"),
+                {"table": table, "column": column},
+            ).scalar_one()
+        functions = conn.execute(
+            text("""
+            SELECT p.proname, p.prosecdef, p.proconfig, (p.proowner = n.nspowner OR p.proowner = (
+                       SELECT datdba FROM pg_database WHERE datname = current_database()
+                   )) AS schema_owner,
+                   EXISTS (
+                     SELECT 1 FROM aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+                     WHERE acl.grantee = 0 AND acl.privilege_type = 'EXECUTE'
+                   ) AS public_execute
+            FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE n.nspname = 'public' AND p.proname IN ('study_own_participant', 'study_facilitator_consent')
+            ORDER BY p.proname
+        """)
+        ).all()
+        assert len(functions) == 2
+        assert all(
+            row.prosecdef
+            and row.proconfig == ["search_path=pg_catalog"]
+            and row.schema_owner
+            and not row.public_execute
+            for row in functions
+        )
+        assert conn.execute(text("SELECT study_own_participant(NULL)")).scalar_one() is None
+        assert conn.execute(text("SELECT study_facilitator_consent(NULL, NULL, true)")).scalar_one() is False
+
+
+def test_auditoria_identidad_por_accion_y_muestreo(identidad_app, monkeypatch):
+    from crianzapp.infrastructure.credenciales import Argon2id
+
+    from .test_identidad import AUTH, NEW_PASSWORD, PASSWORD, correo
+
+    web, admin = identidad_app
+    client, email, _, _ = registrar(web, admin)
+    original = Argon2id.verify
+
+    def solo_entrada_valida(self, encoded, password):
+        return original(self, encoded, password) if password == PASSWORD else False
+
+    with monkeypatch.context() as mocked:
+        mocked.setattr(Argon2id, "verify", solo_entrada_valida)
+        for _ in range(6):
+            assert login(client, email, NEW_PASSWORD).status_code == 401
+        editar(admin, "UPDATE identity_throttle SET blocked_until = clock_timestamp() - interval '1 second'")
+        assert login(client, email).status_code == 200
+    consentimiento(client, "service")
+    consentimiento(client, "service", False)
+    assert post(client, AUTH + "recovery", {"email": email}).status_code == 202
+    reset = correo(web, email, "recovery")
+    assert post(client, AUTH + "recovery/confirm", {"token": reset, "password": NEW_PASSWORD}).status_code == 204
+    assert login(client, email, NEW_PASSWORD).status_code == 200
+    assert post(client, AUTH + "password", {"current_password": NEW_PASSWORD, "password": PASSWORD}).status_code == 204
+    assert login(client, email).status_code == 200
+    assert post(client, AUTH + "logout").status_code == 204
+    with admin.connect() as conn:
+        events = conn.execute(
+            text("""
+            SELECT action, count(*), bool_and(actor_id IS NULL) AS actor_anonimo
+            FROM audit_event GROUP BY action
+        """)
+        ).all()
+    actions = {row.action: row.count for row in events}
+    assert actions == {
+        "verify": 1,
+        "login": 3,
+        "login_failed": 1,
+        "login_limit": 1,
+        "consent_accept": 1,
+        "consent_withdraw": 1,
+        "recovery": 1,
+        "reset": 1,
+        "credential_change": 1,
+        "session_revocation": 2,
+        "logout": 1,
+    }
+    assert all(row.actor_anonimo == (row.action in {"login_failed", "login_limit"}) for row in events)
+
+
+@pytest.mark.parametrize("environment", ["staging", "produccion"])
+def test_entornos_reales_mantienen_cerrados_borradores_y_estudio(estudio, variables, environment):
+    from crianzapp import create_app
+    from crianzapp.config import cargar_configuracion
+
+    from .test_identidad import AUTH, PASSWORD
+
+    _, _, _, subjects = estudio
+    _, email, _, participant, _, _ = subjects[0]
+    deployed = create_app(
+        cargar_configuracion(
+            {
+                **variables,
+                "CRIANZAPP_ENTORNO": environment,
+                "CRIANZAPP_HOSTS_PERMITIDOS": "localhost",
+            }
+        )
+    )
+    origin = "https://localhost"
+    visitor = deployed.test_client()
+    try:
+        seed = visitor.get(AUTH + "csrf", base_url=origin)
+        headers = {"X-CSRFToken": seed.json["csrf_token"], "Referer": origin + "/ingresar"}
+        assert (
+            visitor.post(AUTH + "register?synthetic=true", base_url=origin, headers=headers, json={}).status_code == 503
+        )
+        assert (
+            visitor.post(AUTH + "recovery", base_url=origin, headers=headers, json={"email": email}).status_code == 503
+        )
+        assert (
+            visitor.post(
+                AUTH + "login",
+                base_url=origin,
+                headers=headers,
+                json={"email": email, "password": PASSWORD},
+            ).status_code
+            == 200
+        )
+        assert visitor.get(ME + "/consents", base_url=origin).json == {"choices": []}
+        assert visitor.get(PARTICIPANTS + str(participant) + "?synthetic=true", base_url=origin).status_code == 404
+    finally:
+        base_de_datos(deployed).motor.dispose()

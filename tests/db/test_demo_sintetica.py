@@ -11,7 +11,7 @@ from werkzeug.serving import make_server
 
 from crianzapp.infrastructure.db.identidad import IdentidadPostgres
 
-from .test_identidad import AUTH, ME, PASSWORD, correo
+from .test_identidad import AUTH, ME, NEW_PASSWORD, PASSWORD, correo
 
 
 @pytest.mark.e2e
@@ -56,12 +56,27 @@ def test_demo_sintetica_navegador(identidad_app):
                     {"path": path, "values": values},
                 )
 
+            def token_desde_fragmento(token):
+                return page.evaluate(
+                    """async token => {
+                        const helper = await import('/static/js/identidad.js');
+                        history.replaceState(null, '', '#token=' + token);
+                        const value = helper.tomarTokenDeEnlace();
+                        if (location.hash || localStorage.length || sessionStorage.length) {
+                            throw new Error('El token debe quedar solo en memoria');
+                        }
+                        return value;
+                    }""",
+                    token,
+                )
+
             assert api(ME)["status"] == 401
             assert (
                 api(AUTH + "register", {"email": email, "password": PASSWORD, "invitation": invitation})["status"]
                 == 202
             )
-            assert api(AUTH + "verify", {"token": correo(app, email, "verify")})["status"] == 204
+            verification = token_desde_fragmento(correo(app, email, "verify"))
+            assert api(AUTH + "verify", {"token": verification})["status"] == 204
             assert api(AUTH + "login", {"email": email, "password": PASSWORD})["status"] == 200
             session = next(cookie for cookie in page.context.cookies() if cookie["name"] == "crianzapp")
             assert session["httpOnly"] and session["sameSite"] == "Lax"
@@ -75,6 +90,11 @@ def test_demo_sintetica_navegador(identidad_app):
             assert api(ME)["status"] == 200 and api(ME)["cache"] == "no-store"
             assert api(AUTH + "logout", {})["status"] == 204
             assert api(ME)["status"] == 401
+            assert api(AUTH + "recovery", {"email": email})["status"] == 202
+            reset = token_desde_fragmento(correo(app, email, "recovery"))
+            assert api(AUTH + "recovery/confirm", {"token": reset, "password": NEW_PASSWORD})["status"] == 204
+            assert api(AUTH + "login", {"email": email, "password": NEW_PASSWORD})["status"] == 200
+            assert api(AUTH + "logout", {})["status"] == 204
             browser.close()
     finally:
         server.shutdown()

@@ -241,13 +241,21 @@ components:
     Purpose: {type: string, enum: [service, research, contact, whatsapp]}
     Choice:
       type: object
-      required: [purpose, version, text_ref, draft, accepted]
+      required:
+        [purpose, version, text_ref, draft, accepted, content, content_sha256, language,
+         published_at, evidence_legacy, prior_acceptance_version]
       properties:
         purpose: {$ref: '#/components/schemas/Purpose'}
         version: {type: string}
         text_ref: {type: string}
         draft: {type: boolean}
         accepted: {type: boolean}
+        content: {type: string, description: Texto exacto asociado a la versión}
+        content_sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+        language: {type: string}
+        published_at: {type: [string, 'null'], format: date-time}
+        evidence_legacy: {type: boolean}
+        prior_acceptance_version: {type: [string, 'null']}
     Onboarding:
       type: object
       additionalProperties: false
@@ -339,5 +347,7 @@ components:
             required: [purpose, version, accepted]
             properties:
               purpose: {$ref: '#/components/schemas/Purpose'}
-              version: {type: string}
+              version:
+                type: string
+                description: Versión vigente para aceptar. Para retirar se permite la vigente o la última aceptación.
               accepted: {type: boolean}

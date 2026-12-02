@@ -48,3 +48,29 @@ operación, con actor de aplicación vacío y rol técnico `db_maintenance`.
 
 T-AUTHZ y T-PRIV prueban la correlación, el rollback ante fallo de escritura,
 la persistencia del evento denegado y la revocación concurrente.
+
+## Revocación y punto de decisión
+
+Las transacciones del estudio adquieren primero el bloqueo de la cuenta
+del actor, después el de su sesión y luego el bloqueo compartido del
+catálogo. Mantenimiento de grants conserva el orden cuenta y sesión, y
+publicar una versión usa el bloqueo exclusivo del catálogo desde antes
+de cambiar filas. El caso de uso consulta vigencia y asignación dentro
+de esa misma transacción. Para el cuidador, el bloqueo de su cuenta
+serializa las escrituras con la retirada de consentimiento. El facilitador
+solo realiza lecturas. El punto de decisión de consentimiento de un
+tercero es el snapshot de la sentencia que consulta
+`study_facilitator_consent`. Si una retirada confirma después de ese
+snapshot, la lectura ya autorizada puede terminar. Las nuevas decisiones
+posteriores al commit de retirada se deniegan. Un grant que expire
+después de la decisión puede dejar terminar la lectura en curso.
+
+Los eventos de ráfaga guardan la primera ocurrencia por clave y minuto.
+Los contadores temporales retienen un recuento acotado mientras dura esa
+ventana. Los éxitos sensibles, los cambios de estado y sus revocaciones
+se registran sin muestreo. La supresión reduce detalle sobre ráfagas y no
+sirve para reconstruir cada solicitud. Los comandos actuales registran
+el rol técnico compartido. Cuando haya identidades de mantenimiento
+individuales, incorporar un identificador opaco entregado por el
+proveedor autenticado, con la operación, rol autorizado y UUID de
+correlación. La CLI no recibe una identidad afirmada libremente.

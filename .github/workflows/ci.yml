@@ -180,6 +180,15 @@ jobs:
           app() { como crianzapp_app CRIANZAPP_DB_APP_PASSWORD "$1"; }
           migraciones() { como crianzapp_migraciones CRIANZAPP_DB_MIGRACIONES_PASSWORD "$1"; }
           test "$(app 'SELECT count(*) FROM alembic_version')" = 1
+          test "$(app "SELECT has_database_privilege(current_database(), 'TEMPORARY')")" = f
+          test "$(app "SELECT has_schema_privilege('public', 'CREATE')")" = f
+          test "$(app "SELECT has_table_privilege('audit_event', 'INSERT')")" = t
+          test "$(app "SELECT has_table_privilege('audit_event', 'SELECT,UPDATE,DELETE,TRUNCATE')")" = f
+          test "$(app "SELECT has_table_privilege('consent_record', 'UPDATE,DELETE,TRUNCATE')")" = f
+          test "$(app "SELECT has_table_privilege('role_grant', 'INSERT,UPDATE,DELETE')")" = f
+          test "$(app "SELECT has_table_privilege('identity_study_link', 'SELECT')")" = f
+          test "$(app "SELECT has_column_privilege('study_onboarding', 'participant_id', 'UPDATE')")" = f
+          test "$(app "SELECT pg_get_userbyid(proowner) FROM pg_proc WHERE oid = 'study_own_participant(uuid)'::regprocedure")" = crianzapp_migraciones
           if app "UPDATE alembic_version SET version_num = version_num"; then echo "La app pudo cambiar alembic_version"; exit 1; fi
           if app "DELETE FROM alembic_version"; then echo "La app pudo borrar alembic_version"; exit 1; fi
           if app "CREATE TABLE intrusa (x int)"; then echo "La app pudo crear una tabla"; exit 1; fi

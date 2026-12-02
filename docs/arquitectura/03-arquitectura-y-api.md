@@ -88,7 +88,8 @@ src/crianzapp/
     knowledge/ llm/ web/      índice, Groq y Tavily (M1; no se cargan al crear la app) ✅
   sinteticos/                 generador de datos sintéticos ✅
   templates/ static/          layout, componentes, errores, CSS y fuentes (Mariana) ✅
-migrations/                   0001 línea base · 0002 identidad e historial · 0003 alcance y auditoría
+migrations/                   0001 línea base · 0002 identidad · 0002a evidencia de consentimiento
+                              0003 estudio · 0004 integra las revisiones existentes y ajusta permisos
 compose.yaml, Dockerfile      PostgreSQL 16, migraciones y app con Gunicorn ✅
 docker/postgres/initdb/       roles separados: migraciones (dueño del esquema) y app (permisos tabla por tabla) ✅
 ```

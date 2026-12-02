@@ -1,6 +1,6 @@
 # Diccionario de datos S3–S4
 
-Cubre Alembic 0002 y 0003. La titularidad funcional corresponde a Julián para
+Cubre Alembic 0002, 0002a, 0003 y 0004. La titularidad funcional corresponde a Julián para
 identidad, consentimientos, autorización y auditoría, y a Mariana para
 caracterización, catálogo y semilla. «App» significa `crianzapp_app`.
 La clasificación aplica también en pruebas. Los datos seudonimizados siguen
@@ -18,6 +18,7 @@ siendo potencialmente personales. Toda retención institucional está pendiente.
 | identity_session · created_at, last_used, expires_at | timestamptz | Expiración por inactividad y absoluta | Metadatos de uso técnico | App SELECT/INSERT/DELETE; UPDATE solo último uso | Hasta revocación o vencimiento · ADR-009 (propuesta) |
 | identity_throttle · scope, attempts, blocked_until, expires_at | char(64), integer, timestamptz | Límites de solicitudes y auditoría | Seudónimo de seguridad | PK derivada, contador positivo, app SELECT/INSERT/UPDATE/DELETE | Ventana y purga · RF-01/RF-21 |
 | consent_version · purpose, version, text_ref, draft, current_version | text, boolean | Identificar evidencia y texto informado | Configuración | PK compuesta, una vigente por finalidad, app SELECT | Pendiente · RF-03/RC-03 |
+| consent_version · content, content_sha256, language, published_at, evidence_legacy | text, timestamptz, boolean | Evidencia exacta de texto por versión y marca de catálogo anterior | Configuración y evidencia | Inmutables tras publicación, app SELECT, nuevas versiones con texto UTF-8 de hasta 64 KiB | Pendiente · RF-03/RC-03 |
 | consent_record · id, position, account_id, actor_id | UUID, bigint | Titular, actor y orden de evidencia | Personal | PK/orden único, FK cuentas, titular igual al actor, app SELECT/INSERT | Pendiente · RF-03/RC-03 |
 | consent_record · purpose, version, accepted, channel, occurred_at | text, boolean, timestamptz | Evidencia de aceptar o retirar por finalidad | Preferencias privadas | FK catálogo, canal cerrado, app SELECT/INSERT | Pendiente · RF-03/RC-03 |
 | role_grant · id, account_id, role, study_id, cohort_id, participant_id | UUID, text | Conceder solo alcance y rol emitidos | Metadato de acceso seudónimo | PK/FK, alcance compuesto cuando hay participante, app SELECT | Pendiente · RF-02 |

@@ -3,7 +3,7 @@
 El control de S4 reconoce una cuenta, un grant vigente y el recurso resuelto
 por persistencia. Los UUID de estudio y cohorte son referencias de integración.
 Mariana define `Cohort` y las sesiones del programa y coordina con Julián la
-migración siguiente a 0003 para vincular esas referencias. La migración 0003
+migración siguiente a la cabeza 0004 para vincular esas referencias. La migración 0003
 solo incorpora participantes, vínculo, grants, respuestas y auditoría.
 
 Para conectar un catálogo, inyectar `CatalogoPrograma` en `create_app`.
@@ -17,11 +17,14 @@ servidor y aplica consentimiento del titular.
 
 Para caracterización, `cargar_esquema(path)` lee un YAML del repositorio y
 devuelve un `Esquema` que se inyecta en `create_app`. La estructura es
-`version`, `draft` y `fields`, con claves de SUP-05 y listas de códigos
-de opción. Mantener códigos estables para persistencia y presentar etiquetas
+`version`, `draft`, `fields` y `required`, con claves de SUP-05 y listas de códigos
+de opción. En esquemas nuevos, incluir explícitamente `required`, que puede
+estar vacío. Su omisión conserva el comportamiento de los esquemas de
+prueba anteriores, con todos sus campos obligatorios. Mantener códigos estables para persistencia y presentar etiquetas
 humanas en la interfaz. `PUT /api/v1/me/onboarding` recibe
-`{"version": "...", "answers": {"campo": "codigo"}}`. Todos los campos del
-esquema vigente se envían juntos. `GET` devuelve `{"onboarding": null}`
+`{"version": "...", "answers": {"campo": "codigo"}}`. El formulario envía los campos obligatorios y los opcionales que la persona
+decida contestar. La carga reemplaza la instantánea previa y preserva
+los límites de 8 KiB por solicitud y 4 KiB de respuestas en PostgreSQL. `GET` devuelve `{"onboarding": null}`
 o una instantánea con `version` y `answers`. El frontend decide el recorrido
 multipaso y envía la instantánea final; el backend obtiene participante y
 cohorte desde el enlace y el grant. Las solicitudes mutativas requieren CSRF.
