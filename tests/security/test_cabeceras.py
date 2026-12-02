@@ -104,7 +104,7 @@ def test_produccion_sin_proxy_confiable_ignora_x_forwarded_proto(produccion):
 
 
 def test_produccion_detras_de_un_proxy_confiable():
-    app = crear("produccion", CRIANZAPP_PROXIES_CONFIABLES="1")
+    app = crear("produccion", CRIANZAPP_PROXIES_CONFIABLES="1", CRIANZAPP_PROXIES_REDES="127.0.0.0/8")
     respuesta = app.test_client().get("/_prueba/esquema", base_url=HTTP, headers={"X-Forwarded-Proto": "https"})
 
     assert respuesta.status_code == 200  # sin bucle de redirección

@@ -32,24 +32,35 @@ markers = [
 ]
 
 [tool.mypy]
-# ADR-007: mypy en las capas internas. Estricto en domain/ y en los módulos de S2.
-# application/assistant (M1) todavía tiene errores de tipos: se agrega aquí
-# cuando su dueña los resuelva (ver el PR de CI de S2).
+# ADR-007: mypy en las capas internas. Estricto en domain/, en application/ y en
+# los módulos de S2. Lo que se agregue en S3 y S4 bajo application/ (identity,
+# privacy, audit…) queda revisado solo, sin tocar esta lista.
 python_version = "3.12"
 mypy_path = "src"
 files = [
     "src/crianzapp/domain",
+    "src/crianzapp/application",
     "src/crianzapp/config.py",
     "src/crianzapp/aplicacion.py",
     "src/crianzapp/infrastructure/db",
     "src/crianzapp/presentation/salud.py",
     "src/crianzapp/presentation/seguridad.py",
 ]
+# Única exclusión temporal: el asistente (M1, de Mariana) tiene errores de tipos
+# pendientes de revisión. Se quita en cuanto estén resueltos.
+exclude = ["^src/crianzapp/application/assistant/"]
 strict = true
 
 [[tool.mypy.overrides]]
-# Se analizan al importarse, pero sus errores no se reportan todavía (ver arriba).
-module = ["crianzapp.presentation", "crianzapp.presentation.publico", "crianzapp.application.*"]
+# Si un módulo revisado importa el asistente o la capa de presentación (código de
+# Mariana, aún sin anotaciones completas), se analiza pero sus errores no se
+# reportan aquí. Solo esos módulos: nada más queda silenciado.
+module = [
+    "crianzapp.application.assistant",
+    "crianzapp.application.assistant.*",
+    "crianzapp.presentation",
+    "crianzapp.presentation.publico",
+]
 follow_imports = "silent"
 
 [[tool.mypy.overrides]]

@@ -18,6 +18,7 @@ def crear(entorno: str = "desarrollo", **extra: str):
         "CRIANZAPP_ENTORNO": entorno,
         "SECRET_KEY": secrets.token_hex(32),
         "DATABASE_URL": BASE_SINTETICA.format(base),
+        "CRIANZAPP_HOSTS_PERMITIDOS": "crianzapp.example,localhost",
         **extra,
     }
     app = create_app(cargar_configuracion(variables))
