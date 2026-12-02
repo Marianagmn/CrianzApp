@@ -1,0 +1,278 @@
+{
+ "version": 1,
+ "fuente": "Comentarios sintéticos de micro-feedback redactados por el equipo; 'prueba' apartado antes de ajustar el léxico.",
+ "desarrollo": [
+  {
+   "id": "DEV-001",
+   "texto": "Me ayudó mucho, gracias",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "DEV-002",
+   "texto": "Muy útil lo del agua y los refrigerios",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "DEV-003",
+   "texto": "Me encantó el ejemplo del juego",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "DEV-004",
+   "texto": "Claro y fácil de aplicar",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "DEV-005",
+   "texto": "Lo probé y funcionó con mi hija",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "DEV-006",
+   "texto": "Excelente, me sentí comprendida",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "DEV-007",
+   "texto": "Buenísimo, lo voy a practicar",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "DEV-008",
+   "texto": "Me gustó mucho el video",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "DEV-009",
+   "texto": "Por fin entendí por qué hace pataletas",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "DEV-010",
+   "texto": "Muy bonito y práctico",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "DEV-011",
+   "texto": "No me sirvió para nada",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "DEV-012",
+   "texto": "Muy largo y confuso",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "DEV-013",
+   "texto": "No entendí la infografía",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "DEV-014",
+   "texto": "Me pareció aburrido",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "DEV-015",
+   "texto": "Difícil de aplicar con dos niños",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "DEV-016",
+   "texto": "No funcionó, mi hijo siguió igual",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "DEV-017",
+   "texto": "Demasiado texto",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "DEV-018",
+   "texto": "Me hizo sentir culpable",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "DEV-019",
+   "texto": "No me gustó el tono",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "DEV-020",
+   "texto": "Pésimo, no carga el video",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "DEV-021",
+   "texto": "Lo leí en la noche",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "DEV-022",
+   "texto": "Es el segundo módulo que hago",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "DEV-023",
+   "texto": "Lo voy a revisar con mi esposo",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "DEV-024",
+   "texto": "Tengo una pregunta sobre la rutina",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "DEV-025",
+   "texto": "Lo vi en el celular",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "DEV-026",
+   "texto": "Ok",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "DEV-027",
+   "texto": "Normal",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "DEV-028",
+   "texto": "Lo terminé ayer",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "DEV-029",
+   "texto": "No sé todavía si me sirve",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "DEV-030",
+   "texto": "Más o menos",
+   "sentimiento": "neutral"
+  }
+ ],
+ "prueba": [
+  {
+   "id": "PRU-001",
+   "texto": "Gracias, me sirvió muchísimo",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "PRU-002",
+   "texto": "Me pareció muy claro",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "PRU-003",
+   "texto": "Útil para la hora de dormir",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "PRU-004",
+   "texto": "Me gustó que fuera corto",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "PRU-005",
+   "texto": "Aprendí algo nuevo hoy",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "PRU-006",
+   "texto": "Me dio tranquilidad leerlo",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "PRU-007",
+   "texto": "Lo recomendaría",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "PRU-008",
+   "texto": "Muy bueno",
+   "sentimiento": "positivo"
+  },
+  {
+   "id": "PRU-009",
+   "texto": "No me gustó",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "PRU-010",
+   "texto": "Confuso y largo",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "PRU-011",
+   "texto": "No sirve para niños tan pequeños",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "PRU-012",
+   "texto": "Me frustró no poder aplicarlo",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "PRU-013",
+   "texto": "Aburrido",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "PRU-014",
+   "texto": "No está bien explicado",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "PRU-015",
+   "texto": "Malo, muy teórico",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "PRU-016",
+   "texto": "No me ayudó",
+   "sentimiento": "negativo"
+  },
+  {
+   "id": "PRU-017",
+   "texto": "Lo hice desde el computador",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "PRU-018",
+   "texto": "Leído",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "PRU-019",
+   "texto": "Lo comparto con la abuela",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "PRU-020",
+   "texto": "Tengo dudas sobre la parte de agua",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "PRU-021",
+   "texto": "Es mi primer módulo",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "PRU-022",
+   "texto": "Regular",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "PRU-023",
+   "texto": "Nada más",
+   "sentimiento": "neutral"
+  },
+  {
+   "id": "PRU-024",
+   "texto": "Lo terminé",
+   "sentimiento": "neutral"
+  }
+ ]
+}

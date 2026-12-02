@@ -50,6 +50,7 @@ def registrar(app: Flask, fuente: FuenteTablero, hasta: date | None = None, sint
                 calor=graficas.calor(metricas.mapa_de_calor(datos, corte)),
                 motor=(motor := metricas.motor_ia(datos)),
                 principios=graficas.barras(motor.por_principio),
+                sentimiento=graficas.barras(metricas.distribucion_sentimiento(datos)),
                 k=metricas.K_MINIMO,
             )
         )

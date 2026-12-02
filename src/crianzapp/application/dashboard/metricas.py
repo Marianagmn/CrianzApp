@@ -51,6 +51,7 @@ class DatosCohorte:
     asistencias: Mapping[str, int] = field(default_factory=dict)  # participante -> sesiones asistidas
     modulos_en_ruta: int = 0
     turnos: tuple[TurnoIA, ...] = ()
+    sentimientos: tuple[str, ...] = ()  # etiquetas del micro-feedback (RC-21.5), nunca el texto
 
 
 class FuenteTablero(Protocol):
@@ -243,3 +244,14 @@ def motor_ia(datos: DatosCohorte, k: int = K_MINIMO) -> MotorIA:
         escalamiento_pct=round(100 * escalados / len(validos), 1),
         autonomia_pct=round(100 * autonomos / len(validos), 1),
     )
+
+
+SENTIMIENTOS = (("positivo", "Positivo"), ("neutral", "Neutral"), ("negativo", "Negativo"))
+
+
+def distribucion_sentimiento(datos: DatosCohorte, k: int = K_MINIMO) -> list[Barra]:
+    """RC-21.5: comentarios por sentimiento, solo agregados; un grupo de 1 a k-1 se oculta."""
+    conteo = Counter(datos.sentimientos)
+    if len(datos.participantes) < k:
+        return [Barra(nombre, None) for _, nombre in SENTIMIENTOS]
+    return [Barra(nombre, suprimir(conteo[clave], k)) for clave, nombre in SENTIMIENTOS]

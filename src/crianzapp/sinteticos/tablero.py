@@ -51,6 +51,18 @@ class TableroSintetico:
             asistencias=dict(asistencias),
             modulos_en_ruta=MODULOS_EN_RUTA,
             turnos=self._turnos(participantes, info.inicio, hasta),
+            sentimientos=self._sentimientos(eventos),
+        )
+
+    @staticmethod
+    def _sentimientos(eventos: tuple[Evento, ...]) -> tuple[str, ...]:
+        """Un comentario sintético en ~40 % de los módulos completados: 60 % positivo, 25 % neutral, 15 % negativo."""
+        azar = random.Random(len(eventos))  # noqa: S311  # nosec B311
+        completados = sum(e.tipo == "modulo_completado" for e in eventos)
+        return tuple(
+            azar.choices(["positivo", "neutral", "negativo"], (60, 25, 15))[0]
+            for _ in range(completados)
+            if azar.random() < 0.4
         )
 
     @staticmethod
