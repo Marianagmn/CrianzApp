@@ -1,9 +1,17 @@
 # Inventario de las responsabilidades de Julián, S5 a S16
 
-- **Corte:** 2026-12-02, sobre `integration/s4-s16-base` (main `bae359e` + pila de Mariana hasta `402a99d` + correcciones de integración). Ver [integración S4–S16](integracion-s4-s16.md).
+- **Corte:** 2026-12-02, sobre `main` `123398e` (#53 fusionado: pila de Mariana hasta `402a99d` + correcciones de integración). Ver [integración S4–S16](integracion-s4-s16.md).
+- **Línea base:** 880 pytest + 129 e2e = 1009 aprobadas, 0 fallidas, 16 omitidas (corpus, SUP-20), cobertura 90 %, cabeza de Alembic `0007`.
 - **Para qué:** saber, semana por semana, qué dejó Mariana, qué existe a medias y qué falta realmente, antes de implementar. **No es un plan aprobado**: las decisiones pendientes se toman con Mariana en cada PR.
 - **Regla común:** cada semana que termine sus controles retira su entrada de `PENDIENTES_DE_CONTROLES` en [`aplicacion.py`](../../src/crianzapp/aplicacion.py) en el mismo PR, con pruebas. Hasta entonces la pieza no arranca en staging ni en producción.
 - **Cabeza de Alembic hoy:** `0007`. Las migraciones nuevas parten de ahí, en orden de fusión; `tests/db/test_migraciones.py::PRIVILEGIOS_APP` obliga a declarar los permisos de cada tabla nueva.
+
+## Orden de ejecución propuesto
+
+0. **Inscripción de participantes** (transversal, primera prioridad): operación atómica, FK de cohorte (0008), retiro y comando sintético. Propuesta y decisiones D1–D8 en [inscripción de participantes](../seguridad/inscripcion-participantes.md). Desbloquea la caracterización y el catálogo fuera de las pruebas, y es requisito de S7–S10.
+1. S5 → S16 en el orden del plan, salvo que una decisión de §0 obligue a adelantar algo (p. ej. D3 antes de S8).
+
+**Asistente real:** no se habilita en ningún entorno compartido hasta que estén **a la vez** los controles de S6, el escalamiento de S9 (`EmisorSenales` con `SafetySignal` y cola atendida) y las aprobaciones correspondientes (ADR-010, protocolo SUP-18, corpus SUP-20 y claves rotadas). Retirar `asistente` de `PENDIENTES_DE_CONTROLES` exige las tres cosas.
 
 Leyenda de las columnas: **Hay** = lo que Mariana dejó funcionando; **A medias** = existe pero no está conectado o no es seguro; **Falta** = trabajo real de Julián.
 
@@ -155,8 +163,9 @@ Leyenda de las columnas: **Hay** = lo que Mariana dejó funcionando; **A medias*
 
 | Pendiente | Por qué importa | Propuesta |
 |---|---|---|
-| **Inscripción** (participante + `identity_study_link` + grant `caregiver`) | Sin ella `/api/v1/me/onboarding` y `/program/sessions` dan 404 a toda cuenta: la caracterización y el catálogo solo funcionan en pruebas, que insertan con el rol administrador. El servidor de demo tampoco inscribe. | Comando de operador auditado (solo sintético hasta SUP-05/SUP-17) y, después, flujo del facilitador. Coordinar con Mariana. |
-| **FK `study_participant.cohort_id → program_cohort`** | Hoy la cohorte es un UUID sin integridad referencial. | FK compuesta `(study_id, cohort_id) → program_cohort(study_id, id)` con `NOT VALID` + `VALIDATE`, cuando exista la inscripción; ajustar las pruebas de 0003 que usan UUID sin catálogo. Decisión conjunta. |
+| **Inscripción** (participante + `identity_study_link` + grant `caregiver`) — **prioridad 0** | Sin ella `/api/v1/me/onboarding` y `/program/sessions` dan 404 a toda cuenta: la caracterización y el catálogo solo funcionan en pruebas, que insertan con el rol administrador. El servidor de demo tampoco inscribe. | [Propuesta](../seguridad/inscripcion-participantes.md): operación atómica con el rol dueño, auditoría, revocación de sesiones, retiro y comando solo sintético. Decisiones D1–D8 con Mariana. |
+| **FK `study_participant.cohort_id → program_cohort`** | Hoy la cohorte es un UUID sin integridad referencial. | FK compuesta `(cohort_id, study_id) → program_cohort (id, study_id)` en 0008, `NOT VALID` + `VALIDATE`, junto con la inscripción (D5); ajustar `aprovisionar` en las pruebas. |
+| **Asignación del facilitador** | El CHECK de `role_grant` exige `participant_id` para `facilitator`: la asignación es por participante, pero el tablero agrega por cohorte. | Decidir D3 antes de S8. |
 | **Revalidación transaccional del consentimiento** | Biblioteca (y lo nuevo) comprueba el consentimiento antes y escribe después. | Mismo patrón que S4: comprobar dentro de la transacción de escritura. |
 | **Custodia criptográfica, rol lector y retención** | Pendiente desde S4 (`identity_study_link`, `audit_event`). | Decidir antes de S10 (export) y S14 (backup). |
 | **ADR-010 y ADR-011** | Siguen como **Propuesta** y esperan tu aceptación. | Aceptar o comentar en los PR de S6 y S11. |
