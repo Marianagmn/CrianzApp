@@ -186,6 +186,44 @@ paths:
         '404': {description: Sesión o participante fuera del alcance}
         '409': {description: Corte de publicación cerrado}
         default: {$ref: '#/components/responses/Error'}
+  /simulador/{id_}/turnos:
+    post:
+      operationId: avanzarPractica
+      description: Turno guionizado de una práctica asociada a la sesión web y a la versión del guion.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string}}
+        - {name: X-Practice-ID, in: header, required: true, schema: {type: string, format: uuid}}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [respuesta]
+              properties:
+                respuesta: {type: string, minLength: 1, maxLength: 500}
+      responses:
+        '200': {description: Turno actual o repetición idempotente del resultado}
+        '404': {description: Práctica ajena, vencida o inexistente}
+        '409': {description: Práctica terminada o clave reutilizada con otro cuerpo}
+        '429': {description: Límite de peticiones alcanzado}
+        default: {$ref: '#/components/responses/Error'}
+  /simulador/{id_}/pista:
+    post:
+      operationId: pedirPista
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string}}
+        - {name: X-Practice-ID, in: header, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Pista del guion}
+        '404': {description: Práctica ajena, vencida o terminada}
+        default: {$ref: '#/components/responses/Error'}
   /instrumentos/{codigo}/respuestas:
     post:
       operationId: guardarInstrumento

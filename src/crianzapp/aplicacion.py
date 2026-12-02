@@ -206,11 +206,15 @@ def create_app(
 
     registrar_asistente(app, chat, consentimiento, CuotasPostgres(base.motor), sesion_vigente)
     if simulador:  # fase 4, detrás de bandera (ADR-008, ADR-011)
+        from crianzapp.infrastructure.db.practicas import PracticasPostgres
         from crianzapp.infrastructure.simulador import cargar as cargar_escenarios
         from crianzapp.presentation.simulador import registrar as registrar_simulador
 
-        _version, borrador, escenarios = cargar_escenarios()
-        registrar_simulador(app, escenarios, consentimiento, borrador)
+        version, borrador, escenarios = cargar_escenarios()
+        practicas = PracticasPostgres(base.motor, version, synthetic, configuracion.secret_key, senales)
+        registrar_simulador(
+            app, escenarios, consentimiento, borrador, practicas, cuentas, configuracion.secret_key.encode()
+        )
     if muro is not None:  # fase 4, detrás de bandera (ADR-008)
         registrar_muro(app, muro, consentimiento)
     if booster is not None:
@@ -238,7 +242,7 @@ PENDIENTES_DE_CONTROLES: Final = {
         "corpus (SUP-20), ADR-010, protocolo (SUP-18) y claves rotadas"
     ),
     "tablero": "la validación del corte agregado, la autorización del piloto y el aval institucional",
-    "simulador": "S11: red-team, límite de memoria y atomicidad del estado por sesión",
+    "simulador": "la revisión de los escenarios y del ADR-011 (SUP-12) antes del piloto",
     "muro": "S13: API, moderación, reportes y rate limit",
     "booster": "S13: enlaces HMAC con expiración, opt-in por canal y token fuera de los logs",
     "vision": "S6: lista blanca de salida, timeouts y presupuesto para el proveedor de visión",

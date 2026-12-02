@@ -42,33 +42,36 @@ class SenalesPostgres:
         self.synthetic = synthetic
 
     def emitir(self, account: UUID, categoria: str, origen: str) -> bool:
-        if origen not in {"chat", "simulador"} or categoria not in CATEGORIAS_RIESGO:
-            raise ValueError("Categoría u origen fuera del protocolo")
         try:
             with self.motor.begin() as conn:
-                if not _cuenta(conn, account):
-                    return False
-                bloquear_catalogo(conn)
-                if not any(
-                    e.purpose is Finalidad.SERVICE and e.accepted and (self.synthetic or not e.draft)
-                    for e in elecciones(conn, account, self.synthetic)
-                ):
-                    return False
-                fila = conn.execute(
-                    text("""
-                        SELECT id, study_id, cohort_id FROM study_participant
-                        WHERE id = study_own_participant(:cuenta) AND active
-                    """),
-                    {"cuenta": account},
-                ).one_or_none()
-                if fila is None:
-                    return False
-                self._crear(conn, fila.id, fila.study_id, fila.cohort_id, categoria, origen, account)
-                return True
+                return self.emitir_en(conn, account, categoria, origen)
         except SQLAlchemyError as error:
             # El registro no lleva ni la pregunta ni errores detallados del driver.
             LOGGER.error("signal_write_failed error=%s", type(error).__name__)
             raise SenalNoDisponible from None
+
+    def emitir_en(self, conn: Connection, account: UUID, categoria: str, origen: str) -> bool:
+        if origen not in {"chat", "simulador"} or categoria not in CATEGORIAS_RIESGO:
+            raise ValueError("Categoría u origen fuera del protocolo")
+        if not _cuenta(conn, account):
+            return False
+        bloquear_catalogo(conn)
+        if not any(
+            e.purpose is Finalidad.SERVICE and e.accepted and (self.synthetic or not e.draft)
+            for e in elecciones(conn, account, self.synthetic)
+        ):
+            return False
+        fila = conn.execute(
+            text("""
+                SELECT id, study_id, cohort_id FROM study_participant
+                WHERE id = study_own_participant(:cuenta) AND active
+            """),
+            {"cuenta": account},
+        ).one_or_none()
+        if fila is None:
+            return False
+        self._crear(conn, fila.id, fila.study_id, fila.cohort_id, categoria, origen, account)
+        return True
 
     def evaluar_estres(self, conn: Connection, participante: UUID, estudio: UUID, cohorte: UUID) -> None:
         niveles = (
