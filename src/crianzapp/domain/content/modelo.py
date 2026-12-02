@@ -43,6 +43,7 @@ class Formato(StrEnum):
 class Estado(StrEnum):
     BORRADOR = "borrador"
     EN_REVISION = "en_revision"
+    APROBADA = "aprobada"  # revisada por otra persona; la publica el publicador (RF-17)
     PUBLICADA = "publicada"
     RETIRADA = "retirada"
 

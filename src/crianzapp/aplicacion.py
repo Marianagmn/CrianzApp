@@ -11,7 +11,7 @@ from __future__ import annotations
 import mimetypes
 from enum import Enum
 from pathlib import Path
-from typing import Final, cast
+from typing import Any, Final, cast
 from uuid import UUID, uuid4
 
 import click
@@ -22,17 +22,21 @@ from crianzapp.application.assistant.puertos import AssistantPort
 from crianzapp.application.authorization.acceso import CatalogoPrograma, SeguridadEstudio
 from crianzapp.application.authorization.onboarding import Esquema
 from crianzapp.application.booster import RegistroClics, VerificadorEnlaces
+from crianzapp.application.content.alt_text import DescriptorImagenes
 from crianzapp.application.content.biblioteca import Biblioteca
+from crianzapp.application.content.editorial import Editorial
 from crianzapp.application.dashboard.metricas import FuenteTablero
 from crianzapp.application.identity.cuentas import Identidad
 from crianzapp.application.privacy.consentimiento import Consentimiento
 from crianzapp.config import Configuracion, ConfiguracionInvalida, Entorno, cargar_configuracion
+from crianzapp.infrastructure.archivos import AlmacenLocal
 from crianzapp.infrastructure.credenciales import Argon2id, CorreoSintetico
 from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
 from crianzapp.infrastructure.db.asistente import TurnosPostgres
 from crianzapp.infrastructure.db.auditoria import AuditoriaPostgres
 from crianzapp.infrastructure.db.consentimiento import ConsentimientosPostgres
 from crianzapp.infrastructure.db.contenido import ContenidoPostgres
+from crianzapp.infrastructure.db.editorial import EditorialPostgres, recurso_publico
 from crianzapp.infrastructure.db.estudio import EstudioPostgres, OperadorGrants
 from crianzapp.infrastructure.db.identidad import IdentidadPostgres
 from crianzapp.infrastructure.db.programa import CatalogoProgramaPostgres
@@ -42,6 +46,7 @@ from crianzapp.presentation.asistente import registrar as registrar_asistente
 from crianzapp.presentation.auth import registrar as registrar_identidad
 from crianzapp.presentation.authz import registrar as registrar_autorizacion
 from crianzapp.presentation.biblioteca import registrar as registrar_biblioteca
+from crianzapp.presentation.editorial import registrar as registrar_editorial
 from crianzapp.presentation.fase4 import FuenteMuro, registrar_booster, registrar_muro
 from crianzapp.presentation.salud import registrar as registrar_salud
 from crianzapp.presentation.seguridad import registrar as registrar_seguridad
@@ -77,6 +82,7 @@ def create_app(
     simulador: bool = False,
     muro: FuenteMuro | None = None,
     booster: tuple[VerificadorEnlaces, RegistroClics] | None = None,
+    vision: DescriptorImagenes | None = None,
 ) -> Flask:
     """Crea una aplicación nueva. Sin argumento, lee y valida las variables de entorno.
 
@@ -91,6 +97,7 @@ def create_app(
         simulador=simulador,
         muro=muro is not None,
         booster=booster is not None,
+        vision=vision is not None,
     )
 
     # El nombre del paquete hace que Flask use crianzapp/templates y crianzapp/static.
@@ -132,7 +139,13 @@ def create_app(
     estudio = SeguridadEstudio(EstudioPostgres(base.motor), esquema, synthetic=synthetic)
     registrar_autorizacion(app, estudio, OperadorGrants(base.motor), catalogo_programa)
     registrar_presentacion(app)  # capa de presentación (Mariana)
-    registrar_biblioteca(app, Biblioteca(ContenidoPostgres(base.motor)), consentimiento)
+    almacen = AlmacenLocal(configuracion.archivos_dir) if configuracion.archivos_dir else None
+
+    def recurso_de(recurso: UUID) -> tuple[Any, bool] | None:
+        return recurso_publico(base.motor, recurso)
+
+    registrar_biblioteca(app, Biblioteca(ContenidoPostgres(base.motor)), consentimiento, almacen, recurso_de)
+    registrar_editorial(app, Editorial(EditorialPostgres(base.motor), almacen, vision), almacen, recurso_de)
     # Sin asistente inyectado, el chat se muestra como no disponible (ADR-010): se habilita
     # cuando estén los controles de Julián (rate limit, cuota, redacción, lista blanca).
     chat = None
@@ -187,6 +200,7 @@ PENDIENTES_DE_CONTROLES: Final = {
     "simulador": "S11: red-team, límite de memoria y atomicidad del estado por sesión",
     "muro": "S13: API, moderación, reportes y rate limit",
     "booster": "S13: enlaces HMAC con expiración, opt-in por canal y token fuera de los logs",
+    "vision": "S6: lista blanca de salida, timeouts y presupuesto para el proveedor de visión",
 }
 
 

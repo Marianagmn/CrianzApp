@@ -3,10 +3,19 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from enum import StrEnum
 from typing import Protocol
 from uuid import UUID
 
 from crianzapp.domain.content.modelo import Modulo, Principio
+from crianzapp.domain.identity.modelo import SesionAutorizada
+
+
+class Completitud(StrEnum):
+    HECHA = "hecha"
+    SIN_SESION = "sin_sesion"
+    SIN_CONSENTIMIENTO = "sin_consentimiento"
+    NO_DISPONIBLE = "no_disponible"
 
 
 class ModuloNoDisponible(Exception):
@@ -21,6 +30,8 @@ class RepositorioContenido(Protocol):
     def completados(self, account: UUID) -> frozenset[UUID]: ...
 
     def marcar_completado(self, account: UUID, item: UUID, version: UUID) -> None: ...
+
+    def completar_vigente(self, session: SesionAutorizada, slug: str, synthetic: bool) -> Completitud: ...
 
 
 class Biblioteca:
@@ -41,6 +52,10 @@ class Biblioteca:
 
     def completados(self, account: UUID) -> frozenset[UUID]:
         return self.repositorio.completados(account)
+
+    def completar_vigente(self, session: SesionAutorizada, slug: str, synthetic: bool) -> Completitud:
+        """Sesión, consentimiento de servicio y versión publicada se revalidan al escribir."""
+        return self.repositorio.completar_vigente(session, slug, synthetic)
 
     def completar(self, account: UUID, slug: str) -> None:
         """Idempotente: marcar dos veces deja una sola marca (la de la versión que se leyó primero)."""
