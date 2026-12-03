@@ -120,6 +120,7 @@ class Demo:
         from sqlalchemy import text
 
         from crianzapp.application.authorization.inscripcion import OperacionRechazada
+        from crianzapp.sinteticos.sembrado import ESTUDIO_SINTETICO
 
         partes = shlex.split(linea)
         if not partes:
@@ -136,7 +137,7 @@ class Demo:
         try:
             match partes:
                 case ["inscribir", email, codigo]:
-                    r = s.inscribir(op, s.cuenta(email), cohorte(codigo), uuid4())
+                    r = s.inscribir(op, s.cuenta(email, op, ESTUDIO_SINTETICO, uuid4()), cohorte(codigo), uuid4())
                     return f"{'Inscrita' if r.creada else 'Ya estaba inscrita'}. Participante: {r.participant_id}"
                 case ["trasladar", participante, codigo]:
                     hecho = s.trasladar(op, UUID(participante), cohorte(codigo), uuid4())
@@ -145,7 +146,9 @@ class Demo:
                     return "Retirado." if s.retirar(op, UUID(participante), uuid4()) else "Ya estaba retirado."
                 case ["facilitador", email, codigo, *resto]:
                     participante = UUID(resto[0]) if resto else None
-                    grant = s.asignar_facilitador(op, s.cuenta(email), cohorte(codigo), participante, uuid4())
+                    grant = s.asignar_facilitador(
+                        op, s.cuenta(email, op, ESTUDIO_SINTETICO, uuid4()), cohorte(codigo), participante, uuid4()
+                    )
                     return f"Asignado (grant {grant})."
                 case ["ayuda"] | ["help"]:
                     return AYUDA

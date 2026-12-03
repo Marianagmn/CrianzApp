@@ -45,12 +45,14 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
     def servicio() -> OperadorPostgres:
         return OperadorPostgres(motor(VARIABLE_OPERADOR))
 
-    def cohorte(engine: Engine, codigo: str) -> UUID:
+    def cohorte(engine: Engine, codigo: str) -> tuple[UUID, UUID]:
         with engine.connect() as conn:
-            cohorte_id = conn.execute(text("SELECT id FROM program_cohort WHERE code = :c"), {"c": codigo}).scalar()
-        if cohorte_id is None:
+            fila = conn.execute(
+                text("SELECT id, study_id FROM program_cohort WHERE code = :c"), {"c": codigo}
+            ).one_or_none()
+        if fila is None:
             raise click.ClickException(f"No existe la cohorte {codigo}.")
-        return UUID(str(cohorte_id))
+        return UUID(str(fila.id)), UUID(str(fila.study_id))
 
     def ejecutar[T](accion: Callable[[], T]) -> T:
         try:
@@ -58,7 +60,9 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
         except OperacionRechazada as error:
             raise click.ClickException(f"Rechazado: {error.motivo.value}") from None
 
-    operador_opcion = click.option("--operador", required=True, help="Correo de la cuenta del operador.")
+    operador_opcion = click.option(
+        "--operador", required=True, type=click.UUID, help="Identificador de la cuenta del operador."
+    )
 
     @grupo.command("autorizar-operador")
     @click.argument("email")
@@ -81,11 +85,13 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
     @click.argument("email")
     @click.option("--cohorte", "codigo", required=True, help="Código de la cohorte (p. ej. C-01).")
     @operador_opcion
-    def inscribir(email: str, codigo: str, operador: str) -> None:
+    def inscribir(email: str, codigo: str, operador: UUID) -> None:
         """Inscribe una cuenta verificada en una cohorte (idempotente)."""
         s = servicio()
+        cohorte_id, estudio = cohorte(s.engine, codigo)
+        solicitud = uuid4()
         resultado = ejecutar(
-            lambda: s.inscribir(s.cuenta(operador), s.cuenta(email), cohorte(s.engine, codigo), uuid4())
+            lambda: s.inscribir(operador, s.cuenta(email, operador, estudio, solicitud), cohorte_id, solicitud)
         )
         estado = "inscrita" if resultado.creada else "ya estaba inscrita"
         click.echo(f"Cuenta {estado}. Participante: {resultado.participant_id}")
@@ -106,7 +112,7 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
         engine = motor(VARIABLE_MANTENIMIENTO)
         try:
             with engine.begin() as conn:
-                programar(conn, cohorte(engine, codigo_cohorte), cargar(codigo), etapa, desde, hasta)
+                programar(conn, cohorte(engine, codigo_cohorte)[0], cargar(codigo), etapa, desde, hasta)
         except ValueError as error:
             raise click.ClickException(str(error)) from None
         click.echo("Instrumento programado.")
@@ -114,31 +120,31 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
     @grupo.command("senales-inactividad")
     @click.option("--estudio", required=True, type=click.UUID)
     @operador_opcion
-    def senales_inactividad(estudio: UUID, operador: str) -> None:
+    def senales_inactividad(estudio: UUID, operador: UUID) -> None:
         """Crea señales de seguimiento sintéticas. Repetir la tarea conserva un registro por episodio."""
         if entorno() is not Entorno.PRUEBAS:
             raise click.ClickException("La tarea está habilitada en el entorno de pruebas.")
         s = servicio()
-        creadas = ejecutar(lambda: s.senales_inactividad(s.cuenta(operador), estudio, uuid4()))
+        creadas = ejecutar(lambda: s.senales_inactividad(operador, estudio, uuid4()))
         click.echo(f"Señales creadas: {creadas}.")
 
     @grupo.command("retirar")
     @click.argument("participante", type=click.UUID)
     @operador_opcion
-    def retirar(participante: UUID, operador: str) -> None:
+    def retirar(participante: UUID, operador: UUID) -> None:
         """Retira a un participante: desactiva, revoca accesos y sesiones; no borra respuestas."""
         s = servicio()
-        hecho = ejecutar(lambda: s.retirar(s.cuenta(operador), participante, uuid4()))
+        hecho = ejecutar(lambda: s.retirar(operador, participante, uuid4()))
         click.echo("Retirado." if hecho else "Ya estaba retirado.")
 
     @grupo.command("trasladar")
     @click.argument("participante", type=click.UUID)
     @click.option("--cohorte", "codigo", required=True)
     @operador_opcion
-    def trasladar(participante: UUID, codigo: str, operador: str) -> None:
+    def trasladar(participante: UUID, codigo: str, operador: UUID) -> None:
         """Traslada a otra cohorte del mismo estudio conservando el seudónimo."""
         s = servicio()
-        hecho = ejecutar(lambda: s.trasladar(s.cuenta(operador), participante, cohorte(s.engine, codigo), uuid4()))
+        hecho = ejecutar(lambda: s.trasladar(operador, participante, cohorte(s.engine, codigo)[0], uuid4()))
         click.echo("Trasladado." if hecho else "Ya estaba en esa cohorte.")
 
     @grupo.command("asignar-facilitador")
@@ -146,12 +152,14 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
     @click.option("--cohorte", "codigo", required=True)
     @click.option("--participante", type=click.UUID, default=None, help="Sin él: acceso agregado de la cohorte.")
     @operador_opcion
-    def asignar(email: str, codigo: str, participante: UUID | None, operador: str) -> None:
+    def asignar(email: str, codigo: str, participante: UUID | None, operador: UUID) -> None:
         """Asigna un facilitador a una cohorte o, con --participante, a una persona (D3)."""
         s = servicio()
+        cohorte_id, estudio = cohorte(s.engine, codigo)
+        solicitud = uuid4()
         grant = ejecutar(
             lambda: s.asignar_facilitador(
-                s.cuenta(operador), s.cuenta(email), cohorte(s.engine, codigo), participante, uuid4()
+                operador, s.cuenta(email, operador, estudio, solicitud), cohorte_id, participante, solicitud
             )
         )
         click.echo(f"Asignado (grant {grant}).")
@@ -159,8 +167,8 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
     @grupo.command("revocar-grant")
     @click.argument("grant", type=click.UUID)
     @operador_opcion
-    def revocar(grant: UUID, operador: str) -> None:
+    def revocar(grant: UUID, operador: UUID) -> None:
         """Revoca un grant de facilitador o investigación y cierra las sesiones de esa cuenta."""
         s = servicio()
-        hecho = ejecutar(lambda: s.revocar_grant(s.cuenta(operador), grant, uuid4()))
+        hecho = ejecutar(lambda: s.revocar_grant(operador, grant, uuid4()))
         click.echo("Revocado." if hecho else "Ya estaba revocado.")

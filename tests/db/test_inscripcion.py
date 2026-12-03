@@ -79,7 +79,7 @@ def _contar(admin, tabla, **filtro):
 
 def _cuidadora(web, admin, servicio, operador, cohorte=C01):
     client, email, _, _ = registrar(web, admin)
-    cuenta = servicio.cuenta(email)
+    cuenta = servicio.cuenta(email, operador, ESTUDIO_SINTETICO, uuid4())
     inscripcion = servicio.inscribir(operador, cuenta, cohorte, uuid4())
     assert login(client, email).status_code == 200
     return client, email, cuenta, inscripcion.participant_id
@@ -92,7 +92,9 @@ def test_flujo_completo_registro_inscripcion_caracterizacion_catalogo_y_bibliote
     assert login(client, email).status_code == 200
     assert client.get(ONBOARDING).status_code == 404  # sin inscripción no hay recurso del estudio
 
-    inscripcion = servicio.inscribir(operador, servicio.cuenta(email), C01, uuid4())
+    inscripcion = servicio.inscribir(
+        operador, servicio.cuenta(email, operador, ESTUDIO_SINTETICO, uuid4()), C01, uuid4()
+    )
 
     assert inscripcion.creada
     assert client.get(ME).status_code == 401  # el cambio de privilegios revocó la sesión
@@ -123,7 +125,7 @@ def test_inscribir_crea_todo_en_una_transaccion_y_audita(operacion):
 def test_inscribir_es_idempotente_y_la_concurrencia_no_duplica(operacion):
     web, admin, servicio, operador = operacion
     _client, email, _, _ = registrar(web, admin)
-    cuenta = servicio.cuenta(email)
+    cuenta = servicio.cuenta(email, operador, ESTUDIO_SINTETICO, uuid4())
 
     with ThreadPoolExecutor(max_workers=6) as hilos:
         resultados = list(hilos.map(lambda _: servicio.inscribir(operador, cuenta, C01, uuid4()), range(6)))
@@ -144,7 +146,7 @@ def test_inscribir_es_idempotente_y_la_concurrencia_no_duplica(operacion):
 def test_cuentas_no_elegibles_no_dejan_rastro(operacion, preparar, motivo):
     web, admin, servicio, operador = operacion
     _client, email, _, _ = registrar(web, admin)
-    cuenta = servicio.cuenta(email)
+    cuenta = servicio.cuenta(email, operador, ESTUDIO_SINTETICO, uuid4())
     editar(admin, preparar, id=cuenta)
 
     with pytest.raises(OperacionRechazada) as error:
@@ -170,11 +172,11 @@ def test_cohorte_inexistente_y_cuenta_ya_inscrita_en_otra_cohorte(operacion):
 
 
 def test_sin_grant_de_operador_o_de_otro_estudio_se_rechaza(operacion):
-    web, admin, servicio, _operador = operacion
+    web, admin, servicio, operador = operacion
     _c, email_otro, _, _ = registrar(web, admin)
-    otro = servicio.cuenta(email_otro)
+    otro = servicio.cuenta(email_otro, operador, ESTUDIO_SINTETICO, uuid4())
     _c, email_cuidadora, _, _ = registrar(web, admin)
-    cuenta = servicio.cuenta(email_cuidadora)
+    cuenta = servicio.cuenta(email_cuidadora, operador, ESTUDIO_SINTETICO, uuid4())
 
     with pytest.raises(OperacionRechazada) as sin_grant:
         servicio.inscribir(otro, cuenta, C01, uuid4())
@@ -253,7 +255,7 @@ def test_trasladar_conserva_el_seudonimo_y_corta_los_accesos_anteriores(operacio
     web, admin, servicio, operador = operacion
     client, email, cuenta, participante = _cuidadora(web, admin, servicio, operador)
     facilitadora, email_f, _, _ = registrar(web, admin)
-    cuenta_f = servicio.cuenta(email_f)
+    cuenta_f = servicio.cuenta(email_f, operador, ESTUDIO_SINTETICO, uuid4())
     servicio.asignar_facilitador(operador, cuenta_f, C01, participante, uuid4())
     assert login(facilitadora, email_f).status_code == 200
     for c in (client,):
@@ -296,7 +298,7 @@ def test_facilitador_de_cohorte_no_obtiene_acceso_individual(operacion):
     consentimiento(client, "service")
     consentimiento(client, "research")
     facilitadora, email_f, _, _ = registrar(web, admin)
-    cuenta_f = servicio.cuenta(email_f)
+    cuenta_f = servicio.cuenta(email_f, operador, ESTUDIO_SINTETICO, uuid4())
 
     grant = servicio.asignar_facilitador(operador, cuenta_f, C01, None, uuid4())
     assert servicio.asignar_facilitador(operador, cuenta_f, C01, None, uuid4()) == grant  # idempotente
@@ -317,7 +319,7 @@ def test_asignaciones_invalidas(operacion):
     web, admin, servicio, operador = operacion
     _client, _email, cuenta, participante = _cuidadora(web, admin, servicio, operador)
     _c, email_f, _, _ = registrar(web, admin)
-    cuenta_f = servicio.cuenta(email_f)
+    cuenta_f = servicio.cuenta(email_f, operador, ESTUDIO_SINTETICO, uuid4())
 
     casos = [
         (lambda: servicio.asignar_facilitador(operador, cuenta_f, C02, participante, uuid4()), "fuera"),
@@ -368,10 +370,10 @@ def test_fk_de_cohorte_en_participante(identidad_app):
 
 
 def test_correo_desconocido(operacion):
-    _web, _admin, servicio, _operador = operacion
+    _web, _admin, servicio, operador = operacion
 
     with pytest.raises(OperacionRechazada) as error:
-        servicio.cuenta("nadie@example.com")
+        servicio.cuenta("nadie@example.com", operador, ESTUDIO_SINTETICO, uuid4())
 
     assert error.value.motivo is Rechazo.CUENTA_INEXISTENTE
     assert isinstance(UUID(int=0), UUID)
@@ -381,19 +383,20 @@ def test_comandos_del_operador(operacion, url_postgres, monkeypatch):
     web, admin, _servicio, _operador = operacion
     _c, email_op, _, _ = registrar(web, admin)
     client, email, _, _ = registrar(web, admin)
+    id_op = str(_cuenta(admin, email_op))
     monkeypatch.setenv("CRIANZAPP_OPERADOR_DATABASE_URL", url_postgres)
     monkeypatch.setenv("CRIANZAPP_MANTENIMIENTO_DATABASE_URL", url_postgres)
     runner = web.test_cli_runner()
 
-    sin_grant = runner.invoke(args=["estudio", "inscribir", email, "--cohorte", "C-01", "--operador", email_op])
+    sin_grant = runner.invoke(args=["estudio", "inscribir", email, "--cohorte", "C-01", "--operador", id_op])
     autorizar = runner.invoke(args=["estudio", "autorizar-operador", email_op, "--estudio", str(ESTUDIO_SINTETICO)])
-    inscribir = runner.invoke(args=["estudio", "inscribir", email, "--cohorte", "C-01", "--operador", email_op])
-    otra_vez = runner.invoke(args=["estudio", "inscribir", email, "--cohorte", "C-01", "--operador", email_op])
+    inscribir = runner.invoke(args=["estudio", "inscribir", email, "--cohorte", "C-01", "--operador", id_op])
+    otra_vez = runner.invoke(args=["estudio", "inscribir", email, "--cohorte", "C-01", "--operador", id_op])
     participante = inscribir.output.rsplit(" ", 1)[1].strip()
-    trasladar = runner.invoke(args=["estudio", "trasladar", participante, "--cohorte", "C-02", "--operador", email_op])
-    retirar = runner.invoke(args=["estudio", "retirar", participante, "--operador", email_op])
+    trasladar = runner.invoke(args=["estudio", "trasladar", participante, "--cohorte", "C-02", "--operador", id_op])
+    retirar = runner.invoke(args=["estudio", "retirar", participante, "--operador", id_op])
 
-    assert sin_grant.exit_code == 1 and "operador_no_autorizado" in sin_grant.output
+    assert sin_grant.exit_code == 1 and "cuenta_inexistente" in sin_grant.output
     assert autorizar.exit_code == 0, autorizar.output
     assert inscribir.exit_code == 0 and "inscrita" in inscribir.output
     assert otra_vez.exit_code == 0 and "ya estaba inscrita" in otra_vez.output
@@ -419,6 +422,41 @@ def test_comandos_bloqueados_fuera_de_datos_sinteticos(monkeypatch):
     for entorno in (Entorno.STAGING, Entorno.PRODUCCION):
         app = create_app(replace(base, entorno=entorno))
         salida = app.test_cli_runner().invoke(
-            args=["estudio", "inscribir", "a@example.com", "--cohorte", "C-01", "--operador", "b@example.com"]
+            args=["estudio", "inscribir", "a@example.com", "--cohorte", "C-01", "--operador", str(uuid4())]
         )
         assert salida.exit_code == 1 and "solo está habilitada con datos sintéticos" in salida.output
+
+
+def test_resolucion_del_operador_se_audita_y_exige_alcance(operacion):
+    web, admin, servicio, operador = operacion
+    _, email, _, _ = registrar(web, admin)
+    bien, mal = uuid4(), uuid4()
+    assert servicio.cuenta(email, operador, ESTUDIO_SINTETICO, bien) == _cuenta(admin, email)
+    with pytest.raises(OperacionRechazada):
+        servicio.cuenta(email, operador, uuid4(), mal)
+    with pytest.raises(DBAPIError), servicio.engine.begin() as conn:
+        conn.execute(text("SELECT study_account_id(:email)"), {"email": email})
+    with admin.connect() as conn:
+        eventos = conn.execute(
+            text("""
+                SELECT request_id, outcome, object_id
+                FROM audit_event WHERE action = 'account_lookup' AND request_id IN (:bien, :mal)
+            """),
+            {"bien": bien, "mal": mal},
+        )
+        assert {tuple(e) for e in eventos} == {(bien, "success", None), (mal, "denied", None)}
+
+
+def test_retiro_impide_reinscribir_y_editar_alcance_incoherente(operacion):
+    web, admin, servicio, operador = operacion
+    _, _, cuenta, participante = _cuidadora(web, admin, servicio, operador)
+    with pytest.raises(DBAPIError, match="alcance_incoherente"), admin.begin() as conn:
+        conn.execute(
+            text("UPDATE role_grant SET cohort_id = :c WHERE participant_id = :p"),
+            {"c": C02, "p": participante},
+        )
+    assert servicio.retirar(operador, participante, uuid4())
+    with pytest.raises(OperacionRechazada) as error:
+        servicio.inscribir(operador, cuenta, C01, uuid4())
+    assert error.value.motivo is Rechazo.YA_INSCRITA
+    assert _contar(admin, "study_participant", id=participante, active=False) == 1

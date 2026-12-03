@@ -21,8 +21,14 @@ class OperadorPostgres:
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
 
-    def cuenta(self, email: str) -> UUID:
-        cuenta = self._uno("SELECT study_account_id(:email)", email=email)
+    def cuenta(self, email: str, operador: UUID, estudio: UUID, correlacion: UUID) -> UUID:
+        cuenta = self._uno(
+            "SELECT study_account_id(:actor, :estudio, :email, :correlacion)",
+            actor=operador,
+            estudio=estudio,
+            email=email,
+            correlacion=correlacion,
+        )
         if cuenta is None:
             raise OperacionRechazada(Rechazo.CUENTA_INEXISTENTE)
         return UUID(str(cuenta))

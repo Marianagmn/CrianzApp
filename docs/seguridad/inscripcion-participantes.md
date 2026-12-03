@@ -1,6 +1,6 @@
 # Inscripción de participantes: cuenta, participante, vínculo, grants y cohorte
 
-- **Estado:** **implementada para datos sintéticos** (migración 0008, `infrastructure/db/inscripcion.py`, `flask estudio …` y consola de operador de la demo). Las decisiones D1–D6 se aplicaron como **propuestas técnicas revisables**: ni Mariana ni la institución las han aceptado todavía. D7 (retención) y D8 (custodia, ver [custodia de la identidad](custodia-identidad.md)) siguen abiertas.
+- **Estado:** **implementada para datos sintéticos** (migración 0008, `infrastructure/db/inscripcion.py`, `flask estudio …` y consola de operador de la demo). Mariana y Julián acordaron técnicamente D1–D6 en la revisión de #55. D7 (retención) y D8 (custodia, ver [custodia de la identidad](custodia-identidad.md)) siguen abiertas.
 - **Uso real bloqueado:** los comandos del operador solo funcionan en desarrollo y pruebas, y las operaciones del estudio en la app solo autorizan en modo sintético (`SeguridadEstudio`). Pasar a datos reales exige el protocolo aprobado, SUP-05, SUP-17 y D7–D8.
 - **Decide con:** Mariana (catálogo de cohortes, pantallas y tablero). Las decisiones marcadas como **institucionales** dependen de la investigadora (SUP-05, SUP-17) y no se dan por tomadas.
 
@@ -69,3 +69,12 @@
 - Retirar: `active = false`, grants revocados, el cuidador recibe 404 en sus recursos del estudio.
 - `crianzapp_app` no puede insertar en `study_participant`, `identity_study_link` ni `role_grant` (matriz de privilegios).
 - El comando sintético falla en staging y producción.
+
+
+## Observaciones de #55
+
+- Una inscripción retirada conserva el vínculo y el historial. Reintentar la inscripción devuelve `ya_inscrita` y conserva la cuenta retirada. Cualquier nueva participación requiere la decisión de retención D7 y el procedimiento institucional.
+- El rol del operador llama `study_account_id(uuid, uuid, text, uuid)` con la cuenta operadora, el estudio y la correlación. La función exige un grant activo, filtra cuentas vinculadas a otros estudios y devuelve el identificador solo si la cuenta es elegible dentro del alcance. Las cuentas verificadas todavía sin estudio entran por el flujo de inscripción o asignación. La auditoría registra resultado y correlación sin correo ni identidad de la cuenta consultada. La firma anterior queda reservada al dueño de esquema para el ingreso inicial de operadores.
+- El trigger de alcance comprueba inserciones y cambios de `study_id`, `cohort_id` y `participant_id`. Los grants históricos siguen pudiéndose revocar.
+- `cuenta_del_equipo` aplica separación conservadora. Un grant de equipo vencido pero sin revocación explícita sigue excluyendo la inscripción como cuidador. Mantenimiento revisa el historial antes de revocarlo.
+- La CLI recibe el UUID de la cuenta en `--operador`. La concesión inicial del operador sigue reservada a mantenimiento.

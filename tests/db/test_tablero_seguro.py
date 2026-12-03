@@ -45,7 +45,7 @@ def equipo(operacion, variables):  # noqa: F811
 def _facilitador(equipo, participante):
     app, admin, servicio, operador, _, _ = equipo
     cliente, email, _, _ = registrar(app, admin)
-    cuenta = servicio.cuenta(email)
+    cuenta = servicio.cuenta(email, operador, ESTUDIO_SINTETICO, uuid4())
     servicio.asignar_facilitador(operador, cuenta, C01, participante, uuid4())
     assert login(cliente, email).status_code == 200
     return cliente, email
@@ -112,9 +112,9 @@ def test_cuidador_y_equipo_solo_ven_el_alcance_otorgado(equipo):
 
 
 def test_admin_tecnico_requiere_alcance_explicito_y_solo_obtiene_agregados(equipo):
-    app, admin, servicio, _, _, persona = equipo
+    app, admin, servicio, operador, _, persona = equipo
     cliente, email, _, _ = registrar(app, admin)
-    cuenta = servicio.cuenta(email)
+    cuenta = servicio.cuenta(email, operador, ESTUDIO_SINTETICO, uuid4())
     OperadorGrants(admin).asignar(
         cuenta, Rol.TECHNICAL_ADMIN, None, None, None, datetime.now(UTC), None, "operations", uuid4()
     )

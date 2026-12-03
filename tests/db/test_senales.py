@@ -48,7 +48,9 @@ def caso(operacion):  # noqa: F811
 def _equipo(caso, persona):
     web, admin, servicio, operador, _, _, _ = caso
     cliente, email, *_ = registrar(web, admin)
-    servicio.asignar_facilitador(operador, servicio.cuenta(email), C01, persona, uuid4())
+    servicio.asignar_facilitador(
+        operador, servicio.cuenta(email, operador, ESTUDIO_SINTETICO, uuid4()), C01, persona, uuid4()
+    )
     assert login(cliente, email).status_code == 200
     return cliente
 
@@ -179,7 +181,9 @@ def test_facilitador_puede_revisar_y_cerrar_una_senal_en_chromium(caso):
     web, admin, servicio, operador, cuidador, _, persona = caso
     assert _enviar(cuidador).status_code == 200
     _, email, *_ = registrar(web, admin)
-    servicio.asignar_facilitador(operador, servicio.cuenta(email), C01, persona, uuid4())
+    servicio.asignar_facilitador(
+        operador, servicio.cuenta(email, operador, ESTUDIO_SINTETICO, uuid4()), C01, persona, uuid4()
+    )
     with servido(web) as (base, navegador):
         pagina = ingresar(navegador, base, email, PASSWORD)
         pagina.goto(base + COLA)

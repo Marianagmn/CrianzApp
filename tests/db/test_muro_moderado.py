@@ -41,7 +41,7 @@ def muro(operacion, variables):  # noqa: F811
         consentimiento(cliente, "service")
     moderador, correo, *_ = registrar(app, admin)
     OperadorGrants(admin).asignar(
-        servicio.cuenta(correo),
+        servicio.cuenta(correo, operador, ESTUDIO_SINTETICO, uuid4()),
         Rol.MODERATOR,
         ESTUDIO_SINTETICO,
         None,
