@@ -2,23 +2,26 @@
 
 import json
 from dataclasses import asdict, replace
-from datetime import date
+from datetime import date, tzinfo
 from typing import Any
 
 from sqlalchemy import Connection, Engine, text
 
+from crianzapp.calendario import dia_local
+from crianzapp.config import ZONA_POR_DEFECTO, resolver_zona
 from crianzapp.domain.gimnasio.banco import Banco, ItemGimnasio, RespuestaInvalida, corregir, para_el_cliente
 from crianzapp.domain.identity.modelo import SesionAutorizada
-from crianzapp.infrastructure.db.checkins import BOGOTA, Participacion, participacion_vigente, sesion_activa
+from crianzapp.infrastructure.db.checkins import Participacion, participacion_vigente, sesion_activa
 
 
 class GimnasioPostgres:
-    def __init__(self, motor: Engine, banco: Banco, synthetic: bool) -> None:
+    def __init__(self, motor: Engine, banco: Banco, synthetic: bool, zona: tzinfo | None = None) -> None:
         if not banco.items:
             raise ValueError("El banco del gimnasio está vacío")
         self.motor = motor
         self.banco = banco
         self.synthetic = synthetic
+        self.zona = zona or resolver_zona(ZONA_POR_DEFECTO)
 
     def _acceso(self, conn: Connection, sesion: SesionAutorizada) -> tuple[int, Participacion | None]:
         if not sesion_activa(conn, sesion):
@@ -26,9 +29,8 @@ class GimnasioPostgres:
         persona = participacion_vigente(conn, sesion.account_id, self.synthetic)
         return (200, persona) if persona is not None else (403, None)
 
-    @staticmethod
-    def _dia(persona: Participacion) -> date:
-        return persona.ahora.astimezone(BOGOTA).date()
+    def _dia(self, persona: Participacion) -> date:
+        return dia_local(persona.ahora, self.zona)
 
     def reto(self, sesion: SesionAutorizada) -> tuple[int, dict[str, Any] | None]:
         with self.motor.begin() as conn:

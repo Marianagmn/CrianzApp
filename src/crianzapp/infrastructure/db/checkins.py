@@ -4,20 +4,19 @@ import hmac
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, timedelta, tzinfo
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import Connection, Engine, text
 
 from crianzapp.application.checkins import RespuestaCheckin, TipoCheckin
 from crianzapp.application.privacy.consentimiento import Finalidad
+from crianzapp.calendario import dia_local, inicio_dia, lunes_local
+from crianzapp.config import ZONA_POR_DEFECTO, resolver_zona
 from crianzapp.domain.identity.modelo import SesionAutorizada
 from crianzapp.infrastructure.db.consentimiento import bloquear_catalogo, elecciones
 from crianzapp.infrastructure.db.identidad import sesion_vigente
 from crianzapp.infrastructure.knowledge.sentimiento import clasificar
-
-BOGOTA = ZoneInfo("America/Bogota")
 
 
 @dataclass(frozen=True)
@@ -34,7 +33,6 @@ class Participacion:
             "estudio": self.estudio,
             "cohorte": self.cohorte,
             "ahora": self.ahora,
-            "dia": self.ahora.astimezone(BOGOTA).date(),
         }
 
 
@@ -79,11 +77,13 @@ class ActividadPostgres:
         synthetic: bool,
         secret: str,
         evaluar_estres: Callable[[Connection, UUID, UUID, UUID], None] | None = None,
+        zona: tzinfo | None = None,
     ) -> None:
         self.motor = motor
         self.synthetic = synthetic
         self.secret = secret.encode()
         self.evaluar_estres = evaluar_estres
+        self.zona = zona or resolver_zona(ZONA_POR_DEFECTO)
 
     def inicio(self, conn: Connection, cuenta: UUID) -> None:
         persona = participacion_vigente(conn, cuenta, self.synthetic)
@@ -100,7 +100,7 @@ class ActividadPostgres:
                 WHERE participant_id = :participante AND cohort_id = :cohorte AND item_id = :item
                   AND version_id = :version AND kind = 'modulo_abierto' AND local_day = :dia
             """),
-            persona.parametros() | {"item": item, "version": version},
+            persona.parametros() | {"item": item, "version": version, "dia": dia_local(persona.ahora, self.zona)},
         ).scalar_one()
         segundos = None
         if apertura is not None:
@@ -114,13 +114,15 @@ class ActividadPostgres:
             persona = participacion_vigente(conn, session.account_id, self.synthetic)
             if persona is None:
                 return False
-            dia = persona.ahora.astimezone(BOGOTA).date()
+            dia = dia_local(persona.ahora, self.zona)
             ingreso: datetime = conn.execute(
                 text("SELECT created_at FROM identity_session WHERE digest = :digest"), {"digest": session.digest}
             ).scalar_one()
-            if ingreso.astimezone(BOGOTA).date() != dia:
+            if dia_local(ingreso, self.zona) != dia:
                 return False
-            return self._ofrecer(conn, persona, TipoCheckin.ESTRES, None, dia, _medianoche(dia + timedelta(days=1)))
+            return self._ofrecer(
+                conn, persona, TipoCheckin.ESTRES, None, dia, inicio_dia(dia + timedelta(days=1), self.zona)
+            )
 
     def abrir_modulo(self, session: SesionAutorizada, item: UUID, version: UUID) -> frozenset[TipoCheckin]:
         with self.motor.begin() as conn:
@@ -143,13 +145,13 @@ class ActividadPostgres:
             ).scalar_one_or_none()
             if marca is None:
                 return frozenset()
-            dia = _lunes(persona.ahora)
+            dia = lunes_local(persona.ahora, self.zona)
             ofertas = {
                 TipoCheckin.MODULO: self._ofrecer(
                     conn, persona, TipoCheckin.MODULO, item, None, marca + timedelta(days=7)
                 ),
                 TipoCheckin.PRACTICA: self._ofrecer(
-                    conn, persona, TipoCheckin.PRACTICA, item, dia, _medianoche(dia + timedelta(days=7))
+                    conn, persona, TipoCheckin.PRACTICA, item, dia, inicio_dia(dia + timedelta(days=7), self.zona)
                 ),
             }
             return frozenset(tipo for tipo, disponible in ofertas.items() if disponible)
@@ -207,9 +209,9 @@ class ActividadPostgres:
                     return 404, None
             periodo = None
             if respuesta.tipo is TipoCheckin.ESTRES:
-                periodo = persona.ahora.astimezone(BOGOTA).date()
+                periodo = dia_local(persona.ahora, self.zona)
             elif respuesta.tipo is TipoCheckin.PRACTICA:
-                periodo = _lunes(persona.ahora)
+                periodo = lunes_local(persona.ahora, self.zona)
             datos = persona.parametros() | {"item": item, "tipo": respuesta.tipo, "periodo": periodo}
             oferta = _oferta_pendiente(conn, datos)
             if oferta is None:
@@ -237,8 +239,8 @@ class ActividadPostgres:
         cuerpo = json.dumps((respuesta.tipo, respuesta.modulo, respuesta.valor, respuesta.comentario))
         return hmac.digest(self.secret, b"checkin:" + cuerpo.encode(), "sha256")
 
-    @staticmethod
     def _evento(
+        self,
         conn: Connection,
         persona: Participacion,
         tipo: str,
@@ -253,17 +255,15 @@ class ActividadPostgres:
                 VALUES (:participante, :estudio, :cohorte, :tipo, :item, :version, :ahora, :dia, :segundos)
                 ON CONFLICT DO NOTHING
             """),
-            persona.parametros() | {"tipo": tipo, "item": item, "version": version, "segundos": segundos},
+            persona.parametros()
+            | {
+                "tipo": tipo,
+                "item": item,
+                "version": version,
+                "segundos": segundos,
+                "dia": dia_local(persona.ahora, self.zona),
+            },
         )
-
-
-def _medianoche(dia: date) -> datetime:
-    return datetime.combine(dia, time.min, tzinfo=BOGOTA)
-
-
-def _lunes(ahora: datetime) -> date:
-    dia = ahora.astimezone(BOGOTA).date()
-    return dia - timedelta(days=dia.weekday())
 
 
 def _oferta_pendiente(conn: Connection, datos: dict[str, object]) -> UUID | None:

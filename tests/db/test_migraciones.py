@@ -14,7 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
-CABEZA = "0018"
+CABEZA = "0021"
 
 
 def _motor(url):
@@ -186,6 +186,7 @@ def test_upgrade_desde_0004_de_s4_llega_a_la_cabeza(alembic, url_postgres):
 # Privilegios exactos de crianzapp_app en la cabeza (docs/seguridad/permisos-bd.md).
 # Una tabla nueva sin entrada aquí hace fallar la prueba: sus permisos se revisan a propósito.
 PRIVILEGIOS_APP = {
+    "privacy_request": {"SELECT"},
     "wall_post": {"SELECT", "INSERT"},
     "wall_reaction": {"SELECT", "INSERT"},
     "wall_report": {"SELECT", "INSERT"},
@@ -308,3 +309,11 @@ def test_la_app_tiene_exactamente_los_privilegios_previstos(alembic, url_postgre
         update.setdefault(tabla, set()).add(columna)
     assert update == UPDATE_POR_COLUMNA
     assert funciones == FUNCIONES_APP
+
+
+@pytest.mark.parametrize("origen", ["0007", "0008", "0012", "0017"])
+def test_actualizacion_desde_cortes_de_integracion(alembic, url_postgres, origen):
+    command.upgrade(alembic, origen)
+    assert _revision_aplicada(url_postgres) == origen
+    command.upgrade(alembic, "head")
+    assert _revision_aplicada(url_postgres) == CABEZA

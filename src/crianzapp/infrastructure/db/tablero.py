@@ -3,7 +3,7 @@
 import json
 from collections import Counter
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, timedelta, tzinfo
 from hashlib import sha256
 from typing import Any
 from uuid import UUID
@@ -13,9 +13,10 @@ from sqlalchemy import Connection, Engine, text
 from crianzapp.application.audit.eventos import Accion, Evento, Motivo, Objeto
 from crianzapp.application.dashboard import metricas as m
 from crianzapp.application.dashboard.privacidad import informe
+from crianzapp.calendario import dia_local, inicio_dia
+from crianzapp.config import ZONA_POR_DEFECTO, resolver_zona
 from crianzapp.domain.identity.modelo import SesionAutorizada
 from crianzapp.infrastructure.db.auditoria import insertar
-from crianzapp.infrastructure.db.checkins import BOGOTA
 from crianzapp.infrastructure.db.consentimiento import bloquear_catalogo
 from crianzapp.infrastructure.db.identidad import sesion_vigente
 
@@ -44,15 +45,6 @@ class Miembro:
         return self.inicia < fin and (self.termina is None or self.termina > inicio)
 
 
-def _medianoche(dia: date) -> datetime:
-    return datetime.combine(dia, time.min, tzinfo=BOGOTA)
-
-
-def _hoy(conn: Connection) -> date:
-    hoy: date = conn.execute(text("SELECT (clock_timestamp() AT TIME ZONE 'America/Bogota')::date")).scalar_one()
-    return hoy
-
-
 def _vigente(conn: Connection, sesion: SesionAutorizada) -> bool:
     cuenta = conn.execute(
         text("SELECT id FROM identity_account WHERE id = :id AND active AND verified_at IS NOT NULL FOR UPDATE"),
@@ -62,9 +54,17 @@ def _vigente(conn: Connection, sesion: SesionAutorizada) -> bool:
 
 
 class TableroPostgres:
-    def __init__(self, motor: Engine, synthetic: bool) -> None:
+    def __init__(self, motor: Engine, synthetic: bool, zona: tzinfo | None = None) -> None:
         self.motor = motor
         self.synthetic = synthetic
+        self.zona = zona or resolver_zona(ZONA_POR_DEFECTO)
+
+    def _medianoche(self, dia: date) -> datetime:
+        return inicio_dia(dia, self.zona)
+
+    def _hoy(self, conn: Connection) -> date:
+        ahora: datetime = conn.execute(text("SELECT clock_timestamp()")).scalar_one()
+        return dia_local(ahora, self.zona)
 
     def _miembros(self, conn: Connection, cuenta: UUID, cohorte: UUID) -> list[Miembro]:
         return [
@@ -119,7 +119,7 @@ class TableroPostgres:
                 self._denegar(conn, sesion.account_id, accion, correlacion)
                 return 404, None
 
-            hoy = _hoy(conn)
+            hoy = self._hoy(conn)
             corte = elegida.starts_on + timedelta(days=elegida.weeks * 7 - 1)
             asignados = [str(p) for p in elegida.asignados]
             if participante is None and elegida.role is None:
@@ -140,16 +140,16 @@ class TableroPostgres:
                         "facilitator",
                     ),
                 )
-                desde = _medianoche(hoy - timedelta(days=27))
-                eventos = self._eventos(conn, elegida.id, [participante], desde, _medianoche(hoy + timedelta(1)))
+                desde = self._medianoche(hoy - timedelta(days=27))
+                eventos = self._eventos(conn, elegida.id, [participante], desde, self._medianoche(hoy + timedelta(1)))
                 datos = m.DatosCohorte(elegida.code, elegida.starts_on, elegida.weeks, (str(participante),), eventos)
                 return 200, VistaTablero(
                     list(permitidas), elegida.code, hoy, asignados, None, m.mapa_de_calor(datos, hoy)
                 )
 
             insertar(conn, Evento(accion, Objeto.COHORT, sesion.account_id, correlacion, elegida.id, elegida.role))
-            cierre = _medianoche(corte + timedelta(days=1))
-            inicio = _medianoche(elegida.starts_on)
+            cierre = self._medianoche(corte + timedelta(days=1))
+            inicio = self._medianoche(elegida.starts_on)
             miembros = [m for m in self._miembros(conn, sesion.account_id, elegida.id) if m.solapa(inicio, cierre)]
             estadisticas = None
             if hoy > corte + timedelta(days=1):
@@ -203,8 +203,8 @@ class TableroPostgres:
             )
 
         conjunto = sorted({m.id for m in miembros})
-        desde = _medianoche(cohorte.starts_on)
-        hasta = _medianoche(corte + timedelta(1))
+        desde = self._medianoche(cohorte.starts_on)
+        hasta = self._medianoche(corte + timedelta(1))
         eventos = self._eventos(conn, cohorte.id, conjunto, desde, hasta)
         extra = self._datos_agregados(conn, cuenta, cohorte.id, conjunto, desde, hasta)
         datos = m.DatosCohorte(
@@ -212,8 +212,8 @@ class TableroPostgres:
         )
         semanas = []
         for i in range(cohorte.weeks):
-            inicio = _medianoche(cohorte.starts_on + timedelta(days=i * 7))
-            fin = inicio + timedelta(days=7)
+            inicio = self._medianoche(cohorte.starts_on + timedelta(days=i * 7))
+            fin = self._medianoche(cohorte.starts_on + timedelta(days=(i + 1) * 7))
             semanas.append({str(m.id) for m in miembros if m.solapa(inicio, fin)})
         resultado = informe(datos, semanas)
         conn.execute(
@@ -225,9 +225,8 @@ class TableroPostgres:
         )
         return resultado
 
-    @staticmethod
     def _eventos(
-        conn: Connection, cohorte: UUID, personas: list[UUID], desde: datetime, hasta: datetime
+        self, conn: Connection, cohorte: UUID, personas: list[UUID], desde: datetime, hasta: datetime
     ) -> tuple[m.Evento, ...]:
         filas = conn.execute(
             text("""
@@ -248,7 +247,7 @@ class TableroPostgres:
             """),
             {"cohorte": cohorte, "personas": personas, "desde": desde, "hasta": hasta},
         )
-        return tuple(m.Evento(str(f[0]), f[1], f[2].astimezone(BOGOTA), f[3]) for f in filas)
+        return tuple(m.Evento(str(f[0]), f[1], f[2].astimezone(self.zona), f[3]) for f in filas)
 
     def _datos_agregados(
         self, conn: Connection, cuenta: UUID, cohorte: UUID, personas: list[UUID], desde: datetime, hasta: datetime
@@ -296,7 +295,7 @@ class TableroPostgres:
             params,
         ).scalars()
         return {
-            "turnos": tuple(m.TurnoIA(str(f[0]), f[1].astimezone(BOGOTA), *f[2:]) for f in turnos),
+            "turnos": tuple(m.TurnoIA(str(f[0]), f[1].astimezone(self.zona), *f[2:]) for f in turnos),
             "asistencias": Counter(map(str, asistencias)),
             "sesiones_programadas": sesiones,
             "modulos_en_ruta": publicados,
@@ -322,14 +321,14 @@ class TableroPostgres:
             if registro is None:
                 self._denegar(conn, sesion.account_id, Accion.ATTENDANCE_MARK, correlacion)
                 return 404
-            hoy = _hoy(conn)
-            desde = _medianoche(registro.scheduled_on)
+            hoy = self._hoy(conn)
+            desde = self._medianoche(registro.scheduled_on)
             fin = registro.starts_on + timedelta(days=registro.weeks * 7)
             if (
                 hoy < registro.scheduled_on
                 or hoy > fin
                 or not any(
-                    m.id == participante and m.solapa(desde, desde + timedelta(1))
+                    m.id == participante and m.solapa(desde, self._medianoche(registro.scheduled_on + timedelta(1)))
                     for m in self._miembros(conn, sesion.account_id, registro.cohort_id)
                 )
             ):

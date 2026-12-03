@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, tzinfo
 from uuid import UUID, uuid4
 
 import click
@@ -21,6 +21,7 @@ from flask import Flask
 from sqlalchemy import Engine, create_engine, pool, text
 
 from crianzapp.application.authorization.inscripcion import OperacionRechazada
+from crianzapp.calendario import instante_utc
 from crianzapp.config import Entorno, cargar_url_base_de_datos
 from crianzapp.domain.authorization.modelo import Rol
 from crianzapp.infrastructure.db.inscripcion import OperadorPostgres
@@ -29,7 +30,7 @@ VARIABLE_OPERADOR = "CRIANZAPP_OPERADOR_DATABASE_URL"
 VARIABLE_MANTENIMIENTO = "CRIANZAPP_MANTENIMIENTO_DATABASE_URL"
 
 
-def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
+def registrar(app: Flask, entorno: Callable[[], Entorno], zona: tzinfo) -> None:
     grupo = click.Group("estudio", help="Operación del estudio: inscribir, retirar, trasladar y asignar.")
     app.cli.add_command(grupo)
 
@@ -100,8 +101,8 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
     @click.argument("codigo")
     @click.option("--cohorte", "codigo_cohorte", required=True)
     @click.option("--etapa", type=click.Choice(("pre", "post", "seguimiento")), required=True)
-    @click.option("--desde", type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S%z"]), required=True)
-    @click.option("--hasta", type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S%z"]), required=True)
+    @click.option("--desde", type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S"]), required=True)
+    @click.option("--hasta", type=click.DateTime(formats=["%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S"]), required=True)
     def programar_instrumento(codigo: str, codigo_cohorte: str, etapa: str, desde: datetime, hasta: datetime) -> None:
         """Mantenimiento: registra en pruebas una ventana y fija la definición de su versión."""
         from crianzapp.infrastructure.db.instrumentos import programar
@@ -112,10 +113,54 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
         engine = motor(VARIABLE_MANTENIMIENTO)
         try:
             with engine.begin() as conn:
-                programar(conn, cohorte(engine, codigo_cohorte)[0], cargar(codigo), etapa, desde, hasta)
+                programar(
+                    conn,
+                    cohorte(engine, codigo_cohorte)[0],
+                    cargar(codigo),
+                    etapa,
+                    instante_utc(desde, zona),
+                    instante_utc(hasta, zona),
+                )
         except ValueError as error:
             raise click.ClickException(str(error)) from None
         click.echo("Instrumento programado.")
+
+    @grupo.command("remitir-solicitud-privacidad")
+    @click.argument("ticket", type=click.UUID)
+    @click.option("--responsable", type=click.UUID, required=True)
+    def remitir_privacidad(ticket: UUID, responsable: UUID) -> None:
+        """Mantenimiento: asigna la revisión de un ticket sintético."""
+        from crianzapp.application.audit.eventos import Accion, Evento, Objeto
+        from crianzapp.infrastructure.db.auditoria import insertar
+
+        if entorno() is not Entorno.PRUEBAS:
+            raise click.ClickException("La remisión está habilitada en el entorno de pruebas.")
+        engine = motor(VARIABLE_MANTENIMIENTO)
+        with engine.begin() as conn:
+            remitida = conn.execute(
+                text("""
+                UPDATE privacy_request AS p SET assigned_to = :responsable, referred_at = clock_timestamp()
+                WHERE p.id = :ticket AND p.referred_at IS NULL AND EXISTS (
+                    SELECT 1 FROM identity_account a
+                    WHERE a.id = :responsable AND a.active AND a.verified_at IS NOT NULL
+                ) RETURNING p.id
+                """),
+                {"ticket": ticket, "responsable": responsable},
+            ).scalar_one_or_none()
+            if remitida is None:
+                raise click.ClickException("No se pudo remitir la solicitud.")
+            insertar(
+                conn,
+                Evento(
+                    Accion.PRIVACY_REFER,
+                    Objeto.PRIVACY_REQUEST,
+                    None,
+                    uuid4(),
+                    ticket,
+                    "maintenance",
+                ),
+            )
+        click.echo("Solicitud remitida para revisión.")
 
     @grupo.command("senales-inactividad")
     @click.option("--estudio", required=True, type=click.UUID)
@@ -125,7 +170,7 @@ def registrar(app: Flask, entorno: Callable[[], Entorno]) -> None:
         if entorno() is not Entorno.PRUEBAS:
             raise click.ClickException("La tarea está habilitada en el entorno de pruebas.")
         s = servicio()
-        creadas = ejecutar(lambda: s.senales_inactividad(operador, estudio, uuid4()))
+        creadas = ejecutar(lambda: s.senales_inactividad(operador, estudio, uuid4(), str(zona)))
         click.echo(f"Señales creadas: {creadas}.")
 
     @grupo.command("retirar")

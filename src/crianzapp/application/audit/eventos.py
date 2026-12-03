@@ -50,6 +50,8 @@ class Accion(StrEnum):
     WALL_HIDE = "wall_hide"
     WALL_BLOCK = "wall_block"
     WALL_QUESTION = "wall_question"
+    PRIVACY_REQUEST = "privacy_request"
+    PRIVACY_REFER = "privacy_refer"
 
 
 class Objeto(StrEnum):
@@ -64,6 +66,7 @@ class Objeto(StrEnum):
     SAFETY_SIGNAL = "safety_signal"
     RESEARCH_EXPORT = "research_export"
     WALL_POST = "wall_post"
+    PRIVACY_REQUEST = "privacy_request"
 
 
 class Motivo(StrEnum):

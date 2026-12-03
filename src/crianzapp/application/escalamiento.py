@@ -1,9 +1,10 @@
 """Estados y mensajes de escalamiento del protocolo SUP-18 en borrador."""
 
-from dataclasses import dataclass
-from datetime import datetime, time
+from dataclasses import dataclass, field
+from datetime import datetime, time, tzinfo
 from enum import StrEnum
-from zoneinfo import ZoneInfo
+
+from crianzapp.config import ZONA_POR_DEFECTO, resolver_zona
 
 CATEGORIAS_RIESGO = frozenset({"autolesion", "riesgo_adulto", "abuso"})
 
@@ -23,9 +24,10 @@ class Horario:
     inicio: time
     fin: time
     dias: frozenset[int]
+    zona: tzinfo = field(default_factory=lambda: resolver_zona(ZONA_POR_DEFECTO))
 
     def incluye(self, instante: datetime) -> bool:
-        local = instante.astimezone(ZoneInfo("America/Bogota"))
+        local = instante.astimezone(self.zona)
         return local.weekday() in self.dias and self.inicio <= local.time() < self.fin
 
 

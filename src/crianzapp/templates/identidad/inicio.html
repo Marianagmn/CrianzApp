@@ -23,6 +23,10 @@
   <p><a class="boton boton--secundario" href="{{ url_for('identidad.consentimientos') }}">Revisar mis consentimientos</a></p>
 </section>
 
+{% if url_si_existe("privacidad.solicitudes") %}
+<p><a href="{{ url_for('privacidad.solicitudes') }}">Solicitudes sobre mis datos</a></p>
+{% endif %}
+
 {% if choices | selectattr("purpose", "equalto", "research") | selectattr("accepted") | list and url_si_existe('instrumentos.cuestionario') %}
 <p><a href="{{ url_for('instrumentos.cuestionario') }}">Cuestionarios disponibles</a></p>
 {% endif %}

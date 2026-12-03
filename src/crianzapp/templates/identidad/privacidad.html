@@ -1,0 +1,28 @@
+{% extends "identidad/_base.html" %}
+{% block titulo %}Solicitudes sobre mis datos{% endblock %}
+{% block contenido %}
+<h1>Solicitudes sobre mis datos</h1>
+<p>Registro de la demostración con datos sintéticos. El registro genera un número de seguimiento para revisión.</p>
+<p>Puedes consultar tu caracterización desde <a href="{{ url_for('identidad.inicio') }}">Mi cuenta</a> y retirar una
+  aceptación desde <a href="{{ url_for('identidad.consentimientos') }}">Consentimientos</a>.</p>
+<form method="post" action="{{ url_for('privacidad.solicitudes') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="tipo-solicitud">Tipo de solicitud</label>
+  <select id="tipo-solicitud" name="tipo" required>
+    {% for clave, etiqueta in tipos.items() %}<option value="{{ clave }}">{{ etiqueta }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="boton">Registrar solicitud</button>
+</form>
+<h2>Mis solicitudes</h2>
+{% if entradas %}
+<ul>
+  {% for entrada in entradas %}
+  <li>{{ tipos[entrada.kind] }} · {{ "Remitida a revisión" if entrada.referred_at else "Recibida" }}
+    · Seguimiento {{ entrada.id }}
+    · Revisión interna prevista para {{ entrada.review_by.astimezone(zona).date().isoformat() }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Aún no tienes solicitudes registradas.</p>
+{% endif %}
+{% endblock %}

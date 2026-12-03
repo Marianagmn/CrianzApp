@@ -3,18 +3,20 @@
 import hmac
 import re
 import unicodedata
-from datetime import timedelta
+from datetime import datetime, tzinfo
 from uuid import UUID
 
 from sqlalchemy import Connection, Engine, text
 
 from crianzapp.application.assistant.seguridad import redactar
 from crianzapp.application.audit.eventos import Accion, Evento, Objeto
+from crianzapp.calendario import lunes_local
+from crianzapp.config import ZONA_POR_DEFECTO, resolver_zona
 from crianzapp.domain.identity.modelo import SesionAutorizada
 from crianzapp.domain.muro.modelo import MAX_CARACTERES, REACCIONES, TIPOS, Estado, PreguntaSemanal, Publicacion
 from crianzapp.domain.safety.riesgo import clasificar_riesgo
 from crianzapp.infrastructure.db.auditoria import insertar
-from crianzapp.infrastructure.db.checkins import BOGOTA, Participacion, participacion_vigente, sesion_activa
+from crianzapp.infrastructure.db.checkins import Participacion, participacion_vigente, sesion_activa
 
 _ACCIONES = {
     "aprobar": (Estado.APROBADA, Accion.WALL_APPROVE),
@@ -37,9 +39,10 @@ def texto_publicable(texto: str) -> str | None:
 
 
 class MuroPostgres:
-    def __init__(self, motor: Engine, synthetic: bool, clave: str) -> None:
+    def __init__(self, motor: Engine, synthetic: bool, clave: str, zona: tzinfo | None = None) -> None:
         self.motor = motor
         self.synthetic = synthetic
+        self.zona = zona or resolver_zona(ZONA_POR_DEFECTO)
         self.clave = clave.encode()
 
     def _participante(self, conn: Connection, sesion: SesionAutorizada) -> tuple[int, Participacion | None]:
@@ -92,12 +95,12 @@ class MuroPostgres:
                 )
                 for p in filas
             ]
-            dia = persona.ahora.astimezone(BOGOTA).date()
+            lunes = lunes_local(persona.ahora, self.zona)
             pregunta = conn.execute(
                 text("SELECT body FROM wall_question WHERE cohort_id = :cohorte AND week_start = :lunes"),
-                persona.parametros() | {"lunes": dia - timedelta(days=dia.weekday())},
+                persona.parametros() | {"lunes": lunes},
             ).scalar_one_or_none()
-            return 200, publicaciones, PreguntaSemanal(dia.isocalendar().week, pregunta) if pregunta else None
+            return 200, publicaciones, PreguntaSemanal(lunes.isocalendar().week, pregunta) if pregunta else None
 
     def publicar(
         self, sesion: SesionAutorizada, tipo: str, texto: str, anonima: bool, correlacion: UUID
@@ -266,13 +269,14 @@ class MuroPostgres:
                 {"id": cohorte, "estudios": estudios},
             ).scalar_one_or_none():
                 return 404
+            ahora: datetime = conn.execute(text("SELECT clock_timestamp()")).scalar_one()
             nueva = conn.execute(
                 text("""
                     INSERT INTO wall_question (cohort_id, week_start, body)
-                    VALUES (:cohorte, date_trunc('week', clock_timestamp() AT TIME ZONE 'America/Bogota')::date, :texto)
+                    VALUES (:cohorte, :lunes, :texto)
                     ON CONFLICT DO NOTHING RETURNING id
                 """),
-                {"cohorte": cohorte, "texto": limpio},
+                {"cohorte": cohorte, "texto": limpio, "lunes": lunes_local(ahora, self.zona)},
             ).scalar_one_or_none()
             if nueva is None:
                 return 409

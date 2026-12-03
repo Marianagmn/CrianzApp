@@ -130,7 +130,13 @@ def create_app(
     synthetic = configuracion.entorno is Entorno.PRUEBAS
     senales = SenalesPostgres(base.motor, synthetic) if synthetic else None
     actividad = (
-        ActividadPostgres(base.motor, synthetic, configuracion.secret_key, senales.evaluar_estres if senales else None)
+        ActividadPostgres(
+            base.motor,
+            synthetic,
+            configuracion.secret_key,
+            senales.evaluar_estres if senales else None,
+            configuracion.zona_horaria,
+        )
         if configuracion.entorno in (Entorno.DESARROLLO, Entorno.PRUEBAS)
         else None
     )
@@ -152,6 +158,10 @@ def create_app(
         auditoria,
         actividad.ofrecer_inicio if actividad else None,
     )
+    if synthetic:
+        from crianzapp.presentation.privacidad import registrar as registrar_privacidad
+
+        registrar_privacidad(app, base.motor, configuracion.zona_horaria)
     if esquema is POR_DEFECTO:
         esquema = cargar_esquema(RUTA_ESQUEMA_ONBOARDING)
     if catalogo_programa is POR_DEFECTO:
@@ -187,7 +197,7 @@ def create_app(
         from crianzapp.infrastructure.db.gimnasio import GimnasioPostgres
         from crianzapp.presentation.gimnasio import registrar as registrar_gimnasio
 
-        registrar_gimnasio(app, GimnasioPostgres(base.motor, cargar_gimnasio(), synthetic))
+        registrar_gimnasio(app, GimnasioPostgres(base.motor, cargar_gimnasio(), synthetic, configuracion.zona_horaria))
     registrar_editorial(app, Editorial(EditorialPostgres(base.motor), almacen, vision), almacen, recurso_de)
     # Sin asistente inyectado, el chat se muestra como no disponible (ADR-010): se habilita
     # cuando estén los controles de Julián (rate limit, cuota, redacción, lista blanca).
@@ -235,7 +245,7 @@ def create_app(
 
         registrar_muro_postgres(
             app,
-            MuroPostgres(base.motor, synthetic, configuracion.secret_key),
+            MuroPostgres(base.motor, synthetic, configuracion.secret_key, configuracion.zona_horaria),
             cuentas,
             configuracion.secret_key.encode(),
         )
@@ -251,7 +261,7 @@ def create_app(
         from crianzapp.infrastructure.db.tablero import TableroPostgres
         from crianzapp.presentation.tablero_estudio import registrar as registrar_tablero_estudio
 
-        registrar_tablero_estudio(app, TableroPostgres(base.motor, synthetic))
+        registrar_tablero_estudio(app, TableroPostgres(base.motor, synthetic, configuracion.zona_horaria))
     elif tablero is not None:
         from crianzapp.presentation.tablero import registrar as registrar_tablero
 
@@ -300,7 +310,7 @@ def configuracion_de(app: Flask) -> Configuracion:
 def _registrar_comandos(app: Flask) -> None:
     from crianzapp.presentation.cli_estudio import registrar as registrar_cli_estudio
 
-    registrar_cli_estudio(app, lambda: configuracion_de(app).entorno)
+    registrar_cli_estudio(app, lambda: configuracion_de(app).entorno, configuracion_de(app).zona_horaria)
 
     @app.cli.command("verificar")
     def verificar() -> None:

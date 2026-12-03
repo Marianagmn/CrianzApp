@@ -13,6 +13,7 @@ export default defineRailway((ctx) => {
       CRIANZAPP_ENTORNO: entorno,
       CRIANZAPP_BIND_IPV6: "1",
       CRIANZAPP_DEBUG: "false",
+      CRIANZAPP_ZONA_HORARIA: preserve(),
       CRIANZAPP_ARCHIVOS_DIR: "/var/lib/crianzapp/archivos",
       DATABASE_URL: preserve(),
       SECRET_KEY: preserve(),

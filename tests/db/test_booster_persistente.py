@@ -2,12 +2,13 @@
 
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import event, text
 
 from crianzapp import create_app
-from crianzapp.config import cargar_configuracion
+from crianzapp.config import cargar_configuracion, resolver_zona
 from crianzapp.infrastructure.booster import ClaveBooster, EnlacesBooster, WhatsAppSimulado
 from crianzapp.infrastructure.db import base_de_datos
 from crianzapp.infrastructure.db.booster import generar_simulacion, programar
@@ -81,3 +82,18 @@ def test_enlace_real_cuenta_solo_un_clic_concurrente_y_quita_el_referer(booster)
     assert enlaces.verificar(enlaces.firmar(envio, SLUG, int(time.time()) + 60)).modulo_slug == SLUG
     with admin.connect() as conn:
         assert conn.execute(text("SELECT count(*) FROM booster_click")).scalar_one() == 1
+
+
+def test_agenda_local_se_guarda_como_instante_y_no_se_envia_antes(booster):
+    _, admin, cliente, cuenta, enlaces = booster
+    consentimiento(cliente, "whatsapp")
+    canal = WhatsAppSimulado()
+    zona = resolver_zona("America/Bogota")
+    fecha = (datetime.now(UTC) + timedelta(hours=2)).astimezone(zona).replace(tzinfo=None)
+    with admin.begin() as conn:
+        envio = programar(conn, cuenta, SLUG, fecha, zona)
+        assert envio is not None
+        programado = conn.execute(text("SELECT scheduled_at FROM booster_delivery")).scalar_one()
+        assert programado == fecha.replace(tzinfo=zona).astimezone(UTC)
+        assert not generar_simulacion(conn, envio, enlaces, canal)
+    assert canal.mensajes == []
