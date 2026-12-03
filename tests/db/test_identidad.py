@@ -138,6 +138,16 @@ def test_bloqueo_compartido_y_respuestas_neutras(identidad_app, variables):
     client, email, _, _ = registrar(web, admin)
     for _ in range(5):
         assert login(client, email, NEW_PASSWORD).status_code == 401
+    # El primer bloqueo dura un segundo. Comprobar que se creó y fijar un
+    # vencimiento futuro para probar el segundo worker sin depender de su arranque.
+    with admin.begin() as conexion:
+        bloqueado = conexion.execute(
+            text(
+                "UPDATE identity_throttle SET blocked_until = clock_timestamp() + interval '1 minute' "
+                "WHERE blocked_until IS NOT NULL RETURNING attempts"
+            )
+        ).scalar_one()
+    assert bloqueado == 5
     other_web = create_app(cargar_configuracion(variables))
     try:
         assert login(other_web.test_client(), email).status_code == 401
