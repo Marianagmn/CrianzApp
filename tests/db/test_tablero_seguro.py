@@ -58,10 +58,15 @@ def _asistir(cliente, sesion, participante, estado="presente"):
 
 def _fechas(admin, dias):
     with admin.begin() as conn:
-        conn.execute(
-            text("UPDATE program_cohort SET starts_on = current_date - :dias, weeks = 1 WHERE id = :c"),
+        inicio = conn.execute(
+            text("""
+                UPDATE program_cohort SET
+                    starts_on = (clock_timestamp() AT TIME ZONE 'America/Bogota')::date - :dias,
+                    weeks = 1
+                WHERE id = :c RETURNING starts_on
+            """),
             {"c": C01, "dias": dias},
-        )
+        ).scalar_one()
         conn.execute(
             text(
                 "UPDATE study_membership SET started_at = clock_timestamp() - interval '30 days' WHERE cohort_id = :c"
@@ -70,10 +75,10 @@ def _fechas(admin, dias):
         )
         return conn.execute(
             text("""
-                UPDATE program_session SET scheduled_on = current_date
+                UPDATE program_session SET scheduled_on = :inicio
                 WHERE cohort_id = :c AND number = 1 RETURNING id
             """),
-            {"c": C01},
+            {"c": C01, "inicio": inicio},
         ).scalar_one()
 
 
