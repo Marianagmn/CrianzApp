@@ -71,6 +71,13 @@ Recoge las semanas 1 a 16 del [plan](docs/plan/plan-de-trabajo.md). El estado de
 - Prueba de usabilidad reproducible con una fixture inventada versionada.
 - Asistente, tablero, simulador, muro y booster no arrancan en staging ni producción hasta tener sus controles; el servidor de demo solo acepta una base local.
 
+### Correcciones de la auditoría (#60–#63)
+
+- Tablero: la línea de adherencia se corta en las semanas ocultas por k=5, en lugar de unir puntos no contiguos (#60).
+- Documentación: arquitectura implementada al corte de S16, auditoría integral y plan de mejora (#61).
+- Tablero: «hoy» se calcula en la zona del estudio (`CRIANZAPP_ZONA_HORARIA`, por defecto `America/Bogota`), no en UTC (#62).
+- Despliegue: un proceso de Gunicorn con 4 hilos mientras el historial del chat viva en memoria (ADR-010, #63).
+
 ### Pendiente para la 1.0.0
 
 Ver [docs/cierre/publicacion-v1.md](docs/cierre/publicacion-v1.md).
