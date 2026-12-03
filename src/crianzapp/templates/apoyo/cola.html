@@ -1,0 +1,30 @@
+{% extends "identidad/_base.html" %}
+{% block titulo %}Solicitudes voluntarias de apoyo{% endblock %}
+{% block contenido %}
+<h1>Solicitudes voluntarias de apoyo</h1>
+<p>Seguimiento no urgente con datos sintéticos. Consulta la
+  <a href="{{ url_for('senales.cola') }}">cola de señales</a> para alertas de protección.</p>
+{% if filas %}
+<ul>
+  {% for fila in filas %}
+  {% set ticket = fila.solicitud %}
+  <li>
+    <p>{{ categorias[ticket.categoria] }} · {{ horarios[ticket.horario] }} ·
+      {{ canales[ticket.canal] }} · {{ estados[ticket.estado] }}</p>
+    <p>Participante {{ fila.participante }} ·
+      <time datetime="{{ ticket.creada.astimezone(utc).isoformat() }}">{{ ticket.creada.astimezone(utc).date().isoformat() }} UTC</time></p>
+    {% if not ticket.cerrada %}
+    <form method="post" action="{{ url_for('apoyo.transicion', ticket=ticket.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if fila.propia %}
+      <button type="submit" class="boton" name="accion" value="cerrar">Cerrar solicitud</button>
+      {% else %}
+      <button type="submit" class="boton" name="accion" value="asignar">Tomar solicitud</button>
+      {% endif %}
+    </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p>No tienes solicitudes de apoyo visibles.</p>{% endif %}
+{% endblock %}

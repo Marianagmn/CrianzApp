@@ -58,6 +58,7 @@ def test_la_app_de_gunicorn_no_expone_piezas_pendientes(configuracion, entorno):
     rutas = {regla.rule for regla in app.url_map.iter_rules()}
 
     assert not {"/equipo/tablero", "/practicar", "/muro", "/b/<token>", "/recordatorio"} & rutas
+    assert {"/mi-cuenta/apoyo", "/equipo/apoyo", "/api/v1/support/requests"}.isdisjoint(rutas)
     # El chat existe como pantalla y API, pero sin agente responde 503 «no disponible»
     # (ADR-010; con sesión real lo prueba tests/db/test_chat.py).
     assert "/api/v1/assistant/messages" in rutas

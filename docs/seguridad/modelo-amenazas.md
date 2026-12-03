@@ -425,3 +425,11 @@ y de operación.
   llaves y el aislamiento del destino siguen bajo gestión operativa.
 - El plazo de Gunicorn con hilos vigila el proceso. La cancelación total de
   E/S y políticas de proxy requieren pruebas antes de usar proveedores reales.
+
+### Apoyo voluntario
+
+RF-13 limita cada participante a una solicitud abierta y tres registros por
+24 horas. PostgreSQL serializa los reintentos y las asignaciones. La cola
+omite solicitudes canceladas o ajenas al grant individual. Se registran
+solo preferencias acotadas, identificador y tiempos. El alcance sintético
+mantiene pendientes canal, horario de atención y plazo institucional.

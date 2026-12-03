@@ -78,7 +78,7 @@ Lo que sí puede publicarse con honestidad es una **versión preliminar** que co
 ## 6. Ensayo de integración definitivo
 
 Las secciones 1–5 registran el corte de Mariana sobre `main` `683aecd`.
-Esta sección evalúa el árbol local con #55–#64 y Alembic 0021. La columna
+Esta sección evalúa el árbol local con #55–#64 y Alembic 0022. La columna
 de evidencia describe la ejecución sintética y lo que falta para el piloto.
 
 | RC | Evidencia en el ensayo | Pendiente de aceptación |
@@ -108,7 +108,7 @@ de evidencia describe la ejecución sintética y lo que falta para el piloto.
 | 06–07, 17 | Biblioteca, prácticas publicadas y flujo editorial controlado | Contenido final y licencias |
 | 08–10 | Asistente simulado con citas, mensajes de seguridad y cola auditada | Corpus, validación profesional de guías y tiempos, aprobación del detector y SUP-18 |
 | 11–12 | Check-in, telemetría y progreso del servidor | Rectificación de check-ins según política |
-| 13 | Cola por riesgo, estrés e inactividad | Solicitud no urgente iniciada por el titular con canal, horario y responsable aprobados. La cola actual cubre los disparadores, y el canal no urgente requiere definición. |
+| 13 | Registro voluntario separado de señales. Categoría, horario y canal cerrados, confirmación, estados, asignación individual y auditoría. Verificado con datos sintéticos. | Aprobar canal, plazo, cobertura, alternativas y protocolo humano. |
 | 14–15 | Tablero acotado y vista individual mínima | Aval del alcance y supresión para el piloto |
 | 16, 19 | Exportación seudonimizada y métricas de adherencia en entorno sintético | Esquema y propósitos aprobados, evaluación de calidad de IA y trazabilidad del export fuera de la app |
 | 18, 24 | Opt-in, cancelación y entrega simulada | Horas de silencio, frecuencia y proveedor auténtico |

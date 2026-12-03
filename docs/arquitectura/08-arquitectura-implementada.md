@@ -392,7 +392,7 @@ Corte de código S15 `4f83b0f`: 1.165 pruebas locales, 138 en navegador, cobertu
 | Señales e instrumentos | Asistente simulado, estrés, tarea de inactividad y formularios | Cola con estado y tiempos, puntuación del servidor y permiso temporal de exportación |
 | Práctica y comunidad | Simulador guionizado, gimnasio, muro y enlaces firmados | Turnos y retos persistidos, moderación previa y clics idempotentes en canal simulado |
 
-Las migraciones 0008–0021 forman una sola secuencia en el ensayo. Sus tablas y
+Las migraciones 0008–0022 forman una sola secuencia. Sus tablas y
 clasificación están en el [diccionario de datos](../datos/diccionario.md#ampliación-de-esquema-en-revisión). La API JSON se verifica contra
 [OpenAPI](openapi-s3-s4.yaml). Los endpoints de salud y las páginas
 HTML siguen bajo la misma composición de Flask.
@@ -412,3 +412,9 @@ Los instantes ambiguos o inexistentes requieren un desfase explícito.
 El tablero usa la corrección de #60 para cortar series ocultas.
 RF-20 incorpora una página propia de seguimiento y remisión auditada.
 [Integración y límites](../cierre/integracion-final.md).
+
+
+La solicitud voluntaria de apoyo usa una tabla y una cola separadas de las
+alertas de protección. El servicio de pruebas verifica consentimiento de
+servicio y contacto y deriva la gestión al facilitador con grant individual.
+[Permisos RF-13](../seguridad/matriz-permisos.md#solicitudes-voluntarias-de-apoyo-rf-13).

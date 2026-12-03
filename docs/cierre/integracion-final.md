@@ -90,3 +90,20 @@ y la [revisión interna](../seguridad/pentest-2.md).
 [Lista de publicación](publicacion-v1.md) ·
 [Estado del plan](../plan/estado.md) ·
 [A1–A10](../auditoria/auditoria-integral.md#10-revisión-de-a1a10-en-el-ensayo)
+
+## Último cierre del alcance técnico
+
+La rama local `integration/final-s4-s16` parte de `0d77763` con una
+referencia de respaldo en Git. Alembic 0022 agrega RF-13. Se pueden
+registrar solicitudes voluntarias, consultar su estado, asignarlas
+dentro del alcance individual y cerrarlas. La demo añade el envío y
+el cierre en Chromium con dos sesiones. Los resultados de GitHub
+Actions de los PR originales corresponden a sus propias puntas.
+El resultado de esta rama se verifica localmente hasta que
+#59–#63 entren a `main` y se pueda publicar el PR definitivo.
+
+RF-20 mantiene el registro, seguimiento y remisión de derechos
+del titular. La atención real de RF-13 y la resolución de RF-20
+requieren el procedimiento institucional. Para el piloto también
+se mantienen guardas y los pendientes de licencias, corpus, rotación,
+correo, WhatsApp, Ragas, usabilidad, Railway, demos y actas.

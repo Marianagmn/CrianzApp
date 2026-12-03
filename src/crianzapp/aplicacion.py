@@ -159,9 +159,12 @@ def create_app(
         actividad.ofrecer_inicio if actividad else None,
     )
     if synthetic:
+        from crianzapp.infrastructure.db.apoyo import ApoyoPostgres
+        from crianzapp.presentation.apoyo import registrar as registrar_apoyo
         from crianzapp.presentation.privacidad import registrar as registrar_privacidad
 
         registrar_privacidad(app, base.motor, configuracion.zona_horaria)
+        registrar_apoyo(app, ApoyoPostgres(base.motor))
     if esquema is POR_DEFECTO:
         esquema = cargar_esquema(RUTA_ESQUEMA_ONBOARDING)
     if catalogo_programa is POR_DEFECTO:

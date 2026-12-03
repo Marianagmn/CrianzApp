@@ -65,3 +65,11 @@ En **Mi cuenta → Solicitudes sobre mis datos** puedes registrar una consulta,
 corrección, retiro o supresión en la demostración. Guarda el número de
 seguimiento. Si quieres retirar un consentimiento, usa la pantalla de
 Consentimientos. La solicitud registrada se remite a revisión.
+
+## Apoyo no urgente en la demostración
+
+En **Mi cuenta → Solicitar apoyo**, elige un tipo de orientación, franja
+y canal de preferencia. La pantalla confirma el registro y muestra el
+estado de tus solicitudes. El ensayo carece de plazo confirmado y de
+envíos externos. El enlace de orientaciones de seguridad lleva a la
+información sobre ayuda urgente.

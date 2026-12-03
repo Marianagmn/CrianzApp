@@ -52,6 +52,10 @@ class Accion(StrEnum):
     WALL_QUESTION = "wall_question"
     PRIVACY_REQUEST = "privacy_request"
     PRIVACY_REFER = "privacy_refer"
+    SUPPORT_READ = "support_read"
+    SUPPORT_CREATE = "support_create"
+    SUPPORT_ASSIGN = "support_assign"
+    SUPPORT_CLOSE = "support_close"
 
 
 class Objeto(StrEnum):
@@ -67,6 +71,7 @@ class Objeto(StrEnum):
     RESEARCH_EXPORT = "research_export"
     WALL_POST = "wall_post"
     PRIVACY_REQUEST = "privacy_request"
+    SUPPORT_REQUEST = "support_request"
 
 
 class Motivo(StrEnum):

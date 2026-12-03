@@ -198,6 +198,21 @@ def test_demo_integral_recorridos_por_rol(servidor_postgres, rol_app, rol_operad
                 assert pagina.goto(base + ruta).status == 200
                 assert correr_axe(pagina) == []
         assert _guardar(cliente, clave=uuid4()).status_code == 201
+        consentimiento(cliente, "contact")
+        assert preparada.orden(f"facilitador {facilitador} C-01 {participante}").startswith("Asignado")
+        with servido(app) as (base, navegador):
+            cuidador_ui = ingresar(navegador, base, email, PASSWORD)
+            cuidador_ui.goto(base + "/mi-cuenta/apoyo")
+            cuidador_ui.get_by_label("Tipo de apoyo").select_option("practica")
+            cuidador_ui.get_by_role("button", name="Registrar solicitud").click()
+            cuidador_ui.get_by_role("status").wait_for()
+            assert "Recibimos tu solicitud" in cuidador_ui.get_by_role("status").inner_text()
+            assert correr_axe(cuidador_ui) == []
+            equipo_ui = ingresar(navegador, base, facilitador, PASSWORD)
+            equipo_ui.goto(base + "/equipo/apoyo")
+            assert correr_axe(equipo_ui) == []
+            equipo_ui.get_by_role("button", name="Cerrar solicitud").click()
+            equipo_ui.get_by_text("Apoyo con una práctica", exact=False).filter(has_text="Cerrada").wait_for()
         investigadora = personas["investigadora"]
         exportacion = _pedir(investigadora, ESTUDIO_SINTETICO)
         assert exportacion.status_code == 201

@@ -6,7 +6,7 @@ El tag se crea **después** de fusionar todo en `main`. No se etiqueta una rama.
 
 ## Antes del tag
 
-El ensayo de revisión usa datos sintéticos y llega a Alembic `0021`.
+El ensayo de revisión usa datos sintéticos y llega a Alembic `0022`.
 Cada borrador se revisa e integra después de su base. Las evidencias
 de las corridas y las guardas constan en el [estado del plan](../plan/estado.md).
 
@@ -20,6 +20,7 @@ de las corridas y las guardas constan en el [estado del plan](../plan/estado.md)
 - [ ] Backend y seguridad de S5–S6 (#56), S7–S8 (#57) y S9–S10 (#58) revisados e integrados.
 - [ ] S11–S16 revisado e integrado (#64), con una sola cabeza de Alembic. Incluye simulador, gimnasio, muro, boosters, revisiones de seguridad, restauración, operación y documentación.
 - [ ] Validar Railway en el entorno autorizado. Confirmar proyecto y presupuesto, secretos, TLS, CIDR de proxies, dominio, roles, copias, alertas y registros. [Preparación](../operacion/railway.md).
+- [ ] Aprobar el flujo humano de RF-13, cobertura, canales y plazos de respuesta.
 - [ ] Aprobar el procedimiento de resolución de RF-20, incluidos responsable, retención, vías de revisión y copias.
 - [ ] Cerrar rotación de credenciales, custodia, retención y autorización para correo y canales reales.
 - [ ] Aval institucional, aprobaciones de ADR-010 y ADR-011 y condiciones de activación según la función.

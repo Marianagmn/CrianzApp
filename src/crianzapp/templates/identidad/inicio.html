@@ -23,6 +23,10 @@
   <p><a class="boton boton--secundario" href="{{ url_for('identidad.consentimientos') }}">Revisar mis consentimientos</a></p>
 </section>
 
+{% if url_si_existe("apoyo.cuidador") and servicio %}
+<p><a href="{{ url_for('apoyo.cuidador') }}">Solicitar apoyo</a></p>
+{% endif %}
+
 {% if url_si_existe("privacidad.solicitudes") %}
 <p><a href="{{ url_for('privacidad.solicitudes') }}">Solicitudes sobre mis datos</a></p>
 {% endif %}

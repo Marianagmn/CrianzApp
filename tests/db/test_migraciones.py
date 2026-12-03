@@ -14,7 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
-CABEZA = "0021"
+CABEZA = "0022"
 
 
 def _motor(url):
@@ -186,6 +186,7 @@ def test_upgrade_desde_0004_de_s4_llega_a_la_cabeza(alembic, url_postgres):
 # Privilegios exactos de crianzapp_app en la cabeza (docs/seguridad/permisos-bd.md).
 # Una tabla nueva sin entrada aquí hace fallar la prueba: sus permisos se revisan a propósito.
 PRIVILEGIOS_APP = {
+    "support_request": {"SELECT", "INSERT"},
     "privacy_request": {"SELECT"},
     "wall_post": {"SELECT", "INSERT"},
     "wall_reaction": {"SELECT", "INSERT"},
@@ -235,6 +236,7 @@ PRIVILEGIOS_APP = {
 }
 # UPDATE solo por columna, nunca sobre la tabla completa.
 UPDATE_POR_COLUMNA = {
+    "support_request": {"assigned_to", "assigned_at", "closed_at"},
     "wall_post": {"status"},
     "simulator_practice": {"state", "turn_count", "finished", "scores", "expires_at"},
     "research_export": {"revoked_at"},
@@ -258,6 +260,7 @@ UPDATE_POR_COLUMNA = {
 }
 # Funciones SECURITY DEFINER que la app puede ejecutar; el resto, no.
 FUNCIONES_APP = {
+    "support_facilitator_permitted(uuid,uuid,uuid)",
     "study_own_participant(uuid)",
     "study_facilitator_consent(uuid,uuid,boolean)",
     "dashboard_aggregate_role(uuid,uuid)",
@@ -311,7 +314,7 @@ def test_la_app_tiene_exactamente_los_privilegios_previstos(alembic, url_postgre
     assert funciones == FUNCIONES_APP
 
 
-@pytest.mark.parametrize("origen", ["0007", "0008", "0012", "0017"])
+@pytest.mark.parametrize("origen", ["0007", "0008", "0012", "0017", "0021"])
 def test_actualizacion_desde_cortes_de_integracion(alembic, url_postgres, origen):
     command.upgrade(alembic, origen)
     assert _revision_aplicada(url_postgres) == origen

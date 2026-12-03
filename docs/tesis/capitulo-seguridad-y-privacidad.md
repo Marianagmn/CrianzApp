@@ -44,3 +44,9 @@ volumen editorial asociado. Se verificaron un recurso cargado por la API,
 su hash, el esquema 0021, permisos y rechazo de una copia alterada.
 Esta medición de laboratorio observó RPO de 0,640 s y RTO de 1,134 s.
 [Resultados y límites](../cierre/integracion-final.md).
+
+La rama de cierre distingue el apoyo voluntario (RF-13), las señales de
+protección y las solicitudes de derechos (RF-20). Los dos flujos de
+solicitudes están acotados a la demostración sintética. La atención y
+resolución institucional quedan condicionadas a sus procedimientos.
+[Informe de cierre](../cierre/integracion-final.md).

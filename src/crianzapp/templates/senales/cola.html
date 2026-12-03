@@ -3,6 +3,7 @@
 {% block titulo %}Cola de señales{% endblock %}
 {% block contenido %}
 <h1>Cola de señales</h1>
+<p><a href="{{ url_for('apoyo.cola') }}">Ver solicitudes voluntarias de apoyo</a></p>
 <p>Entorno de prueba. La cola simula el protocolo de revisión.</p>
 {% if filas %}
 {% set categorias = {'autolesion': 'Autolesión', 'riesgo_adulto': 'Riesgo de daño', 'abuso': 'Riesgo de abuso', 'estres': 'Estrés elevado', 'inactividad': 'Seguimiento por inactividad'} %}

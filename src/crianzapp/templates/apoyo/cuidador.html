@@ -1,0 +1,40 @@
+{% extends "identidad/_base.html" %}
+{% block titulo %}Solicitar apoyo{% endblock %}
+{% block contenido %}
+<h1>Solicitar apoyo</h1>
+<p>Este formulario es para orientación no urgente sobre el programa y las prácticas.
+  El ensayo registra tu solicitud. Aún no hay plazo confirmado ni atención inmediata.</p>
+<p>Si necesitas ayuda urgente, consulta las
+  <a href="{{ url_for('publico.transparencia') }}">orientaciones de seguridad</a>.</p>
+{% if confirmada %}<p role="status">Recibimos tu solicitud. Puedes consultar su estado aquí.</p>{% endif %}
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if permitido %}
+<form method="post" action="{{ url_for('apoyo.cuidador') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="clave" value="{{ clave }}">
+  {% for nombre, etiqueta, opciones in (("categoria", "Tipo de apoyo", categorias),
+      ("horario", "Horario preferido", horarios), ("canal", "Canal preferido", canales)) %}
+  <p>
+    <label for="apoyo-{{ nombre }}">{{ etiqueta }}</label>
+    <select id="apoyo-{{ nombre }}" name="{{ nombre }}" required>
+      {% for valor, texto in opciones.items() %}<option value="{{ valor }}">{{ texto }}</option>{% endfor %}
+    </select>
+  </p>
+  {% endfor %}
+  <p>Las preferencias quedan registradas para el ensayo. La plataforma no envía mensajes ni realiza llamadas.</p>
+  <button type="submit" class="boton">Registrar solicitud</button>
+</form>
+<h2>Mis solicitudes de apoyo</h2>
+{% if filas %}
+<ul>
+  {% for fila in filas %}
+  <li>{{ categorias[fila.categoria] }} · {{ estados[fila.estado] }} ·
+    <time datetime="{{ fila.creada.astimezone(utc).isoformat() }}">{{ fila.creada.astimezone(utc).date().isoformat() }} UTC</time></li>
+  {% endfor %}
+</ul>
+{% else %}<p>Aún no tienes solicitudes de apoyo.</p>{% endif %}
+{% else %}
+<p>Para solicitar apoyo necesitas una inscripción activa y aceptar servicio y contacto.
+  <a href="{{ url_for('identidad.consentimientos') }}">Revisar consentimientos</a>.</p>
+{% endif %}
+{% endblock %}

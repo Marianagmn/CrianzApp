@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ## [Sin publicar]
 
+- RF-13. Solicitudes voluntarias de apoyo con datos mínimos, consentimiento, idempotencia, asignación individual, auditoría y seguimiento en la demostración sintética. Alembic 0022.
+
 - Ensayo local de #55–#64. Conserva la trazabilidad 0.9.0, las gráficas con huecos, la auditoría y el plan de mejora, la zona del estudio y Gunicorn con un proceso y cuatro hilos.
 - 0018 acota y audita la resolución de cuentas y cambios de alcance. 0019 alinea la ventana de inactividad. 0020 registra y permite remitir solicitudes RF-20. 0021 guarda la programación del booster sintético.
 - Copia conjunta y restauración verificable de PostgreSQL y archivos. Demo integral sin proveedores externos. [Evidencia](docs/cierre/integracion-final.md).

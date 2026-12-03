@@ -26,3 +26,6 @@
 
 El ensayo posterior conserva el resultado de S16 e incorpora la trazabilidad
 de RC, RF, RNF y los objetivos de investigación. [Verificación de integración](../cierre/integracion-final.md).
+
+La [integración definitiva](../cierre/integracion-final.md) incorpora
+apoyo voluntario sintético y su validación por roles.

@@ -53,3 +53,11 @@ El tablero, la asistencia y el seguimiento usan la zona horaria configurada
 para el estudio. La página de solicitudes de privacidad pertenece al
 titular. La remisión de un ticket corresponde al rol de mantenimiento en
 el ensayo y al responsable que designe la institución para el piloto.
+
+## Solicitudes voluntarias de apoyo
+
+En **Cola de señales → Ver solicitudes voluntarias de apoyo**, consulta
+los tickets de las personas asignadas individualmente. Puedes asumir
+un ticket disponible o cerrar uno propio. La preferencia de canal es
+un dato del ensayo. Los tiempos de respuesta y la atención real se
+definen en el protocolo aprobado.

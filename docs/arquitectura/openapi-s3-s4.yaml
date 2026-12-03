@@ -142,6 +142,96 @@ paths:
       responses:
         '204': {description: Caracterización guardada}
         default: {$ref: '#/components/responses/Error'}
+  /support/requests:
+    get:
+      operationId: misSolicitudesApoyo
+      description: Titular inscrito con sesión y consentimientos de servicio y contacto vigentes.
+      responses:
+        '200':
+          description: Solicitudes del titular dentro de su cohorte actual.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [solicitudes]
+                properties:
+                  solicitudes: {type: array, items: {$ref: '#/components/schemas/SolicitudApoyo'}}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: solicitarApoyo
+      description: Registra una solicitud no urgente de prueba. No se contacta a nadie ni hay plazo confirmado.
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [categoria, horario, canal]
+              properties:
+                categoria: {enum: [programa, practica, otro]}
+                horario: {enum: [manana, tarde, sin_preferencia]}
+                canal: {enum: [plataforma, llamada]}
+      responses:
+        '200':
+          description: Repetición de la misma solicitud.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SolicitudApoyo'}
+        '201':
+          description: Solicitud registrada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SolicitudApoyo'}
+        '409': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        default: {$ref: '#/components/responses/Error'}
+  /team/support-requests:
+    get:
+      operationId: solicitudesApoyoEquipo
+      description: Facilitador con asignación individual vigente y titular con consentimientos vigentes.
+      responses:
+        '200':
+          description: Cola de apoyo dentro del alcance del facilitador.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [solicitudes]
+                properties:
+                  solicitudes:
+                    type: array
+                    items:
+                      allOf:
+                        - {$ref: '#/components/schemas/SolicitudApoyo'}
+                        - type: object
+                          required: [participante, propia]
+                          properties:
+                            participante: {type: string, format: uuid}
+                            propia: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /team/support-requests/{ticket}/transition:
+    post:
+      operationId: gestionarSolicitudApoyo
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: ticket, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accion]
+              properties:
+                accion: {enum: [asignar, cerrar]}
+      responses:
+        '204': {description: Transición aplicada o repetida dentro del alcance.}
+        default: {$ref: '#/components/responses/Error'}
   /team/signals/{senal}/transition:
     post:
       operationId: actualizarSenal
@@ -762,6 +852,20 @@ components:
             properties:
               received: {const: true}
   schemas:
+    SolicitudApoyo:
+      type: object
+      required: [id, categoria, horario, canal, estado, creada, asignada, cerrada, cancelada, plazo_confirmado]
+      properties:
+        id: {type: string, format: uuid}
+        categoria: {enum: [programa, practica, otro]}
+        horario: {enum: [manana, tarde, sin_preferencia]}
+        canal: {enum: [plataforma, llamada]}
+        estado: {enum: [recibida, asignada, cerrada, cancelada]}
+        creada: {type: string, format: date-time}
+        asignada: {type: [string, 'null'], format: date-time}
+        cerrada: {type: [string, 'null'], format: date-time}
+        cancelada: {type: [string, 'null'], format: date-time}
+        plazo_confirmado: {const: false}
     Email: {type: string, format: email, maxLength: 254}
     Password: {type: string, minLength: 15, maxLength: 128, writeOnly: true}
     Token: {type: string, pattern: '^[A-Za-z0-9_-]{43}$', writeOnly: true}

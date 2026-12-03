@@ -118,3 +118,17 @@ enumeradas en el [estado del plan](../plan/estado.md#funcionalidades-deshabilita
 Un ticket remitido queda a la espera de decisión institucional. El procedimiento
 de acceso, rectificación, retiro, supresión y tratamiento de copias se aprueba
 antes del uso real.
+
+## Solicitudes voluntarias de apoyo (RF-13)
+
+| Recurso | Actor | Alcance |
+|---|---|---|
+| `/mi-cuenta/apoyo`, `GET/POST /api/v1/support/requests` | Titular | Inscripción, sesión y consentimientos de servicio y contacto vigentes. Solo la cohorte actual. POST con CSRF y clave idempotente. |
+| `/equipo/apoyo`, `GET /api/v1/team/support-requests` | Facilitador | Grant individual en la cohorte actual del titular y los mismos consentimientos. Visualiza sus tickets y los que están disponibles para asumir. |
+| `POST /api/v1/team/support-requests/{ticket}/transition` | Facilitador con alcance individual | Toma un ticket disponible o cierra uno propio. Registra la transición y aplica CSRF. |
+
+La asignación automática elige un facilitador individual vigente. Si el
+grant deja de estar vigente, otro facilitador individual puede asumir un
+ticket abierto dentro del alcance. Retiro del consentimiento de servicio o
+contacto, retiro de inscripción y traslado cancelan las solicitudes abiertas.
+La solicitud registra preferencias y estado sin enviar comunicaciones.

@@ -173,3 +173,9 @@ Las corridas conservaron las 16 omisiones por el corpus SUP-20. El [capítulo de
 y sus correcciones, con 0021 como última migración. Mariana y Julián acordaron
 D1–D6. D7/D8 y los supuestos del protocolo conservan su estado institucional.
 Consultar [evidencia y secuencia de integración](../cierre/integracion-final.md).
+
+
+La [rama definitiva local](../cierre/integracion-final.md) amplía ese corte
+con RF-13 y Alembic 0022. Las solicitudes voluntarias tienen su propio
+seguimiento y permanecen separadas de las señales de riesgo. La publicación
+depende de la revisión e integración de #59–#63.
