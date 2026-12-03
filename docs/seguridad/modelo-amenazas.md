@@ -414,3 +414,14 @@ El hallazgo de formularios corregido se reproduce en la
 reúne controles y resultados pasivos. La aceptación de riesgos residuales
 y la autorización de uso real corresponden a los responsables del estudio
 y de operación.
+
+## Revisión de integración
+
+- La búsqueda operativa de cuentas se limita al estudio y deja un resultado
+  correlacionado sin correo. La firma de mantenimiento tiene acceso separado.
+- La página RF-20 exige sesión vigente y CSRF al escribir. El titular consulta
+  sus propios tickets. El registro se limita a tipos y estados sin narrativa.
+- El manifiesto firmado vincula volúmenes y datos PostgreSQL. La custodia de
+  llaves y el aislamiento del destino siguen bajo gestión operativa.
+- El plazo de Gunicorn con hilos vigila el proceso. La cancelación total de
+  E/S y políticas de proxy requieren pruebas antes de usar proveedores reales.

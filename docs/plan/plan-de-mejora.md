@@ -150,3 +150,10 @@ Metas **propuestas**: se fijan con la investigadora antes del piloto y no se aju
 | Sobrecarga del facilitador | Mensajes semanales sin enviar | Plantillas de mensaje y tablero que muestre solo lo accionable |
 | El aval de ética llega tarde | Sin fecha a mitad de enero | La v1.0 se entrega con datos sintéticos y el piloto pasa a 1.1, como ya prevé el plan |
 | Cuota de la API de IA | Evaluaciones fallidas por límite | Corridas espaciadas, LLM simulado en CI y presupuesto acordado |
+
+## 8. Seguimiento del ensayo
+
+Estado actualizado de A1–A10 y evidencias en la
+[revisión de la auditoría](../auditoria/auditoria-integral.md#10-revisión-de-a1a10-en-el-ensayo).
+Las propuestas opcionales conservan su priorización histórica. El bloqueo de
+integración corresponde a la revisión de #59–#63 y su incorporación a `main`.

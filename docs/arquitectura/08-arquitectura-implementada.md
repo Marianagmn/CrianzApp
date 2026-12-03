@@ -1,6 +1,6 @@
 # 08. Arquitectura implementada
 
-- **Estado.** Describe la base incorporada en #53 y la arquitectura de seguridad de S4–S16 en revisión. El [estado del plan](../plan/estado.md) identifica qué entró a `main` y qué sigue en borrador. Las piezas restringidas usan datos y adaptadores sintéticos bajo `PENDIENTES_DE_CONTROLES`.
+- **Estado.** Describe la arquitectura base de #53 y el ensayo local de #55–#64. El [estado del plan](../plan/estado.md) identifica qué entró a `main` y qué sigue en borrador. Las piezas restringidas usan datos y adaptadores sintéticos bajo `PENDIENTES_DE_CONTROLES`.
 - **Para qué:** explicar qué existe hoy, cómo se conecta y quién es dueño de cada parte. El diseño objetivo de octubre está en [03](03-arquitectura-y-api.md); las decisiones, en los [ADR](#7-decisiones).
 - **Cómo se mantiene:** cada PR que agrega un módulo, una tabla, una ruta o una decisión actualiza la sección correspondiente. Las tablas de rutas y de tablas salen del código (`app.url_map` y `migrations/`), no de memoria.
 
@@ -392,7 +392,7 @@ Corte de código S15 `4f83b0f`: 1.165 pruebas locales, 138 en navegador, cobertu
 | Señales e instrumentos | Asistente simulado, estrés, tarea de inactividad y formularios | Cola con estado y tiempos, puntuación del servidor y permiso temporal de exportación |
 | Práctica y comunidad | Simulador guionizado, gimnasio, muro y enlaces firmados | Turnos y retos persistidos, moderación previa y clics idempotentes en canal simulado |
 
-Las migraciones 0008–0017 forman una sola secuencia. Sus tablas y
+Las migraciones 0008–0021 forman una sola secuencia en el ensayo. Sus tablas y
 clasificación están en el [diccionario de datos](../datos/diccionario.md#ampliación-de-esquema-en-revisión). La API JSON se verifica contra
 [OpenAPI](openapi-s3-s4.yaml). Los endpoints de salud y las páginas
 HTML siguen bajo la misma composición de Flask.
@@ -404,3 +404,11 @@ La ejecución local verificó estos límites de proceso y una restauración
 del esquema y sus grants. La validación de hosts, TLS y proxy en
 plataforma sigue pendiente. [Preparación de Railway](../operacion/railway.md),
 [recuperación](../operacion/respaldo-y-recuperacion.md).
+
+
+Los instantes se guardan como `timestamptz`. El día, la semana, los cortes y
+la interpretación de una hora sin desfase usan `CRIANZAPP_ZONA_HORARIA`.
+Los instantes ambiguos o inexistentes requieren un desfase explícito.
+El tablero usa la corrección de #60 para cortar series ocultas.
+RF-20 incorpora una página propia de seguimiento y remisión auditada.
+[Integración y límites](../cierre/integracion-final.md).

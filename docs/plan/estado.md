@@ -166,3 +166,10 @@ Las corridas conservaron las 16 omisiones por el corpus SUP-20. El [capítulo de
 **Hecho (2026-12-02):** #53 (`integration/s4-s16-base`, con #37 y #39–#52) se fusionó en `main` como `123398e` ([registro](integracion-s4-s16.md)). Se verificó `main` y se cerraron #37 y #39–#52 con un comentario que enlaza #53. Las ramas de esos PR no se han borrado: su limpieza se coordina aparte. Cada borrador dependiente cambia a `main` cuando su base se integra y se concilian las diferencias.
 
 *Histórico (reemplazado):* la propuesta anterior era fusionar #37 → #38 → #39 → … → #52 uno a uno con squash, cambiando la base del siguiente cada vez. Se descartó porque cada squash reescribe la base de la rama siguiente y repetía los conflictos de S2.
+
+## Ensayo definitivo de integración
+
+`main` permanece en el corte `683aecd`. El ensayo reúne las puntas de #55–#64
+y sus correcciones, con 0021 como última migración. Mariana y Julián acordaron
+D1–D6. D7/D8 y los supuestos del protocolo conservan su estado institucional.
+Consultar [evidencia y secuencia de integración](../cierre/integracion-final.md).

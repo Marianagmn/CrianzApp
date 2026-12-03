@@ -23,3 +23,6 @@
 - Respecto a los objetivos de la investigadora (OE-4, OE-6, OE-8): qué variables se pueden medir hoy y cuáles dependen del piloto.
 - Lo que aprendimos de llevar un prototipo de IA a un sistema con garantías: verificar en código lo que el modelo promete.
 - Trabajo futuro, con la lista de pendientes del [estado del plan](../plan/estado.md).
+
+El ensayo posterior conserva el resultado de S16 e incorpora la trazabilidad
+de RC, RF, RNF y los objetivos de investigación. [Verificación de integración](../cierre/integracion-final.md).

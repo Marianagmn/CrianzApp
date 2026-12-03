@@ -58,3 +58,10 @@ En la demostración del muro puedes compartir historias y victorias ficticias co
 - **123:** emergencias.
 - **106:** salud mental, gratuita, las 24 horas.
 - **141 del ICBF:** protección de la niñez.
+
+## Solicitudes sobre tus datos
+
+En **Mi cuenta → Solicitudes sobre mis datos** puedes registrar una consulta,
+corrección, retiro o supresión en la demostración. Guarda el número de
+seguimiento. Si quieres retirar un consentimiento, usa la pantalla de
+Consentimientos. La solicitud registrada se remite a revisión.

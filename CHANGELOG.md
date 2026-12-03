@@ -4,12 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ## [Sin publicar]
 
+- Ensayo local de #55–#64. Conserva la trazabilidad 0.9.0, las gráficas con huecos, la auditoría y el plan de mejora, la zona del estudio y Gunicorn con un proceso y cuatro hilos.
+- 0018 acota y audita la resolución de cuentas y cambios de alcance. 0019 alinea la ventana de inactividad. 0020 registra y permite remitir solicitudes RF-20. 0021 guarda la programación del booster sintético.
+- Copia conjunta y restauración verificable de PostgreSQL y archivos. Demo integral sin proveedores externos. [Evidencia](docs/cierre/integracion-final.md).
+
 - Línea base tras #53 y propuesta de inscripción de participantes (#54).
 - Auditoría de trazabilidad de requisitos frente a `main` ([04-trazabilidad-v1](docs/requisitos/04-trazabilidad-v1.md)).
 
 ## [0.9.0] — 2026-12-02 — versión preliminar
 
-**Primera versión etiquetada. No es la 1.0.0:** congela la base integrada (S1–S16 de Mariana y S1–S4 de Julián), solo con datos sintéticos. El asistente, el tablero, el simulador, el muro y el booster están construidos pero no arrancan en staging ni producción hasta tener sus controles de seguridad. Qué requisito está cumplido, apagado o pendiente: [trazabilidad](docs/requisitos/04-trazabilidad-v1.md). Qué falta para la 1.0.0: [lista de publicación](docs/cierre/publicacion-v1.md).
+**Corte preliminar documentado por Mariana.** Recoge la base integrada (S1–S16 de Mariana y S1–S4 de Julián), solo con datos sintéticos. El asistente, el tablero, el simulador, el muro y el booster están construidos pero no arrancan en staging ni producción hasta tener sus controles de seguridad. Qué requisito está cumplido, apagado o pendiente: [trazabilidad](docs/requisitos/04-trazabilidad-v1.md). Qué falta para la 1.0.0: [lista de publicación](docs/cierre/publicacion-v1.md).
 
 Recoge las semanas 1 a 16 del [plan](docs/plan/plan-de-trabajo.md). El estado de cada pieza está en [docs/plan/estado.md](docs/plan/estado.md).
 

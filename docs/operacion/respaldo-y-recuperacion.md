@@ -48,3 +48,30 @@ de restaurar. La base de origen conservó ambas marcas del ensayo.
 
 Los tiempos describen el ensayo de laboratorio. Faltan objetivos, tamaños
 y condiciones operativas del entorno real.
+
+## Copia conjunta del esquema y los archivos
+
+Usar el entorno virtual del proyecto, PostgreSQL 16 y un destino privado nuevo.
+El comando mantiene un bloqueo compartido sobre la tabla de metadatos durante
+la copia. Eso permite que `pg_dump` lea el esquema y evita nuevas entradas
+editoriales hasta que terminen ambas copias. Los archivos incluidos se verifican
+contra sus tamaños y hashes. El manifiesto firmado vincula la base y el volumen.
+
+```sh
+python scripts/operacion/respaldo_integral.py respaldo /custodia/copia-nueva /volumen/editorial
+python scripts/operacion/respaldo_integral.py restauracion /custodia/copia-nueva /ensayo/volumen-nuevo
+```
+
+El segundo comando exige una base vacía y marcada como desechable. Comprueba
+el cifrado y firma de ambos componentes antes de aplicar la base y verifica
+que el volumen restaurado corresponde a sus metadatos. Publica el directorio
+de archivos después de comprobarlo. Si la validación final falla, conservar
+la copia y desechar exclusivamente el destino de laboratorio marcado.
+
+En el segundo ensayo local se subió un PNG por la API editorial, se copió
+Alembic 0021 y después se subió un segundo recurso. La restauración conservó
+la primera fila, su archivo y el hash, el permiso de auditoría y la exclusión de
+lectura del booster. Una copia alterada fue rechazada antes de tocar el destino.
+El **RPO observado fue 0,640 s** y el **RTO observado fue 1,134 s** en esta muestra.
+El ensayo usa llaves efímeras y datos sintéticos. La frecuencia, custodia y
+objetivos operativos requieren aprobación.

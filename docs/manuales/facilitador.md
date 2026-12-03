@@ -46,3 +46,10 @@ y comprobar sus registros en la infraestructura de despliegue.
 ## 6. Pregunta de la semana
 
 Escríbela para el muro: corta y abierta. Por ejemplo, «¿Cuál fue tu momento de conexión favorito esta semana?».
+
+## Alcance de privacidad y horario
+
+El tablero, la asistencia y el seguimiento usan la zona horaria configurada
+para el estudio. La página de solicitudes de privacidad pertenece al
+titular. La remisión de un ticket corresponde al rol de mantenimiento en
+el ensayo y al responsable que designe la institución para el piloto.

@@ -107,3 +107,14 @@ Los controles se prueban con datos sintéticos y guardas por entorno.
 
 El uso real del muro, simulador y boosters requiere las revisiones
 enumeradas en el [estado del plan](../plan/estado.md#funcionalidades-deshabilitadas-o-sintéticas).
+
+## Solicitudes de privacidad (RF-20)
+
+| Recurso | Actor | Alcance |
+|---|---|---|
+| GET y POST `/mi-cuenta/privacidad` | Titular con sesión vigente | Solo tickets de la cuenta. POST con CSRF y tipo de solicitud acotado. |
+| `flask estudio remitir-solicitud-privacidad` | Mantenimiento sintético | Remite un ticket a una cuenta activa y verificada. Registra la remisión y conserva el origen de datos. |
+
+Un ticket remitido queda a la espera de decisión institucional. El procedimiento
+de acceso, rectificación, retiro, supresión y tratamiento de copias se aprueba
+antes del uso real.

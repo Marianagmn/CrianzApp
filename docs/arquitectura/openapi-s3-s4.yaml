@@ -5,7 +5,8 @@ info:
   description: >-
     Contrato same-origin de identidad, estudio, contenido, asistente y práctica
     para pruebas sintéticas. La disponibilidad depende de la configuración,
-    la sesión, los permisos y el consentimiento de cada ruta.
+    la sesión, los permisos y el consentimiento de cada ruta. El formulario
+    HTML de solicitudes de privacidad RF-20 se documenta en la matriz de permisos.
 servers:
   - url: /api/v1
 paths:

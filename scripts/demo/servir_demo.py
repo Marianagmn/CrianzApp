@@ -228,6 +228,7 @@ def preparar(url_servidor: str, invitaciones: int = 3, mostrar=print, integral: 
     from sqlalchemy import create_engine, event, pool, text
 
     from crianzapp import create_app
+    from crianzapp.calendario import dia_local
     from crianzapp.config import cargar_configuracion
     from crianzapp.domain.authorization.modelo import Rol
     from crianzapp.infrastructure.db import base_de_datos
@@ -256,8 +257,14 @@ def preparar(url_servidor: str, invitaciones: int = 3, mostrar=print, integral: 
     if archivos is not None:
         variables["CRIANZAPP_ARCHIVOS_DIR"] = archivos.name
         variables["CRIANZAPP_TABLERO_POSTGRES"] = "true"
+    configuracion = cargar_configuracion(
+        variables
+        | {
+            "CRIANZAPP_ZONA_HORARIA": os.environ.get("CRIANZAPP_ZONA_HORARIA", ""),
+        }
+    )
     app = create_app(
-        cargar_configuracion(variables),
+        configuracion,
         asistente=AsistenteDemostracion() if integral else None,
         tablero=None if integral else TableroSintetico(),
         simulador=True,
@@ -265,7 +272,11 @@ def preparar(url_servidor: str, invitaciones: int = 3, mostrar=print, integral: 
         muro_postgres=integral,
     )
     motor = base_de_datos(app).motor  # rol de la URL: dueño de la base desechable (mantenimiento)
-    sembrar_programa(motor)
+    if integral:
+        hoy = dia_local(datetime.now(UTC), configuracion.zona_horaria)
+        sembrar_programa(motor, semanas=1, inicio=hoy - timedelta(days=2))
+    else:
+        sembrar_programa(motor)
     sembrar_contenido(motor)
 
     # El operador se registra por la API, como cualquier cuenta; su grant lo concede mantenimiento.

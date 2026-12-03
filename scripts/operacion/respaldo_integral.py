@@ -5,7 +5,9 @@ import hashlib
 import io
 import re
 import shutil
-import subprocess
+
+# Los procesos reciben listas de argumentos y ejecutables de operación, sin shell.
+import subprocess  # nosec B404
 import tarfile
 import tempfile
 from pathlib import Path
@@ -21,7 +23,7 @@ LIMITE = 10 * 1024 * 1024
 
 
 def ejecutar(*args: str) -> None:
-    subprocess.run(args, check=True)  # noqa: S603  # nosec B603 (argumentos, sin shell)
+    subprocess.run(args, check=True)  # noqa: S603  # nosec B603
 
 
 def resumen(path: Path) -> str:

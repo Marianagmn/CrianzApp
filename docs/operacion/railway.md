@@ -52,3 +52,17 @@ la revisión de Alembic y las pruebas de hosts y proxies. Ejecutar la
 autorizado y repetir la [restauración](respaldo-y-recuperacion.md) en una
 base desechable antes de promover un cambio de esquema. Cualquier prueba
 de comunicaciones externas debe seguir el aval de la función.
+
+## Parámetros del ensayo definitivo
+
+`CRIANZAPP_ZONA_HORARIA` usa una zona IANA, Bogotá por defecto. Gunicorn usa
+un proceso y cuatro hilos para conservar el historial local. `PORT` e IPv6
+siguen disponibles. El timeout del proceso carece de alcance sobre la
+duración de cada petición con hilos. Antes de habilitar el asistente,
+validar un límite de extremo a extremo con proveedores y proxy autorizados.
+[ADR-010](../arquitectura/adr/ADR-010-historial-servidor-ttl.md).
+
+La validación de plataforma requiere acceso al proyecto y entorno,
+consentimiento de presupuesto, plan de PostgreSQL 16, cuentas separadas,
+dominio y DNS, CIDR del proxy y destinatarios de alertas. Los ensayos se
+realizaron en Docker. [Seguimiento](../cierre/integracion-final.md).

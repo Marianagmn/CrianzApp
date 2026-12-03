@@ -34,3 +34,13 @@ Las pruebas respaldan el comportamiento en escenarios definidos por el equipo. L
 ## Conclusiones
 
 El prototipo permite verificar de extremo a extremo inscripción, adherencia, atención de señales, práctica y exportación seudonimizada con datos sintéticos. PostgreSQL concentra la integridad de los cambios, la autorización acota el acceso y las pruebas reproducen los recorridos desde el navegador hasta la base. La evidencia permite describir qué variables están instrumentadas para OE-4, OE-6 y OE-8. Medir esos objetivos en participantes requiere el piloto aprobado y sus instrumentos. [Capítulos compartidos](capitulos-compartidos.md).
+
+## Verificación posterior del ensayo
+
+La conciliación con los PR de Mariana conserva el corte anterior como
+evidencia. El ensayo añadió registro y remisión de solicitudes RF-20,
+aplicó la zona del estudio y restauró en PostgreSQL los metadatos y el
+volumen editorial asociado. Se verificaron un recurso cargado por la API,
+su hash, el esquema 0021, permisos y rechazo de una copia alterada.
+Esta medición de laboratorio observó RPO de 0,640 s y RTO de 1,134 s.
+[Resultados y límites](../cierre/integracion-final.md).

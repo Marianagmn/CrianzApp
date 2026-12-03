@@ -7,6 +7,7 @@ desarrollo y pruebas: escribe con el rol de migraciones, nunca con el de la app.
 
 from __future__ import annotations
 
+from datetime import date
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import Engine, text
@@ -23,8 +24,11 @@ def uuid_de(tipo: str, codigo: str) -> UUID:
 ESTUDIO_SINTETICO = uuid_de("estudio", "estudio-sintetico")
 
 
-def sembrar_programa(engine: Engine, semilla: int = 42, cohortes: int = 3, semanas: int = 12) -> dict[str, int]:
-    datos = generar(semilla=semilla, cohortes=cohortes, por_cohorte=1, semanas=semanas)
+def sembrar_programa(
+    engine: Engine, semilla: int = 42, cohortes: int = 3, semanas: int = 12, *, inicio: date | None = None
+) -> dict[str, int]:
+    opciones = {"inicio": inicio} if inicio is not None else {}
+    datos = generar(semilla=semilla, cohortes=cohortes, por_cohorte=1, semanas=semanas, **opciones)
     with engine.begin() as conn:
         for cohorte in datos.cohortes:
             conn.execute(

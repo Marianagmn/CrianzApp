@@ -73,3 +73,14 @@ Se reabre si:
 - la usabilidad (S15) muestra que se pierde contexto con frecuencia;
 - se despliega con más de dos workers;
 - la investigadora pide analizar conversaciones, lo que exigiría consentimiento explícito y un ADR nuevo.
+
+
+En el ensayo, el historial está protegido por candado dentro de un proceso.
+La invalidación, la reserva de concurrencia y las cuotas se comparten mediante
+PostgreSQL. La política de salida limita tiempos de conexión y lectura por
+operación, y el turno descarta resultados posteriores al presupuesto monotónico.
+Con `gthread`, `timeout=30` mide silencio del proceso. La lectura por fragmentos
+puede alargar el tiempo de una solicitud aunque cada lectura se mantenga
+dentro del límite. La validación de cancelación real y carga con proveedores
+aprobados queda pendiente antes de habilitar el asistente en el piloto.
+[Gunicorn](https://docs.gunicorn.org/en/stable/settings.html#timeout) · [HTTPX](https://www.python-httpx.org/advanced/timeouts/).

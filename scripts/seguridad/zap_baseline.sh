@@ -43,6 +43,12 @@ trap limpiar EXIT
 mkdir -m 1777 "$trabajo/zap"
 install -m 0644 "$raiz/scripts/seguridad/zap-baseline.conf" "$trabajo/zap/"
 compose up --build --wait --wait-timeout 120
+resultado=0
 docker run --rm --network "${proyecto}_interna" \
   --mount "type=bind,source=$trabajo/zap,target=/zap/wrk" \
-  "$imagen" zap-baseline.py -t http://app:8000 -m 1 -T 5 -s -c zap-baseline.conf
+  "$imagen" zap-baseline.py -t http://app:8000 -m 1 -T 5 -s -c zap-baseline.conf || resultado=$?
+printf '\nRutas observadas en el acceso del stack, sin salud del contenedor:\n'
+compose logs --no-color --no-log-prefix app |
+  sed -nE 's/^"([A-Z]+) ([^ ?"]+) HTTP\/[0-9.]+" ([0-9]+).*/\1 \2 \3/p' |
+  awk '$2 !~ /^\/health\//' | LC_ALL=C sort -u
+exit "$resultado"

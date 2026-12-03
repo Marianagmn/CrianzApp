@@ -1,6 +1,6 @@
 # Diccionario de datos
 
-La primera tabla recoge la base de identidad y estudio. El esquema en revisión llega a Alembic `0017`. La titularidad funcional corresponde a Julián para
+La primera tabla recoge la base de identidad y estudio. El esquema en revisión llega a Alembic `0021`. La titularidad funcional corresponde a Julián para
 identidad, consentimientos, autorización y auditoría, y a Mariana para
 caracterización, catálogo y semilla. «App» significa `crianzapp_app`.
 La clasificación aplica también en pruebas. Los datos seudonimizados siguen
@@ -58,6 +58,11 @@ decisión institucional.
 | 0015 | `gym_challenge`, `gym_attempt`, `gym_badge` · día, ítem, opción, retroalimentación e insignia | Progreso individual seudonimizado | Una oferta e intento diario. Otorgamiento de insignia idempotente. |
 | 0016 | `booster_delivery`, `booster_click` · envío, cuenta, módulo, canal, vigencia y marca de clic | Relación operativa separada del identificador de clic | Opt-in revocable y primer clic idempotente. La app no tiene acceso directo a estas tablas. |
 | 0017 | `wall_post`, `wall_reaction`, `wall_report`, `wall_block`, `wall_question` · cuerpo, alias, estado, señales de moderación y pregunta | Contenido sintético y actividad seudonimizada | Titularidad y cohorte. Solo publicaciones aprobadas en el feed. |
+
+| 0018 | Resolución de cuenta, auditoría de alcance y trigger de grant | Trazabilidad del operador con UUID de correlación, sin correo en auditoría | Una firma acotada para el rol de operador, sin lectura directa de identidad |
+| 0019 | Función de inactividad con zona IANA | Usa el último evento y el día civil del estudio | Señal idempotente por episodio, sin relato |
+| 0020 | `privacy_request` · titular, clase, fecha, plazo interno y remisión | Solicitud de derechos con metadatos personales mínimos | Titular de sesión. Mantenimiento asigna revisión. Sin texto libre ni acciones de borrado |
+| 0021 | `booster_delivery.scheduled_at` | Instante UTC acordado para entregar en canal sintético | Consentimiento vigente, horario y expiración límites del envío |
 
 Los privilegios exactos se comprueban en
 `tests/db/test_migraciones.py::PRIVILEGIOS_APP`. El acceso, la finalidad y

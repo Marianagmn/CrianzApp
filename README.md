@@ -147,6 +147,13 @@ El resto se trabaja en carga compartida y equitativa; las reglas están en el [p
 
 El asistente viene del repositorio `AsistenteCrianza` (avances 2 y 3 del curso de IA): RAG con evaluación Ragas y luego un agente con tool calling y búsqueda web controlada. Su incorporación está en el [plan de migración](docs/plan/migracion-chatbot.md).
 
+## Demostración integral
+
+El modo `--integral` usa cuentas y bases desechables, los roles PostgreSQL
+`crianzapp_app` y `crianzapp_operador`, persistencia del estudio y un
+asistente simulado local. Ver los recorridos por rol y la evidencia en el
+[cierre de integración](docs/cierre/integracion-final.md).
+
 ## Identidad y estudio
 
 El [contrato OpenAPI](docs/arquitectura/openapi-s3-s4.yaml) recoge las rutas de
