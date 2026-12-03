@@ -9,18 +9,33 @@ auditoría de cada acceso a la vista individual.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, date, datetime, tzinfo
 
 from flask import Blueprint, Flask, abort, make_response, render_template, request
 from flask.typing import ResponseReturnValue
 
 from crianzapp.application.dashboard import metricas
 from crianzapp.application.dashboard.metricas import FuenteTablero
+from crianzapp.config import ZONA_POR_DEFECTO, resolver_zona
 from crianzapp.presentation import graficas
 from crianzapp.presentation.auth import principal
 
 
-def registrar(app: Flask, fuente: FuenteTablero, hasta: date | None = None, sintetico: bool = True) -> None:
+def hoy_en(zona: tzinfo, ahora: datetime | None = None) -> date:
+    """El día de hoy en la zona del estudio. `ahora` debe tener zona; por defecto, el reloj."""
+    return (ahora or datetime.now(UTC)).astimezone(zona).date()
+
+
+def registrar(
+    app: Flask,
+    fuente: FuenteTablero,
+    hasta: date | None = None,
+    sintetico: bool = True,
+    zona: tzinfo | None = None,
+) -> None:
+    # «Hoy» es el día en la zona del estudio, no en la del servidor (UTC en el contenedor):
+    # si no, de 19:00 a 24:00 en Colombia una semana se daría por completa un día antes.
+    zona = zona or resolver_zona(ZONA_POR_DEFECTO)
     bp = Blueprint("tablero", __name__)
 
     @bp.get("/equipo/tablero")
@@ -32,7 +47,7 @@ def registrar(app: Flask, fuente: FuenteTablero, hasta: date | None = None, sint
         elegida = request.args.get("cohorte", cohortes[0])
         if elegida not in cohortes:
             abort(404)
-        corte = hasta or date.today()
+        corte = hasta or hoy_en(zona)
         datos = fuente.datos(elegida, corte)
         puntos = metricas.serie_semanal(datos, hasta=corte)
         respuesta = make_response(

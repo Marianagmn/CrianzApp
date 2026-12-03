@@ -169,7 +169,7 @@ def create_app(
     if tablero is not None:
         from crianzapp.presentation.tablero import registrar as registrar_tablero
 
-        registrar_tablero(app, tablero)
+        registrar_tablero(app, tablero, zona=configuracion.zona_horaria)
     _registrar_comandos(app)
     return app
 
