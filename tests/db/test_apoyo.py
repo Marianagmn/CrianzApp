@@ -33,7 +33,7 @@ def _equipo(fixture, participante, cohorte=C01):
     cuenta = servicio.cuenta(correo, operador, ESTUDIO_SINTETICO, uuid4())
     grant = servicio.asignar_facilitador(operador, cuenta, cohorte, participante, uuid4())
     assert login(cliente, correo).status_code == 200
-    return cliente, grant
+    return cliente, grant, correo
 
 
 def _accion(cliente, ticket, accion):
@@ -46,8 +46,8 @@ def test_ambito_individual_consentimiento_y_cancelacion(operacion):  # noqa: F81
     web, admin, servicio, operador = operacion
     cuidador, _, _, participante = _cuidadora(web, admin, servicio, operador)
     otro, _, _, _ = _cuidadora(web, admin, servicio, operador, C02)
-    cohortal, _ = _equipo(operacion, None)
-    facilitador, _ = _equipo(operacion, participante)
+    cohortal, _, _ = _equipo(operacion, None)
+    facilitador, _, correo_facilitador = _equipo(operacion, participante)
     assert web.test_client().get(SOLICITUDES).status_code == 401
     assert _crear(cuidador).status_code == 403
     consentimiento(cuidador, "service")
@@ -81,6 +81,8 @@ def test_ambito_individual_consentimiento_y_cancelacion(operacion):  # noqa: F81
     assert nueva.status_code == 201
     assert servicio.trasladar(operador, participante, C02, uuid4())
     assert cuidador.get(SOLICITUDES).status_code == 401
+    assert _accion(facilitador, nueva.json["id"], "cerrar").status_code == 401
+    assert login(facilitador, correo_facilitador).status_code == 200
     assert _accion(facilitador, nueva.json["id"], "cerrar").status_code == 404
     with admin.connect() as conn:
         acciones = (
@@ -116,8 +118,8 @@ def test_reintentos_concurrentes_reasignacion_y_limite(operacion):  # noqa: F811
     assert len(tickets) == 1
     ticket = tickets.pop()
 
-    primero, grant = _equipo(operacion, participante)
-    segundo, _ = _equipo(operacion, participante)
+    primero, grant, _ = _equipo(operacion, participante)
+    segundo, _, _ = _equipo(operacion, participante)
     with ThreadPoolExecutor(max_workers=2) as hilos:
         resultados = list(hilos.map(lambda c: _accion(c, ticket, "asignar").status_code, (primero, segundo)))
     assert sorted(resultados) == [204, 404]
