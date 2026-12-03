@@ -42,3 +42,13 @@ La definición IaC se validó sintácticamente. El ensayo local con Docker
 verificó PostgreSQL 16, el rol de migraciones, la revisión `0017`, Gunicorn
 en IPv6 y puerto 8111, el UID 10001, la sonda y HTTP 200 de disponibilidad. Pendientes de plataforma:
 proyecto, cuenta, plan, dominio, redes de proxy y secreto por servicio.
+
+
+## Evidencia de operación autorizada
+
+Registrar la revisión aplicada, la respuesta de ambos endpoints de salud,
+la revisión de Alembic y las pruebas de hosts y proxies. Ejecutar la
+[sonda y el procedimiento de incidentes](incidentes.md) desde el entorno
+autorizado y repetir la [restauración](respaldo-y-recuperacion.md) en una
+base desechable antes de promover un cambio de esquema. Cualquier prueba
+de comunicaciones externas debe seguir el aval de la función.

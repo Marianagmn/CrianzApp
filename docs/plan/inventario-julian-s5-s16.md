@@ -1,5 +1,7 @@
 # Inventario de las responsabilidades de Julián, S5 a S16
 
+**Actualización del 2 de diciembre de 2026.** El [estado del plan](estado.md#evidencia-de-la-revisión) recoge el avance de #55–#58 y #64, con una sola cabeza de Alembic `0017` en revisión. Las secciones siguientes conservan la línea base desde la que se retomó el trabajo. Las guardas requieren los controles, las dependencias y las aprobaciones de cada pieza. La validación con datos reales y las decisiones de activación siguen abiertas.
+
 - **Corte:** 2026-12-02, sobre `main` `123398e` (#53 fusionado: pila de Mariana hasta `402a99d` + correcciones de integración). Ver [integración S4–S16](integracion-s4-s16.md).
 - **Línea base:** 880 pytest + 129 e2e = 1009 aprobadas, 0 fallidas, 16 omitidas (corpus, SUP-20), cobertura 90 %, cabeza de Alembic `0007`.
 - **Para qué:** saber, semana por semana, qué dejó Mariana, qué existe a medias y qué falta realmente, antes de implementar. **No es un plan aprobado**: las decisiones pendientes se toman con Mariana en cada PR.

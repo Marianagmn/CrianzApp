@@ -260,10 +260,9 @@ def create_app(
     return app
 
 
-# Piezas que hoy solo se pueden inyectar en desarrollo y pruebas, con datos sintéticos o
-# agentes simulados, porque aún les faltan controles de seguridad (docs/plan/estado.md,
-# «Funcionalidades deshabilitadas»). Cada semana que implemente sus controles retira su
-# entrada de aquí, con pruebas, en el mismo PR.
+# Piezas restringidas a desarrollo y pruebas mientras se completan las dependencias y
+# aprobaciones de cada función. La activación requiere su validación y pruebas en el
+# entorno autorizado. Ver «Funcionalidades deshabilitadas o sintéticas» en el estado del plan.
 PENDIENTES_DE_CONTROLES: Final = {
     "asistente": (
         "S9: validar el escalamiento y confirmar un equipo de atención, junto con las aprobaciones de "

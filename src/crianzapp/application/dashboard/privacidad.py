@@ -88,6 +88,7 @@ def informe(datos: m.DatosCohorte, miembros_por_semana: list[set[str]]) -> dict[
     visible = n >= K
     return {
         "resumen": asdict(resumen) | {"participantes": n if visible else None},
+        # El formato de la gráfica requiere n. El cero oculta el tamaño semanal del grupo.
         "puntos": [asdict(p) | {"n": 0} for p in puntos],
         "embudo": [asdict(e) for e in embudo],
         "estres": [asdict(b) for b in estres],

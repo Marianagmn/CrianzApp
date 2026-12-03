@@ -1,8 +1,11 @@
 openapi: 3.1.0
 info:
-  title: CrianzApp, identidad y estudio
+  title: CrianzApp, identidad, estudio y práctica
   version: 1.0.0
-  description: Contrato same-origin de S3 y S4 para pruebas sintéticas.
+  description: >-
+    Contrato same-origin de identidad, estudio, contenido, asistente y práctica
+    para pruebas sintéticas. La disponibilidad depende de la configuración,
+    la sesión, los permisos y el consentimiento de cada ruta.
 servers:
   - url: /api/v1
 paths:
