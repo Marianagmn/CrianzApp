@@ -37,3 +37,19 @@
 - **E2E:** publicar queda «en revisión» y cada reacción se envía una sola vez.
 
 **Pendiente de Julián:** la API (`POST /api/v1/muro/publicaciones`, `/{id}/reacciones`, `/{id}/reportes`), la cola de moderación, el rate limit y la sanitización. Mientras no exista el blueprint `muro_api`, la pantalla es de solo lectura y lo dice (no ofrece acciones que fallarían).
+
+## Integración sintética S13
+
+`create_app(muro_postgres=True)` habilita el flujo para pruebas aisladas.
+Cada cuidador accede al feed de su cohorte con servicio vigente. Los
+moderadores se limitan al estudio de su grant, y la cola muestra texto
+y estado, sin mostrar cuentas ni participantes. Los reportes ocultan el
+contenido hasta revisión. Bloquear impide publicar y oculta el contenido
+de la persona en esa cohorte. La pregunta semanal se ofrece por cohorte
+y semana de Bogotá. Las reacciones son cerradas e idempotentes.
+
+Los controles automáticos descartan marcas HTML, enlaces, algunos
+identificadores y expresiones de riesgo. Los nombres y otros
+identificadores en lenguaje natural requieren revisión humana.
+Antes del piloto quedan pendientes las reglas de SUP-11 y el protocolo
+de contacto/acompañamiento. Staging y producción conservan la guarda.

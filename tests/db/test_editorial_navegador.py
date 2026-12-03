@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
+from playwright.sync_api import expect
 
 from crianzapp.domain.authorization.modelo import Rol
 from crianzapp.infrastructure.db.estudio import OperadorGrants
@@ -52,21 +53,18 @@ def test_crear_revisar_aprobar_y_publicar_desde_la_interfaz(identidad_app):
         assert "El juego compartido calma." in pagina.locator(".editorial__previa").inner_text()
         assert correr_axe(pagina) == []
         pagina.get_by_role("button", name="Enviar a revisión").click()
-        pagina.wait_for_load_state("networkidle")
-        assert "en revision" in pagina.get_by_role("heading", level=1).inner_text()
+        expect(pagina.get_by_role("heading", level=1)).to_contain_text("en revision")
         assert pagina.get_by_role("button", name="Aprobar").count() == 0  # la autora no revisa
 
         revision = ingresar(navegador, base, revisora, PASSWORD)
         revision.goto(url_version)
         revision.get_by_role("button", name="Aprobar").click()
-        revision.wait_for_load_state("networkidle")
-        assert "aprobada" in revision.get_by_role("heading", level=1).inner_text()
+        expect(revision.get_by_role("heading", level=1)).to_contain_text("aprobada")
 
         publicacion = ingresar(navegador, base, publicadora, PASSWORD)
         publicacion.goto(url_version)
         publicacion.get_by_role("button", name="Publicar").click()
-        publicacion.wait_for_load_state("networkidle")
-        assert "publicada" in publicacion.get_by_role("heading", level=1).inner_text()
+        expect(publicacion.get_by_role("heading", level=1)).to_contain_text("publicada")
 
         cuidadora = ingresar(navegador, base, lectora, PASSWORD)
         cuidadora.goto(base + "/biblioteca/modulo/jugar-juntos")
@@ -92,7 +90,7 @@ def test_publicar_sin_cumplir_muestra_los_problemas(identidad_app):
         revision = ingresar(navegador, base, revisora, PASSWORD)
         revision.goto(f"{base}/editorial/versiones/{version}")
         revision.get_by_role("button", name="Aprobar").click()
-        revision.wait_for_load_state("networkidle")
+        expect(revision.get_by_role("heading", level=1)).to_contain_text("aprobada")
         publicacion = ingresar(navegador, base, publicadora, PASSWORD)
         publicacion.goto(f"{base}/editorial/versiones/{version}")
         assert "10 y 15 minutos" in publicacion.get_by_text("Antes de publicar").locator("..").inner_text()

@@ -429,6 +429,8 @@ def test_matriz_api_exige_politica_a_todas_las_rutas_de_estudio(variables, esque
         cargar_configuracion(variables | {"CRIANZAPP_TABLERO_POSTGRES": "true"}),
         esquema=esquema_onboarding,
         catalogo_programa=catalogo_programa,
+        simulador=True,
+        muro_postgres=True,
     )
     contrato = Path(__file__).resolve().parents[2] / "docs/arquitectura/openapi-s3-s4.yaml"
     paths = yaml.safe_load(contrato.read_text())["paths"]

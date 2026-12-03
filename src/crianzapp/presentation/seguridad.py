@@ -16,7 +16,7 @@ import ipaddress
 from collections.abc import Iterable
 from wsgiref.types import StartResponse, WSGIApplication, WSGIEnvironment
 
-from flask import Flask, Response, g, render_template
+from flask import Flask, Response, g, render_template, request
 from flask.typing import ResponseReturnValue
 from flask_talisman import Talisman
 from flask_wtf.csrf import CSRFError, CSRFProtect
@@ -69,6 +69,13 @@ def registrar(app: Flask, configuracion: Configuracion) -> None:
     # Registrado antes que Talisman: Flask ejecuta los after_request en orden inverso, así que
     # este corre después y solo amplía la CSP de la respuesta que lo pidió (ver permitir_marcos).
     app.after_request(_ampliar_frame_src)
+
+    @app.after_request
+    def enlace_privado(respuesta: Response) -> Response:
+        if request.path.startswith("/b/"):
+            respuesta.headers["Referrer-Policy"] = "no-referrer"
+            respuesta.headers["Cache-Control"] = "no-store"
+        return respuesta
 
     talisman = Talisman(
         app,

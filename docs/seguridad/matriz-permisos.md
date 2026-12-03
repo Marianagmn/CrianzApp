@@ -1,4 +1,4 @@
-# Matriz de permisos y rutas de S3–S4
+# Matriz de permisos y rutas de identidad, estudio y práctica
 
 RF-01, RF-02, RF-03, RF-04 y RF-21. La matriz conceptual está en
 [Datos, privacidad y seguridad §2](../arquitectura/04-datos-privacidad-ia-seguridad.md).
@@ -35,15 +35,6 @@ con OpenAPI y exige una política declarada a cada ruta del estudio. Los filtros
 por titular o grant de participante. Los grants de mantenimiento se serializan
 por cuenta y revocan sus sesiones al cambiar privilegios.
 
-## Funciones futuras
-
-| Función | Política prevista | Estado |
-|---|---|---|
-| Exportaciones e informes del investigador | A/C con protocolo aprobado y variables codificadas | Pendiente de protocolo y funcionalidad |
-| Operación técnica | A para métricas y configuración técnica | Rutas futuras |
-| Edición y validación | C con separación de responsabilidades | Rutas futuras |
-| Moderación | Rol `moderator` de estudio (0008) con permiso específico según SUP-16 | Pendiente de protocolo de moderación |
-
 ## Alcances de grant (0008, propuesta D3/D6)
 
 | Grant | Alcance | Puede | No puede |
@@ -59,7 +50,6 @@ por cuenta y revocan sus sesiones al cambiar privilegios.
 
 Una cuenta con cualquier grant distinto de `caregiver` no se puede inscribir como
 participante, y una cuenta inscrita no puede recibir un grant de facilitador.
-| Notificaciones y WhatsApp | Autorización de canal por finalidad y activación aprobada | Canal inactivo |
 
 ## Check-ins (S7)
 
@@ -95,3 +85,25 @@ grant de estudio.
 | `/api/v1/research/exports` y descarga/revocación por UUID | N | C estudio, sesión propia y permiso vigente para descargar | N |
 
 Los controles se prueban con datos sintéticos y guardas por entorno.
+
+## Flujo editorial (S5)
+
+| Acción | Grant vigente | Restricción |
+|---|---|---|
+| Crear, editar, enviar | `content_editor` | Borrador editable, envío a revisión. |
+| Solicitar cambios, aprobar | `content_reviewer` | Otra cuenta revisa la versión. Se deniega la revisión de su propio contenido. |
+| Publicar, retirar | `content_publisher` | Puede publicar aunque también sea autora, una vez que otra cuenta aprobó la versión y se cumplen las comprobaciones de publicación. Retiro solo sobre contenido publicado. |
+| Consultar y descargar la versión publicada | Cuenta con acceso de biblioteca | Sesión y consentimiento de servicio vigentes. Los recursos inéditos requieren autorización editorial. |
+
+## Práctica y comunidad (S11–S13)
+
+| Recurso | Actor | Requisitos |
+|---|---|---|
+| `/practicar` y turnos/pista de `/api/v1/simulador` | Cuidador | Participación y sesión vigentes, consentimiento, alcance de la práctica y límites. |
+| `/gimnasio`, progreso y `/api/v1/gimnasio/respuestas` | Cuidador | Participación propia y consentimiento. Corrección e insignias controladas por el servidor. |
+| `/muro` y publicación, reacciones o reportes | Cuidador | Cohorte propia, finalidad vigente y reglas de moderación. El feed muestra lo aprobado. |
+| `/equipo/muro` y moderación o preguntas semanales | `moderator` | Estudio con grant vigente. La cola presenta contenido y estado con seudónimo. |
+| `/b/{token}` | Titular de un enlace vigente | Firma y vencimiento verificados, canal consentido y envío vigente. Un clic por envío. La biblioteca conserva sus propios controles de acceso. |
+
+El uso real del muro, simulador y boosters requiere las revisiones
+enumeradas en el [estado del plan](../plan/estado.md#funcionalidades-deshabilitadas-o-sintéticas).

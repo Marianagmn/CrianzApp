@@ -1,6 +1,6 @@
 # ADR-011 — Simulador de role-play guionizado, sin texto generado por IA
 
-- **Estado:** Propuesta (la acepta Julián con el red-team de S11)
+- **Estado:** Propuesta revisada en S11, pendiente de aceptación y SUP-12
 - **Fecha:** 2026-12-02
 - **Decisores:** Mariana (propone), Julián (red-team y aceptación)
 - **Requisitos/ADR relacionadas:** RC-16, RF-23, SUP-12, ADR-004 (corpus cerrado), ADR-005 (sin transcripciones), ADR-008 (fase 4 detrás de banderas)
@@ -32,7 +32,12 @@ Opción 2.
   - 6 turnos y 500 caracteres por respuesta;
   - aviso permanente de ficción;
   - cada respuesta pasa por el detector de riesgo: si revela un riesgo real, la práctica **termina** y se muestra el mensaje de seguridad;
-  - solo se guardan puntajes en memoria, nunca el texto (ADR-005).
+  - PostgreSQL conserva estado, puntajes y retroalimentación fija para reintentos. La respuesta de la persona
+    se usa en memoria para evaluar y generar una huella autenticada, sin conservar el texto (ADR-005).
+  - Cada práctica se liga a la sesión web, al escenario y a la versión del guion. Caduca a los 30 minutos.
+    Se conservan hasta seis resultados por práctica. Al reiniciar se invalida el identificador anterior.
+  - Un turno se ejecuta en una transacción. Los reintentos con la misma clave y el mismo cuerpo recuperan
+    el resultado. Los límites por cuenta e IP se comparten entre procesos.
 - **Activación:** solo existe con `create_app(simulador=True)` (bandera de la fase 4, ADR-008).
 
 ## Consecuencias
@@ -43,7 +48,10 @@ Opción 2.
 - **Costos:**
   - La conversación es menos natural.
   - Los indicadores léxicos pueden no reconocer respuestas válidas con otras palabras. Se mitiga con la pista y la revisión de la investigadora.
-- **Seguridad:** el red-team de Julián (S11) se centra en el detector de riesgo, los límites y el XSS. Ya no hace falta un filtro de salida de un modelo.
+- **Seguridad:** S11 revisa aislamiento, caducidad, concurrencia, reintentos, codificación de salida y el
+  corte por riesgo con datos sintéticos. Cuando la cola de S9 está activa, la interrupción origina
+  una señal por categoría. Una falla de esa cola se informa y conserva el cierre de la práctica
+  mientras la transacción principal siga disponible.
 
 ## Revisión
 

@@ -120,3 +120,11 @@ Solo mantenimiento puede publicar definiciones y programar ventanas.
 `crianzapp_app` lee ambas tablas, lee e inserta `instrument_response`
 y `research_export`, y solo actualiza `revoked_at` del permiso de exportación.
 El rol no lee directamente el vínculo privado de identidad.
+
+## Fase 4 (0014–0017)
+
+Las prácticas conservan estado efímero, puntajes y reintentos bajo la
+sesión web. Gimnasio y muro usan escritura por inserción, con actualización
+del estado del muro por columna. Las tablas de envíos de booster y clics
+quedan fuera del rol web. Ese rol ejecuta una función acotada para contar
+el primer clic con opt-in vigente.

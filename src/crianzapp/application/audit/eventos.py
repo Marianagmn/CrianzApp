@@ -43,6 +43,13 @@ class Accion(StrEnum):
     RESEARCH_EXPORT_CREATE = "research_export_create"
     RESEARCH_EXPORT_DOWNLOAD = "research_export_download"
     RESEARCH_EXPORT_REVOKE = "research_export_revoke"
+    WALL_POST = "wall_post"
+    WALL_REPORT = "wall_report"
+    WALL_APPROVE = "wall_approve"
+    WALL_REJECT = "wall_reject"
+    WALL_HIDE = "wall_hide"
+    WALL_BLOCK = "wall_block"
+    WALL_QUESTION = "wall_question"
 
 
 class Objeto(StrEnum):
@@ -56,6 +63,7 @@ class Objeto(StrEnum):
     COHORT = "cohort"
     SAFETY_SIGNAL = "safety_signal"
     RESEARCH_EXPORT = "research_export"
+    WALL_POST = "wall_post"
 
 
 class Motivo(StrEnum):
