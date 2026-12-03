@@ -31,8 +31,10 @@ import os
 import secrets
 import shlex
 import sys
+import tempfile
 import threading
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
@@ -45,6 +47,21 @@ HOSTS_LOCALES = frozenset({"127.0.0.1", "localhost", "::1"})
 PREFIJO = "crianzapp_demo_prueba_"
 MARCA = "crianzapp: base desechable de demo"
 OPERADOR = "operador@example.com"
+
+
+class AsistenteDemostracion:
+    def responder(self, mensaje: str, historial=None) -> dict[str, Any]:
+        return {
+            "answer": "Respuesta de demostración. Prueba una pausa breve antes de responder.",
+            "mode": "no_llm",
+            "sources": [],
+            "tool_calls": [],
+            "llm_calls": 0,
+            "tokens": 0,
+            "latencia_ms": 0,
+            "abstained": False,
+            "escalated": False,
+        }
 
 
 def comprobar_base_local(url: str) -> None:
@@ -114,12 +131,18 @@ class Demo:
     operador: UUID
     nombre_base: str
     url_base: str
+    archivos: tempfile.TemporaryDirectory | None = None
+    mantenimiento: Any = None
 
     def orden(self, linea: str) -> str:
         """Una orden de la consola de operador; devuelve el texto a mostrar."""
         from sqlalchemy import text
 
         from crianzapp.application.authorization.inscripcion import OperacionRechazada
+        from crianzapp.domain.authorization.modelo import Rol
+        from crianzapp.infrastructure.db.estudio import OperadorGrants
+        from crianzapp.infrastructure.db.instrumentos import programar
+        from crianzapp.infrastructure.instrumentos import cargar
         from crianzapp.sinteticos.sembrado import ESTUDIO_SINTETICO
 
         partes = shlex.split(linea)
@@ -150,6 +173,36 @@ class Demo:
                         op, s.cuenta(email, op, ESTUDIO_SINTETICO, uuid4()), cohorte(codigo), participante, uuid4()
                     )
                     return f"Asignado (grant {grant})."
+                case ["equipo", email, codigo_rol] if self.archivos is not None:
+                    rol = Rol(codigo_rol)
+                    if rol not in {
+                        Rol.RESEARCHER,
+                        Rol.MODERATOR,
+                        Rol.CONTENT_EDITOR,
+                        Rol.CONTENT_REVIEWER,
+                        Rol.CONTENT_PUBLISHER,
+                    }:
+                        return "Rol fuera de la demostración."
+                    cuenta = s.cuenta(email, op, ESTUDIO_SINTETICO, uuid4())
+                    estudio = ESTUDIO_SINTETICO if rol in {Rol.RESEARCHER, Rol.MODERATOR} else None
+                    motor = self.mantenimiento
+                    grant = OperadorGrants(motor).asignar(
+                        cuenta, rol, estudio, None, None, datetime.now(UTC), None, "operations", uuid4()
+                    )
+                    return f"Rol asignado ({grant})."
+                case ["instrumento", codigo_instrumento, codigo_cohorte] if self.archivos is not None:
+                    motor = self.mantenimiento
+                    ahora = datetime.now(UTC)
+                    with motor.begin() as conn:
+                        programar(
+                            conn,
+                            cohorte(codigo_cohorte),
+                            cargar(codigo_instrumento),
+                            "pre",
+                            ahora - timedelta(minutes=5),
+                            ahora + timedelta(hours=1),
+                        )
+                    return "Instrumento de prueba programado."
                 case ["ayuda"] | ["help"]:
                     return AYUDA
             return "Orden desconocida. Escribe «ayuda»."
@@ -163,13 +216,13 @@ AYUDA = """Órdenes del operador (solo cuentas sintéticas):
   inscribir <correo> <cohorte>            p. ej. inscribir demo-1@example.com C-01
   trasladar <participante> <cohorte>
   retirar <participante>
-  facilitador <correo> <cohorte> [<participante>]"""
+  facilitador <correo> <cohorte> [<participante>]
+  equipo <correo> <researcher|moderator|content_editor|content_reviewer|content_publisher> (modo integral)
+  instrumento <código> <cohorte> (modo integral)"""
 
 
-def preparar(url_servidor: str, invitaciones: int = 3, mostrar=print) -> Demo:  # type: ignore[no-untyped-def]
+def preparar(url_servidor: str, invitaciones: int = 3, mostrar=print, integral: bool = False) -> Demo:  # type: ignore[no-untyped-def]
     """Crea la base, migra, siembra, registra al operador y devuelve la demo lista."""
-    from datetime import UTC, datetime
-
     from alembic import command
     from alembic.config import Config
     from sqlalchemy import create_engine, event, pool, text
@@ -198,13 +251,18 @@ def preparar(url_servidor: str, invitaciones: int = 3, mostrar=print) -> Demo:  
             os.environ.pop("DATABASE_URL", None)
         else:
             os.environ["DATABASE_URL"] = anterior
+    variables = {"CRIANZAPP_ENTORNO": "pruebas", "SECRET_KEY": secrets.token_hex(32), "DATABASE_URL": url}
+    archivos = tempfile.TemporaryDirectory(prefix="crianzapp-demo-archivos-") if integral else None
+    if archivos is not None:
+        variables["CRIANZAPP_ARCHIVOS_DIR"] = archivos.name
+        variables["CRIANZAPP_TABLERO_POSTGRES"] = "true"
     app = create_app(
-        cargar_configuracion(
-            {"CRIANZAPP_ENTORNO": "pruebas", "SECRET_KEY": secrets.token_hex(32), "DATABASE_URL": url}
-        ),
-        tablero=TableroSintetico(),  # demo 3: /equipo/tablero con datos sintéticos
-        simulador=True,  # demo 4: /practicar (fase 4, detrás de bandera)
-        muro=MuroSintetico(),  # demo 4: /muro con publicaciones sintéticas
+        cargar_configuracion(variables),
+        asistente=AsistenteDemostracion() if integral else None,
+        tablero=None if integral else TableroSintetico(),
+        simulador=True,
+        muro=None if integral else MuroSintetico(),
+        muro_postgres=integral,
     )
     motor = base_de_datos(app).motor  # rol de la URL: dueño de la base desechable (mantenimiento)
     sembrar_programa(motor)
@@ -253,7 +311,28 @@ def preparar(url_servidor: str, invitaciones: int = 3, mostrar=print) -> Demo:  
     for numero in range(1, invitaciones + 1):
         email = f"demo-{numero}@example.com"
         mostrar(f"  {email}  código: {IdentidadPostgres(motor).invitacion_sintetica(email)}")
-    return Demo(app, OperadorPostgres(servicio_motor), operador, nombre, url)
+    mantenimiento = None
+    if integral:
+        mantenimiento = create_engine(url, poolclass=pool.NullPool)
+        with mantenimiento.connect() as conn:
+            con_app = conn.execute(text("SELECT 1 FROM pg_roles WHERE rolname = 'crianzapp_app'")).scalar()
+        if not con_rol or not con_app:
+            mantenimiento.dispose()
+            servicio_motor.dispose()
+            motor.dispose()
+            borrar_base(url_servidor, nombre)
+            if archivos is not None:
+                archivos.cleanup()
+            raise SystemExit("La demo integral requiere los roles PostgreSQL crianzapp_app y crianzapp_operador.")
+
+        @event.listens_for(motor, "connect")
+        def como_app(raw, _record):  # type: ignore[no-untyped-def]
+            with raw.cursor() as cursor:
+                cursor.execute("SET ROLE crianzapp_app")
+            raw.commit()
+
+        motor.dispose()
+    return Demo(app, OperadorPostgres(servicio_motor), operador, nombre, url, archivos, mantenimiento)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -261,12 +340,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--servidor", required=True, help="URL de un PostgreSQL local (p. ej. …/postgres).")
     parser.add_argument("--puerto", type=int, default=5000)
     parser.add_argument("--invitaciones", type=int, default=3)
+    parser.add_argument("--integral", action="store_true", help="Usa persistencia del estudio y asistente simulado.")
     parser.add_argument("--conservar", action="store_true", help="No borrar la base al salir.")
     args = parser.parse_args(argv)
     comprobar_base_local(args.servidor)
 
     origen = f"http://127.0.0.1:{args.puerto}"
-    demo = preparar(args.servidor, args.invitaciones, lambda m: print(m.replace("{origen}", origen), flush=True))
+    if args.integral and args.conservar:
+        parser.error("La demostración integral usa un volumen temporal. Exporta un respaldo antes de terminar.")
+    demo = preparar(
+        args.servidor, args.invitaciones, lambda m: print(m.replace("{origen}", origen), flush=True), args.integral
+    )
 
     def consola() -> None:
         print("\n" + AYUDA + "\n", flush=True)
@@ -280,6 +364,8 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         if not args.conservar:
             borrar_base(args.servidor, demo.nombre_base)
+        if demo.archivos is not None:
+            demo.archivos.cleanup()
     return 0
 
 

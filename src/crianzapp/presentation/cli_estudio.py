@@ -30,7 +30,7 @@ VARIABLE_OPERADOR = "CRIANZAPP_OPERADOR_DATABASE_URL"
 VARIABLE_MANTENIMIENTO = "CRIANZAPP_MANTENIMIENTO_DATABASE_URL"
 
 
-def registrar(app: Flask, entorno: Callable[[], Entorno], zona: tzinfo) -> None:
+def registrar(app: Flask, entorno: Callable[[], Entorno], zona: Callable[[], tzinfo]) -> None:
     grupo = click.Group("estudio", help="Operación del estudio: inscribir, retirar, trasladar y asignar.")
     app.cli.add_command(grupo)
 
@@ -118,8 +118,8 @@ def registrar(app: Flask, entorno: Callable[[], Entorno], zona: tzinfo) -> None:
                     cohorte(engine, codigo_cohorte)[0],
                     cargar(codigo),
                     etapa,
-                    instante_utc(desde, zona),
-                    instante_utc(hasta, zona),
+                    instante_utc(desde, zona()),
+                    instante_utc(hasta, zona()),
                 )
         except ValueError as error:
             raise click.ClickException(str(error)) from None
@@ -170,7 +170,7 @@ def registrar(app: Flask, entorno: Callable[[], Entorno], zona: tzinfo) -> None:
         if entorno() is not Entorno.PRUEBAS:
             raise click.ClickException("La tarea está habilitada en el entorno de pruebas.")
         s = servicio()
-        creadas = ejecutar(lambda: s.senales_inactividad(operador, estudio, uuid4(), str(zona)))
+        creadas = ejecutar(lambda: s.senales_inactividad(operador, estudio, uuid4(), str(zona())))
         click.echo(f"Señales creadas: {creadas}.")
 
     @grupo.command("retirar")

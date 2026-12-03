@@ -94,3 +94,47 @@ def test_la_demo_trabaja_solo_en_su_base_marcada(demo, servidor_postgres):
     assert nombre.startswith(servir_demo.PREFIJO) and marca == servir_demo.MARCA
     with pytest.raises(SystemExit, match="no es una base desechable"):
         servir_demo.asegurar_base_de_demo(servidor_postgres)  # la base del servidor no se toca
+
+
+@pytest.mark.e2e
+def test_demo_integral_recorrido_del_cuidador(servidor_postgres, rol_app, rol_operador):
+    from crianzapp.infrastructure.db import base_de_datos
+
+    from .navegador import correr_axe, ingresar, servido
+    from .test_autorizacion import consentimiento
+    from .test_identidad import csrf, login
+
+    mensajes = []
+    preparada = servir_demo.preparar(servidor_postgres, invitaciones=1, mostrar=mensajes.append, integral=True)
+    app, email = preparada.app, "demo-1@example.com"
+    cliente = app.test_client()
+    try:
+        registro = {"email": email, "password": PASSWORD, "invitation": _codigo(mensajes, email)}
+        assert (
+            cliente.post("/api/v1/auth/register", json=registro, headers={"X-CSRFToken": csrf(cliente)}).status_code
+            == 202
+        )
+        assert (
+            cliente.post(
+                "/api/v1/auth/verify",
+                json={"token": _token(mensajes, email, "verify")},
+                headers={"X-CSRFToken": csrf(cliente)},
+            ).status_code
+            == 204
+        )
+        assert preparada.orden(f"inscribir {email} C-01").startswith("Inscrita")
+        assert login(cliente, email).status_code == 200
+        consentimiento(cliente, "service")
+        consentimiento(cliente, "research")
+        assert preparada.orden("instrumento nps C-01") == "Instrumento de prueba programado."
+        with servido(app) as (base, navegador):
+            pagina = ingresar(navegador, base, email, PASSWORD)
+            for ruta in ("/biblioteca", "/practicar", "/gimnasio", "/muro", "/instrumentos", "/mi-cuenta/privacidad"):
+                assert pagina.goto(base + ruta).status == 200
+                assert correr_axe(pagina) == []
+    finally:
+        base_de_datos(app).motor.dispose()
+        preparada.servicio.engine.dispose()
+        preparada.mantenimiento.dispose()
+        preparada.archivos.cleanup()
+        servir_demo.borrar_base(servidor_postgres, preparada.nombre_base)
