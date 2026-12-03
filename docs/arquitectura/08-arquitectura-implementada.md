@@ -1,6 +1,6 @@
-# 08. Arquitectura implementada (corte semana 6)
+# 08. Arquitectura implementada (corte semana 16)
 
-- **Estado:** vigente al 2026-12-02. Describe la rama de integración S4–S16 (`main` `bae359e` + #37 y #39–#52; [registro](../plan/integracion-s4-s16.md)), todavía sin fusionar. Asistente, tablero, simulador, muro y booster solo se pueden inyectar en desarrollo y pruebas: `create_app` los rechaza en staging y producción hasta tener sus controles (`PENDIENTES_DE_CONTROLES`).
+- **Estado:** vigente al 2026-12-02 sobre `main` `683aecd` (S1–S16 de Mariana y S1–S4 de Julián, integrados con #53; [registro](../plan/integracion-s4-s16.md)). Asistente, tablero, simulador, muro y booster solo se pueden inyectar en desarrollo y pruebas: `create_app` los rechaza en staging y producción hasta tener sus controles (`PENDIENTES_DE_CONTROLES`, §9). Los PR #55–#58 de Julián (inscripción, editorial, check-ins, tablero real, señales, instrumentos y export) **no** están reflejados aquí hasta fusionarse.
 - **Para qué:** explicar qué existe hoy, cómo se conecta y quién es dueño de cada parte. El diseño objetivo de octubre está en [03](03-arquitectura-y-api.md); las decisiones, en los [ADR](#7-decisiones).
 - **Cómo se mantiene:** cada PR que agrega un módulo, una tabla, una ruta o una decisión actualiza la sección correspondiente. Las tablas de rutas y de tablas salen del código (`app.url_map` y `migrations/`), no de memoria.
 
@@ -66,18 +66,22 @@ flowchart TB
 flowchart TB
   subgraph P[presentation · Flask]
     pub[publico] --- auth[auth + sesiones] --- authz[authz] --- onb[onboarding] --- bib[biblioteca] --- asis[asistente]
+    tab[tablero + graficas] --- sim[simulador] --- f4[fase4 · muro y booster]
     seg[seguridad · CSP, CSRF, proxies] --- traz[trazabilidad · request_id, errores] --- salud[salud]
   end
   subgraph A[application · casos de uso y puertos]
     identity --- privacy --- authorization --- audit
     content[content · biblioteca, alt-text] --- assistant[assistant · agente, chat, puertos]
+    dashboard[dashboard · métricas k=5] --- booster[booster · aterrizaje]
   end
   subgraph D[domain · reglas puras]
     didentity[identity] --- dauthz[authorization] --- dcontent[content] --- safety
+    simulador --- gimnasio --- muro --- instruments
   end
   subgraph I[infrastructure · adaptadores]
     dbx[db · repositorios PostgreSQL] --- knowledge[knowledge · BM25 + Chroma, registro M3]
     llm[llm · Groq texto y visión] --- webx[web · Tavily] --- cred[credenciales · Argon2id] --- yaml[esquema_onboarding]
+    reco[content · recomendador léxico] --- inst[instrumentos · YAML] --- simx[simulador · escenarios YAML]
   end
   comp[[aplicacion.py · create_app<br/>única raíz de composición]]
   P --> A --> D
@@ -202,6 +206,69 @@ sequenceDiagram
   P-->>UI: {answer, sources citadas, mode, notice} · no-store
 ```
 
+### 4.5 Recomendación y clasificación por principio (S7)
+
+```mermaid
+sequenceDiagram
+  participant Ch as Chat (application)
+  participant R as RecomendadorLexico
+  participant K as ClasificadorCentroides
+  participant DB as PostgreSQL
+  Ch->>R: recomendar(pregunta, vistos)
+  R->>DB: solo versiones publicadas
+  R-->>Ch: ≤ 2 módulos no vistos (nunca inventa slugs)
+  Ch->>K: principio(pregunta)
+  K-->>Ch: empoderamiento | conexión | corrección | ninguno
+  Ch->>DB: assistant_turn.principle (la etiqueta, nunca el texto) → RC-22.1
+```
+
+- El check-in de 1 clic (RC-10 a RC-12) ya tiene su interfaz (`templates/checkin`, `checkin.js` con `Idempotency-Key`), pero no aparece hasta que exista `POST /api/v1/checkins` (#57).
+
+### 4.6 Tablero del equipo facilitador (S8)
+
+```mermaid
+flowchart LR
+  F[FuenteTablero<br/>sintética hoy · PostgreSQL en #57] --> M[application/dashboard/metricas<br/>RC-19, 20, 21, 22]
+  M -->|celda con n &lt; 5| S[suprimida: None]
+  M --> G[presentation/graficas<br/>SVG con geometría en Python]
+  G --> T[templates/tablero<br/>figure + tabla equivalente]
+```
+
+- Solo se grafican semanas **completas**; una semana en curso no aparece como 0 %.
+- Paleta de datos validada para daltonismo (`design/tokens.json`, prefijo `data-`), un solo eje 0–100 % y una tabla con los mismos valores en cada gráfica.
+- Una semana oculta corta la línea; si no queda ningún valor publicable, la gráfica muestra el aviso en vez del SVG (#60).
+
+### 4.7 Riesgo y escalamiento (S9)
+
+```mermaid
+sequenceDiagram
+  actor C as Cuidador/a
+  participant Ch as Chat (application)
+  participant Ag as AgenteCrianza
+  participant D as domain/safety/riesgo (v2)
+  participant E as EmisorSenales (puerto)
+  C->>Ch: mensaje
+  Ch->>Ag: responder(mensaje, historial)
+  Ag->>D: clasificar(mensaje)
+  alt categoría de riesgo (autolesion, riesgo_adulto, abuso)
+    Ag-->>Ch: modo safety: respuesta fija, sin LLM
+    Ch->>E: emitir(cuenta, categoría, "chat"): sin el texto del mensaje
+    Note over E: hoy el puerto no tiene implementación real.<br/>SafetySignal y la cola: #58 (Julián)
+    Ch-->>C: respuesta de seguridad (el mensaje no entra al historial)
+  else sin riesgo
+    Ag-->>Ch: flujo normal (4.4)
+  end
+```
+
+### 4.8 Fase 4: simulador, gimnasio, muro y boosters (S11–S13)
+
+| Pieza | Qué hace hoy | Qué falta para encenderla |
+|---|---|---|
+| Simulador (`domain/simulador/motor.py`, ADR-011) | Escenario → respuesta del cuidador → reacción **guionizada** del niño → retroalimentación con la rúbrica TBRI. Sin LLM: todo texto sale del YAML | Red-team, límite de memoria y atomicidad (Julián); revisión de escenarios (SUP-12) |
+| Gimnasio (`domain/gimnasio`) | Banco de ítems, corrección en el servidor, insignias SVG y progreso | Rutas/API y motor de retos diarios (Julián, S12) |
+| Muro (`domain/muro`, `presentation/fase4.py`) | Feed de solo lectura con solo lo aprobado y avatares no enlazables | API, pre-moderación, reportes y rate limit (Julián, S13); reglas (SUP-11) |
+| Booster (`application/booster.py`) | `/b/<token>` mide el clic (RC-19.4) y redirige 303 sin el token, para que no salga en el `Referer` | Enlaces HMAC, opt-in por canal y el envío (WhatsApp, SUP-09) |
+
 ## 5. Modelo de datos
 
 ```mermaid
@@ -233,7 +300,7 @@ erDiagram
 
 - **Identidad separada del estudio.** El correo vive en `identity_account`; el estudio usa el seudónimo `study_participant.id`, y el vínculo 1:1 se resuelve con funciones acotadas.
 - Columnas, finalidad, clasificación y permisos de cada tabla: [diccionario](../datos/diccionario.md).
-- Pendiente conjunto: la FK `study_participant.cohort_id → program_cohort` (ver [integración](../seguridad/integracion-estudio.md)).
+- Pendiente conjunto: la FK `study_participant.cohort_id → program_cohort`. La trae #55 en la migración 0008 ([propuesta](../seguridad/inscripcion-participantes.md)).
 
 ## 6. Rutas
 
@@ -284,6 +351,32 @@ Otras decisiones técnicas, registradas en su documento:
 | Persistencia | Migraciones reversibles, permisos por rol, matriz de autorización A/B, auditoría, «sin texto en BD ni logs» | `tests/db` (PostgreSQL 16 real y desechable) |
 | Presentación | Accesibilidad estática de cada página, cabeceras, CSP, errores | `tests/presentacion`, `tests/identidad`, `tests/app` |
 | Navegador | axe-core 4.14.1 en tema claro y oscuro, 375 px, teclado, CLS, recorridos JS con la API interceptada | `tests/e2e` (Chromium con Playwright) |
-| CI (5 checks obligatorios) | ruff, pytest, bandit, pip-audit, gitleaks | `.github/workflows/ci.yml` |
+| CI (8 checks) | ruff, pytest con PostgreSQL, mypy, bandit, pip-audit, gitleaks, e2e y docker. Los 8 corren en cada PR; los obligatorios para fusionar están en el ruleset de `main` | `.github/workflows/` |
 
-Al corte de S14: **971 pruebas en verde**. Se omiten 16 porque necesitan el corpus real, que no se versiona.
+Línea base en `main` `123398e`: **880 pytest + 129 e2e = 1009 aprobadas**, 0 fallidas, 16 omitidas (necesitan el corpus real, que no se versiona; SUP-20), cobertura **90 %**.
+
+## 9. Banderas y piezas apagadas
+
+`create_app` recibe cada pieza de la fase 4 como argumento (inyección), no como variable global. Si el entorno es `staging` o `produccion` y se inyecta una pieza listada en `PENDIENTES_DE_CONTROLES` (`aplicacion.py`), la app **no arranca** y explica qué control falta:
+
+| Pieza | Control que falta | Semana |
+|---|---|---|
+| `asistente` | Rate limit, cuota, redacción, lista blanca, timeouts, circuit breaker; `EmisorSenales` con `SafetySignal` | S6, S9 |
+| `tablero` | Autorización por rol, cohorte y asignación; auditoría de la vista individual | S8 |
+| `simulador` | Red-team, límite de memoria, atomicidad | S11 |
+| `muro` | API, moderación, reportes, rate limit | S13 |
+| `booster` | HMAC con expiración, opt-in por canal, token fuera de los logs | S13 |
+
+Cada PR que implemente un control retira su entrada con pruebas. Así una pieza a medias nunca llega a un entorno con personas reales.
+
+## 10. Atributos de calidad
+
+| Atributo | Cómo se logra | Límite conocido |
+|---|---|---|
+| **Privacidad** | Identidad separada del seudónimo; `assistant_turn` sin texto; supresión k = 5; consentimiento por finalidad y versión | La custodia de la clave del enlace de identidad está sin decidir (D8) |
+| **Seguridad** | CSP con nonce, CSRF, sesión opaca, 404 en recursos ajenos, roles de BD separados, piezas apagadas por entorno | Controles de S5–S16 en curso (#55–#58) |
+| **Accesibilidad** | WCAG 2.2 AA verificada con axe-core en claro y oscuro, 375 px y teclado; gráficas con tabla | Falta una prueba con lectores de pantalla reales |
+| **Escalabilidad** | Monolito sin estado salvo el historial del chat; Gunicorn con `WEB_CONCURRENCY` | `HistorialTTL` vive en la memoria de cada worker: con más de uno, una conversación puede perder el contexto entre peticiones (ADR-010 prevé Redis) |
+| **Mantenibilidad** | Capas con dependencias en un solo sentido, verificadas por pruebas; contenido, escenarios e instrumentos en YAML versionado | Algunas funciones `registrar` son largas (cierres con muchas rutas). Ver la [auditoría](../auditoria/auditoria-integral.md) |
+| **Reproducibilidad** | Dependencias con hash y antigüedad mínima; métricas de IA con línea base congelada | Ragas sin re-medir (clave y corpus) |
+
