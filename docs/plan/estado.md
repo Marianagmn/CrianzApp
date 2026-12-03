@@ -142,7 +142,7 @@ Supuestos usados para adelantar: SUP-02, 03, 04, 06, 13 y 16 (tipo E, por adopta
 
 | Responsable | Pendiente | Bloquea |
 |---|---|---|
-| Ambos | Decisiones D1–D8 de la [inscripción de participantes](../seguridad/inscripcion-participantes.md) (momento, consentimiento, asignación del facilitador por participante o por cohorte, cambio de cohorte, FK, quién inscribe) | Caracterización y catálogo fuera de las pruebas; S7–S10 |
+| Ambos | Aceptar o ajustar D1–D6 (aplicadas como propuesta en la [inscripción](../seguridad/inscripcion-participantes.md), ya implementada para datos sintéticos) y decidir D7 (retención) y D8 ([custodia](../seguridad/custodia-identidad.md)) | Uso con datos reales |
 | Ambos | Aceptar o comentar ADR-010 y ADR-011 (Propuesta); ADR-009 queda aceptada al fusionar (la aprobó Mariana en `2493440`) | Decisiones de S6 y S11 |
 | Mariana | Enviar el comunicado de supuestos; sincronizar el backlog; agendar la demo 1 | Aceptar ADR-009; hitos con la investigadora |
 | Dueñas de las cuentas | Rotar las claves del Avance 3 | Cierre del control de secretos de S1 |

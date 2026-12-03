@@ -42,5 +42,21 @@ por cuenta y revocan sus sesiones al cambiar privilegios.
 | Exportaciones e informes del investigador | A/C con protocolo aprobado y variables codificadas | Pendiente de protocolo y funcionalidad |
 | Operación técnica | A para métricas y configuración técnica | Rutas futuras |
 | Edición y validación | C con separación de responsabilidades | Rutas futuras |
-| Moderación | Función futura del facilitador según SUP-16, con permiso específico | Pendiente de protocolo de moderación |
+| Moderación | Rol `moderator` de estudio (0008) con permiso específico según SUP-16 | Pendiente de protocolo de moderación |
+
+## Alcances de grant (0008, propuesta D3/D6)
+
+| Grant | Alcance | Puede | No puede |
+|---|---|---|---|
+| `caregiver` | Participante propio | Sus recursos del estudio, con consentimiento vigente | Ver a otros participantes |
+| `facilitator` de cohorte (`participant_id` nulo) | Cohorte | Agregados de la cohorte y registrar asistencia (S8) | Ver datos individuales: `/api/v1/participants/<id>` responde 404 |
+| `facilitator` de participante | Participante asignado | Datos individuales con consentimiento del titular; señales de seguridad (S9) | Ver participantes no asignados |
+| `study_operator` | Estudio | Inscribir, retirar, trasladar y asignar con las funciones de 0008 | Leer respuestas, consentimientos o el enlace de identidad |
+| `researcher` | Estudio | Agregados y, en S10, export seudonimizado autorizado | Identidad y respuestas individuales en la app |
+| `technical_admin` | Sin estudio | Operación técnica y agregados permitidos | Datos individuales (T-AGG): no recibe acceso automático |
+| `content_editor`, `content_reviewer`, `content_publisher` | Sin participante | Flujo editorial (S5) | Datos del estudio |
+| `moderator` | Estudio | Cola de moderación del muro (S13) | Identidad de quien publica o reporta |
+
+Una cuenta con cualquier grant distinto de `caregiver` no se puede inscribir como
+participante, y una cuenta inscrita no puede recibir un grant de facilitador.
 | Notificaciones y WhatsApp | Autorización de canal por finalidad y activación aprobada | Canal inactivo |

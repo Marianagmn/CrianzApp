@@ -1,6 +1,7 @@
 """El servidor de demo no puede apuntarse a una base remota ni correr como staging/producción."""
 
 import importlib.util
+import sys
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("servir_demo", RAIZ / "scripts/demo/servir_demo.py")
 servir_demo = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = servir_demo  # @dataclass lo necesita
 _spec.loader.exec_module(servir_demo)
 
 
@@ -50,4 +52,4 @@ def test_rechaza_entornos_reales(monkeypatch, entorno):
 def test_main_comprueba_antes_de_migrar(monkeypatch):
     monkeypatch.delenv("CRIANZAPP_ENTORNO", raising=False)
     with pytest.raises(SystemExit, match="esta máquina"):
-        servir_demo.main(["--base", "postgresql://u:sintetica@db.ejemplo.invalid/crianzapp_prueba"])
+        servir_demo.main(["--servidor", "postgresql://u:sintetica@db.ejemplo.invalid/crianzapp_prueba"])

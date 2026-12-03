@@ -22,6 +22,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
       CRIANZAPP_DB_MIGRACIONES_PASSWORD: ${CRIANZAPP_DB_MIGRACIONES_PASSWORD:?Falta CRIANZAPP_DB_MIGRACIONES_PASSWORD en .env}
       CRIANZAPP_DB_APP_PASSWORD: ${CRIANZAPP_DB_APP_PASSWORD:?Falta CRIANZAPP_DB_APP_PASSWORD en .env}
+      # Opcional: sin ella, crianzapp_operador nace sin LOGIN (docs/seguridad/inscripcion-participantes.md).
+      CRIANZAPP_DB_OPERADOR_PASSWORD: ${CRIANZAPP_DB_OPERADOR_PASSWORD:-}
     volumes:
       - datos-postgres:/var/lib/postgresql/data
       - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro

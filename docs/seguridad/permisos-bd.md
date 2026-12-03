@@ -76,3 +76,25 @@ y consultar el booleano con los argumentos que él mismo elija. La frontera
 que verifica el principal HTTP y su alcance es la transacción del caso de
 uso. La custodia criptográfica y la identidad individual de mantenimiento
 quedan pendientes de diseño institucional.
+
+## Operador del estudio (0008)
+
+`crianzapp_operador` es un rol separado del dueño del esquema y de la app. Solo tiene
+`USAGE` en `public`, `SELECT` en `program_cohort` (catálogo, para resolver códigos) y
+`EXECUTE` en seis funciones `SECURITY DEFINER` del dueño del esquema:
+`study_account_id`, `study_enroll`, `study_withdraw`, `study_transfer`,
+`study_assign_facilitator` y `study_revoke_grant`. No puede leer ni escribir
+`study_participant`, `identity_study_link`, `study_membership` ni `role_grant`
+directamente (probado en `tests/db/test_inscripcion.py`).
+
+- Todas usan `SET search_path = pg_catalog, pg_temp` y nombres `public.` cualificados,
+  tienen `REVOKE ALL … FROM PUBLIC` y la app no puede ejecutarlas.
+- Cada una exige que la cuenta del operador tenga un grant `study_operator` vigente en el
+  estudio y audita a su nombre. El primer grant de operador lo crea mantenimiento con el
+  rol dueño (`flask estudio autorizar-operador`, auditado como `grant_assign`).
+- Las credenciales del operador nunca llegan al servicio `app`: los comandos leen
+  `CRIANZAPP_OPERADOR_DATABASE_URL` solo al invocarse. En Docker, sin
+  `CRIANZAPP_DB_OPERADOR_PASSWORD` el rol existe sin `LOGIN`.
+- Riesgo residual: quien tenga la credencial del operador puede inscribir o retirar
+  cuentas del estudio para el que su cuenta tenga grant. La custodia de esa credencial
+  forma parte de D8.

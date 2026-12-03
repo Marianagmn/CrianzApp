@@ -14,7 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
-CABEZA = "0007"
+CABEZA = "0008"
 
 
 def _motor(url):
@@ -204,6 +204,7 @@ PRIVILEGIOS_APP = {
     "program_session": {"SELECT"},
     "role_grant": {"SELECT"},
     "study_onboarding": {"SELECT", "INSERT"},
+    "study_membership": set(),  # historial de pertenencia: solo el operador, vía funciones (0008)
     "study_participant": {"SELECT"},
 }
 # UPDATE solo por columna, nunca sobre la tabla completa.
