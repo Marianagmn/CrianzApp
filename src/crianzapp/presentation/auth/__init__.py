@@ -1,6 +1,6 @@
 """Contrato HTTP de identidad y consentimiento para Jinja y API same-origin."""
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import asdict
 from typing import Any
 from uuid import UUID
@@ -92,6 +92,7 @@ def registrar(
     ip_limit: int,
     failures: int,
     audit: AuditoriaPostgres,
+    ofrecer_estres: Callable[[SesionAutorizada], bool] | None = None,
 ) -> None:
     app.session_interface = SesionesPostgres(store, idle)
     login_manager = LoginManager(app)
@@ -256,6 +257,8 @@ def registrar(
             account = principal()
             contexto["account_id"] = account
             contexto["choices"] = consent.choices(account)
+            if template == "identidad/inicio.html" and request.method == "GET" and ofrecer_estres is not None:
+                contexto["ofrecer_estres"] = ofrecer_estres(principal_sesion())
         return render_template(template, **contexto)
 
     app.register_blueprint(api)

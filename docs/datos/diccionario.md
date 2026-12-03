@@ -1,6 +1,6 @@
-# Diccionario de datos S3–S4
+# Diccionario de datos
 
-Cubre Alembic 0002, 0002a, 0003 y 0004. La titularidad funcional corresponde a Julián para
+La primera tabla recoge la base de identidad y estudio. El esquema en revisión llega a Alembic `0017`. La titularidad funcional corresponde a Julián para
 identidad, consentimientos, autorización y auditoría, y a Mariana para
 caracterización, catálogo y semilla. «App» significa `crianzapp_app`.
 La clasificación aplica también en pruebas. Los datos seudonimizados siguen
@@ -29,8 +29,36 @@ siendo potencialmente personales. Toda retención institucional está pendiente.
 | content_version · id, item_id, number, status, title, description, minutes, blocks, published_at | UUID, integer, text, varchar, JSONB, timestamptz | Versiones numeradas con bloques por formato | Contenido editorial | Único por ítem y número, una sola publicada por ítem, JSONB ≤ 256 KiB, app SELECT | Mientras dure el estudio · RC-05/RC-06 |
 | content_completion · account_id, item_id, version_id, completed_at | UUID, timestamptz | Avance propio del cuidador | Uso del servicio | PK cuenta + ítem (idempotente), app SELECT/INSERT, borrado en cascada con la cuenta | Mientras exista la cuenta · RF-07 |
 | assistant_turn · account_id, occurred_at, mode, tools, principle, abstained, escalated, llm_calls, tokens, latency_ms | UUID, timestamptz, text, text[], boolean, smallint, integer | Uso del asistente para el dashboard (RC-22) **sin texto** (ADR-005, ADR-010) | Metadato de uso | Modo, tools y principio cerrados; app solo INSERT; cascada con la cuenta | Pendiente de definir con Julián · RC-22 |
-| study_participant · id, study_id, cohort_id, active | UUID, boolean | Seudónimo aleatorio y asignación del programa | Personal seudonimizado | PK, identidad separada, app SELECT; FK de cohorte pendiente de integración | Pendiente · RF-02/RF-04 |
-| identity_study_link · account_id, participant_id, linked_at | UUID, timestamptz | Resolver titular del seudónimo | Enlace restringido | FK a identidad y estudio, cardinalidad 1:1, funciones acotadas para app | Pendiente · RF-02/RF-04 |
+| study_participant · id, study_id, cohort_id, active, enrolled_at, withdrawn_at | UUID, boolean, timestamptz | Seudónimo aleatorio (`gen_random_uuid`, no deriva de la cuenta) y cohorte vigente | Personal seudonimizado | PK, identidad separada, app SELECT; FK compuesta `(cohort_id, study_id) → program_cohort` (0008); `withdrawn_at` exigido si `active = false`; solo el operador escribe, vía funciones | Retención pendiente (D7) · RF-02/RF-04 |
+| study_membership · id, participant_id, study_id, cohort_id, started_at, ended_at, start_reason, end_reason | UUID, timestamptz, text | Historial de pertenencia a cohortes (inscripción, traslado, retiro) para métricas históricas coherentes | Personal seudonimizado | Una pertenencia abierta por participante (índice único parcial), FK a cohorte; **sin acceso de la app**; solo funciones del operador (0008) | Retención pendiente (D7) |
+| identity_study_link · account_id, participant_id, linked_at | UUID, timestamptz | Resolver titular del seudónimo | Enlace restringido | FK a identidad y estudio, cardinalidad 1:1; la app solo usa `study_own_participant`; el operador lo crea con `study_enroll` (0008) | Custodia y retención pendientes (D7, D8) · RF-02/RF-04 |
 | study_onboarding · participant_id, schema_version, answers, updated_at | UUID, varchar(40), JSONB, timestamptz | Caracterización mínima por rangos | Datos potencialmente sensibles | PK/FK, 4096 bytes, esquema cerrado, app SELECT/INSERT/UPDATE | Pendiente · RF-04/SUP-05 |
 | audit_event · id, actor_id, effective_role, action, object_kind, object_id | UUID, varchar | Identificar acciones y referencias permitidas | Metadato de seguridad | PK/FK actor opcional, app INSERT | Pendiente · RF-21 |
 | audit_event · outcome, occurred_at, request_id, reason_code | text, timestamptz, UUID, varchar | Correlación y resultado de operación | Metadato de seguridad | Resultado cerrado, índices de solicitud y tiempo, app INSERT | Pendiente · RF-21 |
+
+## Ampliación de esquema en revisión
+
+Identificador seudonimizado significa que la aplicación puede resolver el
+vínculo interno bajo control de acceso. Las vidas útiles técnicas
+indicadas limitan uso o visibilidad. La política de retención, purga
+operativa, custodia de exportaciones y conservación de respaldos requiere
+decisión institucional.
+
+| Revisión | Tabla · campos principales | Finalidad y clasificación | Vigencia o restricción |
+|---|---|---|---|
+| 0008 | `study_membership` · participante, estudio, cohorte y período | Historial seudonimizado de inscripción | Cohorte y estudio con FK compuesta. Cambios de pertenencia vía operador. |
+| 0009 | `content_transition`, `content_asset` · transición, actor, recurso, MIME, tamaño, hash y nombre privado | Trazabilidad editorial y recurso interno | Plantilla revisada y versión publicada inmutable. Descarga autorizada. |
+| 0010 | `checkin_offer`, `checkin_response` · tipo, período, ventana, valor, etiqueta y huella de la solicitud | Adherencia y estrés seudonimizados, sin comentario persistido | Una respuesta por oferta, claves idempotentes. Ventanas provisionales. |
+| 0010 | `study_activity` · tipo, día local, versión de módulo y tiempo estimado | Interacción seudonimizada | Eventos generados por el servidor y tiempo estimado acotado. |
+| 0011 | `dashboard_admin_scope`, `study_attendance`, `dashboard_release` · alcance, sesión, marca, corte e informe | Alcance operativo, asistencia seudonimizada, informe agregado | Corte único por cohorte y asistencia hasta cierre. Se inhibe el informe si cambia la población elegible. |
+| 0012 | `safety_signal` · participante, cohorte, categoría, fuente y tiempos de atención | Dato de alta sensibilidad, sin relato | Cola del facilitador asignado. Audita asignación, atención y cierre. |
+| 0013 | `instrument_version`, `instrument_schedule`, `instrument_response` · definición, fase, ventana, respuestas y subescalas | Configuración versionada y respuestas seudonimizadas sensibles | Ventana y consentimiento. Puntaje en servidor. |
+| 0013 | `research_export` · investigadora, estudio, creación, vencimiento y revocación | Permiso vinculado a cuenta y estudio | 15 minutos, revocable. El permiso no contiene el CSV. |
+| 0014 | `simulator_practice`, `simulator_replay` · estado, puntuación, expiración y respuesta del motor | Estado temporal y puntaje, sin texto de entrada persistido | Aislado por sesión, seis turnos y expiración de 30 minutos. |
+| 0015 | `gym_challenge`, `gym_attempt`, `gym_badge` · día, ítem, opción, retroalimentación e insignia | Progreso individual seudonimizado | Una oferta e intento diario. Otorgamiento de insignia idempotente. |
+| 0016 | `booster_delivery`, `booster_click` · envío, cuenta, módulo, canal, vigencia y marca de clic | Relación operativa separada del identificador de clic | Opt-in revocable y primer clic idempotente. La app no tiene acceso directo a estas tablas. |
+| 0017 | `wall_post`, `wall_reaction`, `wall_report`, `wall_block`, `wall_question` · cuerpo, alias, estado, señales de moderación y pregunta | Contenido sintético y actividad seudonimizada | Titularidad y cohorte. Solo publicaciones aprobadas en el feed. |
+
+Los privilegios exactos se comprueban en
+`tests/db/test_migraciones.py::PRIVILEGIOS_APP`. El acceso, la finalidad y
+la visibilidad de cada actor se describen en la [matriz de permisos](../seguridad/matriz-permisos.md).

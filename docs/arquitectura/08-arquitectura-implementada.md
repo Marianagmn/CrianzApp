@@ -1,6 +1,6 @@
-# 08. Arquitectura implementada (corte semana 16)
+# 08. Arquitectura implementada
 
-- **Estado:** vigente al 2026-12-02 sobre `main` `683aecd` (S1–S16 de Mariana y S1–S4 de Julián, integrados con #53; [registro](../plan/integracion-s4-s16.md)). Asistente, tablero, simulador, muro y booster solo se pueden inyectar en desarrollo y pruebas: `create_app` los rechaza en staging y producción hasta tener sus controles (`PENDIENTES_DE_CONTROLES`, §9). Los PR #55–#58 de Julián (inscripción, editorial, check-ins, tablero real, señales, instrumentos y export) **no** están reflejados aquí hasta fusionarse.
+- **Estado.** Describe la base incorporada en #53 y la arquitectura de seguridad de S4–S16 en revisión. El [estado del plan](../plan/estado.md) identifica qué entró a `main` y qué sigue en borrador. Las piezas restringidas usan datos y adaptadores sintéticos bajo `PENDIENTES_DE_CONTROLES`.
 - **Para qué:** explicar qué existe hoy, cómo se conecta y quién es dueño de cada parte. El diseño objetivo de octubre está en [03](03-arquitectura-y-api.md); las decisiones, en los [ADR](#7-decisiones).
 - **Cómo se mantiene:** cada PR que agrega un módulo, una tabla, una ruta o una decisión actualiza la sección correspondiente. Las tablas de rutas y de tablas salen del código (`app.url_map` y `migrations/`), no de memoria.
 
@@ -380,3 +380,27 @@ Cada PR que implemente un control retira su entrada con pruebas. Así una pieza 
 | **Mantenibilidad** | Capas con dependencias en un solo sentido, verificadas por pruebas; contenido, escenarios e instrumentos en YAML versionado | Algunas funciones `registrar` son largas (cierres con muchas rutas). Ver la [auditoría](../auditoria/auditoria-integral.md) |
 | **Reproducibilidad** | Dependencias con hash y antigüedad mínima; métricas de IA con línea base congelada | Ragas sin re-medir (clave y corpus) |
 
+Corte de código S15 `4f83b0f`: 1.165 pruebas locales, 138 en navegador, cobertura combinada 89 % y 16 omisiones del corpus privado. Las cifras del corte, junto con los nueve jobs de CI, se detallan en el [capítulo de seguridad y privacidad](../tesis/capitulo-seguridad-y-privacidad.md#resultados).
+
+## 10. Persistencia y operación en revisión
+
+| Flujo | Entrada | Transacción y salida |
+|---|---|---|
+| Inscripción y retiro | Operador de estudio y consola sintética | Funciones con privilegio delimitado, historial de pertenencia, grants y sesiones revocables |
+| Edición y biblioteca | Jinja y API editorial | Transiciones por roles, versión aprobada inmutable, blobs privados y revalidación de consentimiento |
+| Interacción y tablero | Sesión, eventos del servidor, check-ins y asistencia | Historial por cohorte, vista individual asignada y corte agregado fijo con supresión complementaria |
+| Señales e instrumentos | Asistente simulado, estrés, tarea de inactividad y formularios | Cola con estado y tiempos, puntuación del servidor y permiso temporal de exportación |
+| Práctica y comunidad | Simulador guionizado, gimnasio, muro y enlaces firmados | Turnos y retos persistidos, moderación previa y clics idempotentes en canal simulado |
+
+Las migraciones 0008–0017 forman una sola secuencia. Sus tablas y
+clasificación están en el [diccionario de datos](../datos/diccionario.md#ampliación-de-esquema-en-revisión). La API JSON se verifica contra
+[OpenAPI](openapi-s3-s4.yaml). Los endpoints de salud y las páginas
+HTML siguen bajo la misma composición de Flask.
+
+El contenedor ejecuta Gunicorn sin privilegios, con el puerto de la
+plataforma y health checks. El proceso de migraciones usa su propio rol.
+El plan de Railway prepara un PostgreSQL privado y un volumen editorial.
+La ejecución local verificó estos límites de proceso y una restauración
+del esquema y sus grants. La validación de hosts, TLS y proxy en
+plataforma sigue pendiente. [Preparación de Railway](../operacion/railway.md),
+[recuperación](../operacion/respaldo-y-recuperacion.md).

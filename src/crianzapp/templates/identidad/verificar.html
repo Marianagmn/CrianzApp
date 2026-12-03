@@ -6,10 +6,11 @@
   <h1>Confirmar tu correo</h1>
   {{ mensaje_resultado() }}
   {#- El token llega en el fragmento del enlace (#token=…); el módulo lo toma y lo borra del historial. -#}
-  <form data-api="/api/v1/auth/verify" data-token novalidate
+  <form method="post" data-api="/api/v1/auth/verify" data-token novalidate
         data-mensaje-exito="Tu correo quedó confirmado. Ya puedes ingresar."
         data-token-invalido="El enlace no es válido o ya se usó. Pídele una invitación nueva a tu facilitador."
         data-error400="El enlace venció o ya se usó. Pídele una invitación nueva a tu facilitador.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     <p>Pulsa el botón para terminar de crear tu cuenta.</p>
     <div class="acciones"><button class="boton" type="submit">Confirmar mi correo</button></div>

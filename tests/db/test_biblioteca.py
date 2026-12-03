@@ -28,15 +28,31 @@ def _completar(client, slug=SLUG):
 
 
 def _estado(admin, slug, estado):
+    """Deja el módulo sin versión publicada por transiciones legales (el disparador de 0009 lo exige):
+    retira la publicada y, para borrador o revisión, crea la versión siguiente en ese estado."""
     with admin.begin() as conn:
+        item = conn.execute(text("SELECT id FROM content_item WHERE slug = :slug"), {"slug": slug}).scalar_one()
         conn.execute(
-            text("""
-            UPDATE content_version SET status = :estado,
-                published_at = CASE :estado WHEN 'publicada' THEN now() WHEN 'retirada' THEN published_at END
-            WHERE item_id = (SELECT id FROM content_item WHERE slug = :slug)
-            """),
-            {"estado": estado, "slug": slug},
+            text("UPDATE content_version SET status = 'retirada' WHERE item_id = :i AND status = 'publicada'"),
+            {"i": item},
         )
+        if estado != "retirada":
+            conn.execute(
+                text("""
+                INSERT INTO content_version (id, item_id, number, status, title, description, minutes, blocks)
+                SELECT gen_random_uuid(), item_id, number + 1, 'borrador', title, description, minutes, blocks
+                FROM content_version WHERE item_id = :i ORDER BY number DESC LIMIT 1
+                """),
+                {"i": item},
+            )
+            if estado == "en_revision":
+                conn.execute(
+                    text("""
+                    UPDATE content_version SET status = 'en_revision'
+                    WHERE item_id = :i AND status = 'borrador'
+                    """),
+                    {"i": item},
+                )
 
 
 @pytest.fixture

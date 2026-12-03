@@ -13,6 +13,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 Recoge las semanas 1 a 16 del [plan](docs/plan/plan-de-trabajo.md). El estado de cada pieza está en [docs/plan/estado.md](docs/plan/estado.md).
 
+### Continuidad de backend y seguridad en revisión
+
+- S4 transversal (#55). Inscripción, retiro, traslado, asignaciones, historial de pertenencia, revocación y rol operador (0008).
+- S5–S6 (#56). Flujo editorial con revisión independiente, publicación inmutable y archivos privados (0009), más límites compartidos, salida acotada e historial redactado del asistente.
+- S7–S8 (#57). Check-ins y telemetría generada por el servidor (0010), alcance del equipo, asistencia y publicación agregada con supresión complementaria (0011).
+- S9–S10 (#58). Cola y seguimiento de señales (0012), instrumentos versionados y exportación seudonimizada revocable (0013), revisión interna y ZAP Baseline pasivo en CI.
+- S11–S15 (#64). Simulador atómico (0014), gimnasio (0015), boosters firmados en canal simulado (0016) y muro con premoderación (0017). Segunda revisión interna, SBOM CycloneDX, respaldo cifrado verificado y preparación local de Railway.
+- S16 (#64). Capítulo de seguridad y privacidad, documentación de arquitectura y operación, permisos, diccionario, manuales y condiciones de publicación.
+- Alcance. Uso sintético y guardas vigentes. Las cifras y dependencias de cada borrador están en el [estado del plan](docs/plan/estado.md).
+
 ### Fundaciones y núcleo seguro (S1–S4)
 
 - **Repositorio y CI** (#1–#16, #22–#26):

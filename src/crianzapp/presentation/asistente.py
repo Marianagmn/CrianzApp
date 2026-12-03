@@ -11,20 +11,30 @@ escribe el texto en logs.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from flask import Blueprint, Flask, Response, jsonify, make_response, render_template, request
 from flask.typing import ResponseReturnValue
 
 from crianzapp.application.assistant.chat import MAX_CARACTERES_MENSAJE, Chat, MensajeInvalido
+from crianzapp.application.assistant.seguridad import ServicioNoDisponible, cuota_del_turno
 from crianzapp.application.privacy.consentimiento import Consentimiento, Finalidad
+from crianzapp.domain.identity.modelo import SesionAutorizada
+from crianzapp.infrastructure.db.cuotas import CuotasPostgres
 from crianzapp.presentation.auth import principal, principal_sesion
 from crianzapp.presentation.trazabilidad import error_api
 
 MAX_CUERPO = 4096  # bytes: 1000 caracteres en UTF-8 y el JSON que los envuelve
 
 
-def registrar(app: Flask, chat: Chat | None, consentimiento: Consentimiento) -> None:
+def registrar(
+    app: Flask,
+    chat: Chat | None,
+    consentimiento: Consentimiento,
+    cuotas: CuotasPostgres,
+    sesion_vigente: Callable[[SesionAutorizada], bool],
+) -> None:
     html = Blueprint("asistente", __name__)
     api = Blueprint("asistente_api", __name__, url_prefix="/api/v1/assistant")
 
@@ -58,10 +68,30 @@ def registrar(app: Flask, chat: Chat | None, consentimiento: Consentimiento) -> 
         if not isinstance(datos, dict) or set(datos) != {"message"} or not isinstance(datos["message"], str):
             return error_api(400)
         sesion = principal_sesion()
+        if cuotas.admitir(sesion.account_id, request.remote_addr or "") is not None:
+            return error_api(429)
+        reserva = cuotas.reservar_turno(sesion.account_id)
+        if reserva is None:
+            return error_api(429, "turn_in_progress")
         try:
-            respuesta = chat.conversar(sesion.account_id, sesion.digest, datos["message"])
+            clave = _clave(sesion.digest)
+            with cuota_del_turno(lambda: cuotas.consumir_llm(sesion.account_id)):
+                respuesta = chat.conversar(sesion.account_id, clave, datos["message"])
+            if not sesion_vigente(sesion):
+                chat.nueva_conversacion(clave)
+                return error_api(401)
+            if not consentimiento.vigente(sesion.account_id, Finalidad.SERVICE):
+                chat.nueva_conversacion(clave)
+                return error_api(403)
+            if _clave(sesion.digest) != clave:
+                chat.nueva_conversacion(clave)
+                return error_api(409, "conversation_changed")
         except MensajeInvalido:
             return error_api(400, "invalid_message")
+        except ServicioNoDisponible:
+            return error_api(503)  # sin detalle del proveedor: podría contener el mensaje
+        finally:
+            cuotas.liberar_turno(sesion.account_id, reserva)
         salida = jsonify(
             answer=respuesta.texto,
             sources=list(respuesta.fuentes),
@@ -77,8 +107,14 @@ def registrar(app: Flask, chat: Chat | None, consentimiento: Consentimiento) -> 
         if (bloqueo := _permitido()) is not None:
             return bloqueo
         assert chat is not None  # noqa: S101  # nosec B101
-        chat.nueva_conversacion(principal_sesion().digest)
+        digest = principal_sesion().digest
+        chat.nueva_conversacion(_clave(digest))  # olvida la de este proceso
+        cuotas.nueva_generacion(digest)  # y deja inalcanzable la de cualquier otro worker
         return "", 204
+
+    def _clave(digest: str) -> str:
+        """Historial por sesión y generación: la generación es compartida entre workers."""
+        return f"{digest}:{cuotas.generacion(digest)}"
 
     app.register_blueprint(html)
     app.register_blueprint(api)

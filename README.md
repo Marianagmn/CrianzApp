@@ -4,7 +4,7 @@ Plataforma web de apoyo a un programa de parentalidad basado en **TBRI®** (Inte
 
 Trabajo de grado de **Mariana Alejandra Gordillo Meneses** y **Julián David Cristancho Niño**.
 
-> **Estado:** S1–S4 completas y la parte de Mariana de S5–S16 integrada en `main` (#53, [registro](docs/plan/integracion-s4-s16.md)). Varias piezas siguen sintéticas o deshabilitadas fuera de desarrollo y pruebas, y las responsabilidades de seguridad de S5–S16 están pendientes, empezando por la [inscripción de participantes](docs/seguridad/inscripcion-participantes.md) ([estado](docs/plan/estado.md), [inventario](docs/plan/inventario-julian-s5-s16.md), [trazabilidad](docs/requisitos/04-trazabilidad-v1.md)). Versión vigente: **0.9.0, preliminar**; la 1.0.0 se etiqueta cuando la [lista de publicación](docs/cierre/publicacion-v1.md) esté completa.
+> **Estado.** El ensayo de integración reúne la versión preliminar 0.9.0, los PR de Mariana y los controles de S4–S16. Usa datos sintéticos. El piloto, el despliegue Railway y la publicación v1.0.0 requieren revisión y autorización. [Estado](docs/plan/estado.md), [trazabilidad](docs/requisitos/04-trazabilidad-v1.md) y [lista de publicación](docs/cierre/publicacion-v1.md).
 >
 > **Datos:** solo datos sintéticos hasta contar con el aval de ética institucional. CrianzApp no es un servicio de diagnóstico ni de atención de crisis.
 
@@ -23,7 +23,7 @@ Trabajo de grado de **Mariana Alejandra Gordillo Meneses** y **Julián David Cri
 
 ## Stack
 
-Python 3.12 · Flask 3 (monolito modular, Jinja) · PostgreSQL 16 + SQLAlchemy 2 + Alembic · Chroma + BM25 para el RAG · Groq (tool calling) · pytest + Playwright · CI con ruff, mypy, pytest (con PostgreSQL), Playwright y axe-core, bandit, pip-audit y gitleaks; OWASP ZAP se agrega en la semana 10 y todavía no corre. Justificación en [ADR-001](docs/arquitectura/adr/ADR-001-monolito-flask.md) a [ADR-007](docs/arquitectura/adr/ADR-007-stack-y-herramientas.md).
+Python 3.12 · Flask 3 (monolito modular, Jinja) · PostgreSQL 16 + SQLAlchemy 2 + Alembic · Chroma + BM25 para el RAG · Groq (tool calling) · pytest + Playwright · CI con ruff, mypy, pytest (con PostgreSQL), Playwright y axe-core, bandit, pip-audit y gitleaks; ZAP Baseline pasivo y SBOM CycloneDX en el workflow de seguridad de la rama de revisión. Justificación en [ADR-001](docs/arquitectura/adr/ADR-001-monolito-flask.md) a [ADR-007](docs/arquitectura/adr/ADR-007-stack-y-herramientas.md).
 
 ## Ejecutar
 
@@ -137,6 +137,8 @@ El resto se trabaja en carga compartida y equitativa; las reglas están en el [p
 | [Diseño y plantillas](docs/diseno/plantillas.md) | Sistema de diseño, componentes, pantallas y cómo se verifica la accesibilidad |
 | [Demos](docs/demos/demo-1.md) | Guiones y actas de las demos 1 a 4 |
 | [Manuales](docs/manuales/cuidador.md) | Del [cuidador](docs/manuales/cuidador.md) y del [facilitador](docs/manuales/facilitador.md) |
+| [Seguridad y privacidad](docs/tesis/capitulo-seguridad-y-privacidad.md) | Diseño, validación técnica, resultados y límites del estudio |
+| [Operación](docs/operacion/railway.md) | Preparación de Railway, [incidentes](docs/operacion/incidentes.md) y [recuperación](docs/operacion/respaldo-y-recuperacion.md) |
 | [CHANGELOG](CHANGELOG.md) | Cambios hasta la 1.0.0 y [lista de publicación](docs/cierre/publicacion-v1.md) |
 | [CONTRIBUTING](CONTRIBUTING.md) | Ramas, commits, PR y definición de terminado |
 | [SECURITY](SECURITY.md) | Cómo reportar una vulnerabilidad y reglas de datos |
@@ -147,9 +149,10 @@ El asistente viene del repositorio `AsistenteCrianza` (avances 2 y 3 del curso d
 
 ## Identidad y estudio
 
-El backend de S3 y S4 tiene contratos para integrar las plantillas Jinja,
-la caracterización y el catálogo del programa. Las pruebas usan cuentas
-`example.com`, PostgreSQL desechable y consentimiento marcado BORRADOR.
+El [contrato OpenAPI](docs/arquitectura/openapi-s3-s4.yaml) recoge las rutas de
+identidad, estudio, contenido y práctica verificadas en la rama de revisión.
+Las pruebas usan cuentas `example.com`, PostgreSQL desechable y consentimiento
+marcado BORRADOR.
 
 - [Autenticación y consentimiento](docs/seguridad/autenticacion.md)
 - [Matriz de permisos y rutas](docs/seguridad/matriz-permisos.md)

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import yaml  # type: ignore[import-untyped]
 
@@ -16,6 +18,10 @@ def cargar(codigo: str, ruta: Path = RUTA) -> Instrumento:
     if archivo.parent != ruta or not archivo.is_file():
         raise InstrumentoInvalido(f"No existe el instrumento {codigo!r}")
     datos = yaml.safe_load(archivo.read_text(encoding="utf-8"))
+    return desde_definicion(datos)
+
+
+def desde_definicion(datos: Mapping[str, Any]) -> Instrumento:
     try:
         return Instrumento(
             codigo=datos["codigo"],
@@ -32,7 +38,7 @@ def cargar(codigo: str, ruta: Path = RUTA) -> Instrumento:
             licencia=datos.get("licencia", ""),
         )
     except (KeyError, TypeError, IndexError) as error:
-        raise InstrumentoInvalido(f"{codigo}: estructura inválida") from error
+        raise InstrumentoInvalido("Estructura de instrumento inválida") from error
 
 
 def disponibles(ruta: Path = RUTA) -> list[str]:

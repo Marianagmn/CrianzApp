@@ -1,0 +1,98 @@
+{#- Una versión en el flujo editorial: vista previa, edición del borrador, alt-text, recursos y transiciones. -#}
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import resumen_errores %}
+{% from "componentes/estados.html" import mensaje %}
+{% block titulo %}{{ version.titulo }} · Editorial{% endblock %}
+{% block cabeza %}
+  {{ super() }}
+  <script type="module" src="{{ url_for('static', filename='js/editorial.js') }}"></script>
+{% endblock %}
+{% block contenido %}
+{%- set mis_roles = roles|map(attribute="value")|list %}
+<nav aria-label="Ruta de navegación"><a href="{{ url_for('editorial.indice') }}">Flujo editorial</a> › {{ actual.item.slug }}</nav>
+<h1>{{ version.titulo }} <span class="editorial__estado">· versión {{ version.numero }}, {{ version.estado.value | replace("_", " ") }}</span></h1>
+
+{% if actual.nota %}{{ mensaje("aviso", actual.nota, titulo="Cambios solicitados") }}{% endif %}
+{% if problemas %}
+{{ mensaje("aviso", "Esta versión todavía no se puede publicar: " ~ (problemas | join(" ")), titulo="Antes de publicar") }}
+{% endif %}
+
+<section aria-labelledby="titulo-acciones">
+  <h2 id="titulo-acciones">Acciones</h2>
+  {% set disponibles = [] %}
+  {% for accion, regla in reglas.items() if regla.desde == version.estado and regla.rol.value in mis_roles %}{% set _ = disponibles.append(accion) %}{% endfor %}
+  {% if disponibles %}
+  {% for accion in disponibles %}
+  <form method="post" class="editorial__accion" data-editorial-transicion="{{ url_for('editorial_api.transicion', version=version.id) }}" data-accion="{{ accion.value }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if accion.value == "solicitar_cambios" %}
+    <div class="campo"><label class="campo__etiqueta" for="nota-{{ loop.index }}">Qué hay que cambiar</label>
+      <input class="campo__entrada" id="nota-{{ loop.index }}" name="nota" maxlength="500" required></div>
+    {% endif %}
+    <button class="boton{% if accion.value in ('retirar', 'solicitar_cambios') %} boton--secundario{% endif %}" type="submit">{{ {"enviar": "Enviar a revisión", "solicitar_cambios": "Solicitar cambios", "aprobar": "Aprobar", "publicar": "Publicar", "retirar": "Retirar de la biblioteca"}[accion.value] }}</button>
+    <div class="resumen-errores" role="alert" tabindex="-1" data-errores-editorial hidden></div>
+  </form>
+  {% endfor %}
+  {% else %}
+  <p>No tienes acciones disponibles para una versión en este estado.</p>
+  {% endif %}
+  {% if version.estado.value in ("publicada", "retirada") and "content_editor" in mis_roles %}
+  <form method="post" data-editorial-nueva="{{ url_for('editorial_api.nueva', item=actual.item.id) }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="boton boton--secundario" type="submit">Crear una versión nueva a partir de esta</button>
+    <p role="status" data-resultado-editorial></p>
+  </form>
+  {% endif %}
+</section>
+
+{% if version.estado.value == "borrador" and "content_editor" in mis_roles %}
+<section aria-labelledby="titulo-editar" class="formulario" data-zona-formulario>
+  <h2 id="titulo-editar">Editar el borrador</h2>
+  <form method="post" data-editorial-editar="{{ url_for('editorial_api.editar', version=version.id) }}" data-bloques="{{ version.bloques | map('bloque_json') | list | tojson | forceescape }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ resumen_errores() }}
+    {% include "editorial/_campos_version.html" %}
+    <button class="boton" type="submit">Guardar borrador</button>
+    <p role="status" data-resultado-editorial></p>
+  </form>
+</section>
+{% if subidas %}
+<section aria-labelledby="titulo-subir" class="formulario">
+  <h2 id="titulo-subir">Agregar una infografía (PNG, JPEG o WebP) o un PDF</h2>
+  <form method="post" data-editorial-subir="{{ url_for('editorial_api.subir') }}" data-version="{{ url_for('editorial_api.editar', version=version.id) }}" data-bloques="{{ version.bloques | map('bloque_json') | list | tojson | forceescape }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="campo"><label class="campo__etiqueta" for="subir-archivo">Archivo (imágenes hasta 5 MB, PDF hasta 10 MB)</label>
+      <input class="campo__entrada" id="subir-archivo" name="archivo" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required></div>
+    <div class="campo"><label class="campo__etiqueta" for="subir-titulo">Título o nombre del recurso</label>
+      <input class="campo__entrada" id="subir-titulo" name="titulo" maxlength="120" required></div>
+    <button class="boton" type="submit">Subir y agregar</button>
+    <p role="status" data-resultado-editorial></p>
+  </form>
+</section>
+{% endif %}
+{% endif %}
+
+{% if version.estado.value == "borrador" and ("content_editor" in mis_roles or "content_reviewer" in mis_roles) %}
+{% for bloque in version.bloques if bloque.formato.value == "infografia" %}
+<section aria-labelledby="titulo-alt-{{ loop.index }}" class="formulario" data-zona-formulario>
+  <h2 id="titulo-alt-{{ loop.index }}">Texto alternativo: {{ bloque.titulo }}</h2>
+  <p>Estado: <strong>{{ bloque.alt_estado.value }}</strong>.{% if bloque.alt_propuesta %} Propuesta del modelo (revísala antes de aceptarla): «{{ bloque.alt_propuesta }}».{% endif %}</p>
+  <form method="post" data-api="{{ url_for('editorial_api.alt_text', version=version.id, indice=version.bloques.index(bloque)) }}" data-recargar novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ resumen_errores() }}
+    <div class="campo"><label class="campo__etiqueta" for="alt-{{ loop.index }}">Descripción revisada por una persona (hasta 250 caracteres)</label>
+      <input class="campo__entrada" id="alt-{{ loop.index }}" name="texto" maxlength="250" required value="{{ bloque.alt_text or bloque.alt_propuesta or '' }}"></div>
+    <button class="boton" type="submit">Guardar descripción revisada</button>
+  </form>
+</section>
+{% endfor %}
+{% endif %}
+
+<section aria-labelledby="titulo-previa" class="editorial__previa">
+  <h2 id="titulo-previa">Vista previa</h2>
+  <article class="modulo">
+    <p class="modulo__descripcion">{{ version.descripcion }} · {{ version.minutos }} minutos</p>
+    {% include "biblioteca/_bloques.html" %}
+  </article>
+</section>
+{% endblock %}

@@ -75,7 +75,9 @@ def lineas(puntos: Sequence[PuntoSemana]) -> dict[str, object]:
     }
 
 
-def barras(items: Sequence[Escalon | Barra], ancho: int = ANCHO) -> dict[str, object]:
+def barras(
+    items: Sequence[Escalon | Barra], ancho: int = ANCHO, *, texto_oculto: str = "Oculto: menos de 5 personas"
+) -> dict[str, object]:
     """Barras horizontales de magnitud (un solo tono). Las suprimidas se rotulan, no se dibujan."""
     etiqueta_ancho, alto_barra, paso = 190, 20, 34
     maximo = max([_cuenta(i) or 0 for i in items] + [1])
@@ -92,7 +94,7 @@ def barras(items: Sequence[Escalon | Barra], ancho: int = ANCHO) -> dict[str, ob
                 "x": etiqueta_ancho,
                 "largo": largo,
                 "cuenta": cuenta,
-                "texto": _texto(item),
+                "texto": _texto(item, texto_oculto),
             }
         )
     return {"ancho": ancho, "alto": len(items) * paso + 12, "filas": filas, "x0": etiqueta_ancho}
@@ -102,10 +104,10 @@ def _cuenta(item: Escalon | Barra) -> int | None:
     return item.personas if isinstance(item, Escalon) else item.cuenta
 
 
-def _texto(item: Escalon | Barra) -> str:
+def _texto(item: Escalon | Barra, texto_oculto: str) -> str:
     cuenta = _cuenta(item)
     if cuenta is None:
-        return "Oculto: menos de 5 personas"
+        return texto_oculto
     if isinstance(item, Escalon) and item.pct is not None:
         return f"{cuenta} ({item.pct:.0f} %)".replace(".", ",")
     return str(cuenta)

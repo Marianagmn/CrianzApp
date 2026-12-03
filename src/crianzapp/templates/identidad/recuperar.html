@@ -6,8 +6,9 @@
   <h1>Recuperar tu contraseña</h1>
   <p>Escribe el correo de tu cuenta. Te enviaremos un enlace para crear una contraseña nueva.</p>
   {{ mensaje_resultado() }}
-  <form data-api="/api/v1/auth/recovery" novalidate
+  <form method="post" data-api="/api/v1/auth/recovery" novalidate
         data-mensaje-exito="Si ese correo tiene una cuenta, te enviamos un enlace. Vence pronto: úsalo hoy.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     {{ campo("email", "Correo electrónico", tipo="email", autocomplete="email", maximo=254) }}
     <div class="acciones"><button class="boton" type="submit">Enviar enlace</button></div>

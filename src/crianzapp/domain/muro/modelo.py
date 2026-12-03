@@ -30,6 +30,7 @@ class Estado(StrEnum):
     PENDIENTE = "pendiente"
     APROBADA = "aprobada"
     RECHAZADA = "rechazada"
+    OCULTA = "oculta"
 
 
 class PublicacionInvalida(ValueError):

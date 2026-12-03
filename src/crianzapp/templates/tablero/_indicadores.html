@@ -1,0 +1,31 @@
+<section aria-labelledby="titulo-resumen">
+  <h2 id="titulo-resumen" class="visualmente-oculto">Resumen</h2>
+  <dl class="tablero__cifras">
+    <div class="tablero__cifra"><dt>Participantes</dt><dd>{{ resumen.participantes if resumen.participantes is not none else "—" }}</dd></div>
+    <div class="tablero__cifra"><dt>Asistencia a sesiones (RC-20.1)</dt><dd>{{ resumen.asistencia_pct | porcentaje }}</dd></div>
+    <div class="tablero__cifra"><dt>Completitud de la ruta (RC-19.3)</dt><dd>{{ resumen.completitud_pct | porcentaje }}</dd></div>
+    <div class="tablero__cifra"><dt>Respuesta a recordatorios (RC-19.4)</dt><dd>{{ resumen.boosters_pct | porcentaje }}</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="titulo-adherencia">
+  <h2 id="titulo-adherencia">Adherencia</h2>
+  {{ g.serie(serie, puntos, "grafica-serie") }}
+  {{ g.barras(embudo, "Avance en la ruta de módulos (RC-19.3)", "grafica-embudo") }}
+</section>
+
+<section aria-labelledby="titulo-bienestar">
+  <h2 id="titulo-bienestar">Bienestar</h2>
+  {{ g.barras(estres, "Estrés en el último check-in (SUP-03)", "grafica-estres", nota="Personas por banda. Alto = 4 o 5 en la escala de 1 a 5.") }}
+  {{ g.barras(sentimiento, "Comentarios al terminar un módulo, por sentimiento (RC-21.5)", "grafica-sentimiento", nota="Solo conteos; los comentarios no se muestran uno por uno.") }}
+</section>
+
+<section aria-labelledby="titulo-ia">
+  <h2 id="titulo-ia">Asistente de IA (RC-22)</h2>
+  <dl class="tablero__cifras">
+    <div class="tablero__cifra"><dt>Consultas al asistente</dt><dd>{{ motor.turnos if motor.turnos is not none else "—" }}</dd></div>
+    <div class="tablero__cifra"><dt>Escalamiento a una persona (RC-22.2)</dt><dd>{{ motor.escalamiento_pct | porcentaje }}</dd></div>
+    <div class="tablero__cifra"><dt>Resueltas por la IA (RC-22.3)</dt><dd>{{ motor.autonomia_pct | porcentaje }}</dd></div>
+  </dl>
+  {{ g.barras(principios, "Consultas por principio TBRI (RC-22.1)", "grafica-principios", nota="Solo se guarda la etiqueta del principio, nunca el texto de la consulta.") }}
+</section>

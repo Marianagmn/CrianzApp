@@ -22,6 +22,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
       CRIANZAPP_DB_MIGRACIONES_PASSWORD: ${CRIANZAPP_DB_MIGRACIONES_PASSWORD:?Falta CRIANZAPP_DB_MIGRACIONES_PASSWORD en .env}
       CRIANZAPP_DB_APP_PASSWORD: ${CRIANZAPP_DB_APP_PASSWORD:?Falta CRIANZAPP_DB_APP_PASSWORD en .env}
+      # Opcional: sin ella, crianzapp_operador nace sin LOGIN (docs/seguridad/inscripcion-participantes.md).
+      CRIANZAPP_DB_OPERADOR_PASSWORD: ${CRIANZAPP_DB_OPERADOR_PASSWORD:-}
     volumes:
       - datos-postgres:/var/lib/postgresql/data
       - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
@@ -65,6 +67,8 @@ services:
       CRIANZAPP_ZONA_HORARIA: ${CRIANZAPP_ZONA_HORARIA:-America/Bogota}
       # Vacía = localhost,127.0.0.1. Agrega aquí otro nombre si abres la app con él.
       CRIANZAPP_HOSTS_PERMITIDOS: ${CRIANZAPP_HOSTS_PERMITIDOS:-}
+      CRIANZAPP_ARCHIVOS_DIR: /var/lib/crianzapp/archivos
+      CRIANZAPP_TABLERO_POSTGRES: ${CRIANZAPP_TABLERO_POSTGRES:-false}
     depends_on:
       db:
         condition: service_healthy
@@ -75,12 +79,15 @@ services:
     networks: [interna]
     read_only: true
     tmpfs: ["/tmp"]
+    volumes:
+      - archivos:/var/lib/crianzapp/archivos
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
 
 volumes:
   datos-postgres:
+  archivos:
 
 networks:
   interna:

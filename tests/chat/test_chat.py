@@ -68,6 +68,18 @@ def test_el_historial_lo_pone_el_servidor_por_sesion():
     assert asistente.historiales[2] == []  # otra sesión no ve la conversación
 
 
+def test_el_historial_redacta_la_pregunta_y_la_respuesta_antes_de_guardarlas():
+    chat, asistente, _ = _chat()
+    cuenta = uuid4()
+    chat.conversar(cuenta, "sesion-a", "Mi correo es persona@example.com")
+    chat.conversar(cuenta, "sesion-a", "segunda")
+
+    assert [turno["content"] for turno in asistente.historiales[1]] == [
+        "Mi correo es [CORREO]",
+        "Respuesta [Fuente 1] a: Mi correo es [CORREO]",
+    ]
+
+
 def test_el_historial_expira_por_inactividad_y_tiene_tope():
     reloj = Reloj()
     historial = HistorialTTL(ttl=60, max_turnos=2, max_conversaciones=2, reloj=reloj)

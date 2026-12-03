@@ -1,0 +1,55 @@
+{#- Flujo editorial (RF-17). Privada: solo cuentas con rol editorial. Ver presentation/editorial.py. -#}
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import resumen_errores %}
+{% from "componentes/estados.html" import mensaje, estado_vacio %}
+{% block titulo %}Flujo editorial{% endblock %}
+{% block cabeza %}
+  {{ super() }}
+  <script type="module" src="{{ url_for('static', filename='js/editorial.js') }}"></script>
+{% endblock %}
+{% block contenido %}
+<h1>Flujo editorial</h1>
+<p>Tus funciones: {% for rol in roles|sort %}<strong>{{ {"content_editor": "autoría", "content_reviewer": "revisión", "content_publisher": "publicación"}[rol.value] }}</strong>{% if not loop.last %}, {% endif %}{% endfor %}.
+Quien escribe una versión no puede aprobarla.</p>
+
+<section aria-labelledby="titulo-versiones">
+  <h2 id="titulo-versiones">Versiones</h2>
+  {% if versiones %}
+  <table class="tabla">
+    <caption>Micro-módulos y sus versiones, de la más reciente a la más antigua</caption>
+    <thead><tr><th scope="col">Módulo</th><th scope="col">Versión</th><th scope="col">Estado</th><th scope="col">Título</th></tr></thead>
+    <tbody>
+    {% for v in versiones %}
+      <tr>
+        <td>{{ v.item.slug }}</td>
+        <td>{{ v.version.numero }}</td>
+        <td>{{ v.version.estado.value | replace("_", " ") }}</td>
+        <td><a href="{{ url_for('editorial.version', version=v.version.id) }}">{{ v.version.titulo }}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  {{ estado_vacio("Todavía no hay contenido", "Crea el primer micro-módulo con el formulario de abajo.") }}
+  {% endif %}
+</section>
+
+{% if "content_editor" in roles|map(attribute="value")|list %}
+<section aria-labelledby="titulo-crear" class="formulario" data-zona-formulario>
+  <h2 id="titulo-crear">Nuevo micro-módulo</h2>
+  <form method="post" data-editorial-crear novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ resumen_errores() }}
+    <div class="campo"><label class="campo__etiqueta" for="crear-slug">Identificador en la URL (minúsculas y guiones)</label>
+      <input class="campo__entrada" id="crear-slug" name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80"></div>
+    <div class="campo"><label class="campo__etiqueta" for="crear-principio">Principio</label>
+      <select class="campo__entrada" id="crear-principio" name="principio">
+        <option value="conexion">Conexión</option><option value="empoderamiento">Empoderamiento</option><option value="correccion">Corrección</option>
+      </select></div>
+    {% include "editorial/_campos_version.html" %}
+    <button class="boton" type="submit">Crear borrador</button>
+    <p role="status" data-resultado-editorial></p>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

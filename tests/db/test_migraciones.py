@@ -14,7 +14,7 @@ from .desechable import asegurar_desechable
 
 RAIZ = Path(__file__).resolve().parents[2]
 BLOQUEO = 7_260_219_001
-CABEZA = "0007"
+CABEZA = "0017"
 
 
 def _motor(url):
@@ -186,14 +186,39 @@ def test_upgrade_desde_0004_de_s4_llega_a_la_cabeza(alembic, url_postgres):
 # Privilegios exactos de crianzapp_app en la cabeza (docs/seguridad/permisos-bd.md).
 # Una tabla nueva sin entrada aquí hace fallar la prueba: sus permisos se revisan a propósito.
 PRIVILEGIOS_APP = {
+    "wall_post": {"SELECT", "INSERT"},
+    "wall_reaction": {"SELECT", "INSERT"},
+    "wall_report": {"SELECT", "INSERT"},
+    "wall_block": {"SELECT", "INSERT"},
+    "wall_question": {"SELECT", "INSERT"},
+    "booster_click": set(),
+    "booster_delivery": set(),
+    "gym_attempt": {"SELECT", "INSERT"},
+    "gym_challenge": {"SELECT", "INSERT"},
+    "gym_badge": {"SELECT", "INSERT"},
+    "simulator_practice": {"SELECT", "INSERT", "DELETE"},
+    "simulator_replay": {"SELECT", "INSERT"},
+    "instrument_version": {"SELECT"},
+    "instrument_schedule": {"SELECT"},
+    "instrument_response": {"SELECT", "INSERT"},
+    "research_export": {"SELECT", "INSERT"},
+    "safety_signal": {"SELECT", "INSERT"},
+    "dashboard_admin_scope": {"SELECT"},
+    "dashboard_release": {"SELECT", "INSERT"},
+    "study_attendance": {"SELECT", "INSERT"},
+    "checkin_offer": {"SELECT", "INSERT"},
+    "checkin_response": {"SELECT", "INSERT"},
+    "study_activity": {"SELECT", "INSERT"},
     "alembic_version": {"SELECT"},
     "assistant_turn": {"INSERT"},
     "audit_event": {"INSERT"},
     "consent_record": {"SELECT", "INSERT"},
     "consent_version": {"SELECT"},
+    "content_asset": {"SELECT", "INSERT"},  # metadatos de subidas; sin UPDATE ni DELETE (0009)
     "content_completion": {"SELECT", "INSERT"},
-    "content_item": {"SELECT"},
-    "content_version": {"SELECT"},
+    "content_item": {"SELECT", "INSERT"},
+    "content_transition": {"SELECT", "INSERT"},  # historial editorial, solo inserción (0009)
+    "content_version": {"SELECT", "INSERT"},  # UPDATE solo por columna; el disparador hace cumplir el flujo
     "identity_account": {"SELECT", "INSERT"},
     "identity_invitation": {"SELECT", "DELETE"},
     "identity_session": {"SELECT", "INSERT", "DELETE"},
@@ -204,10 +229,26 @@ PRIVILEGIOS_APP = {
     "program_session": {"SELECT"},
     "role_grant": {"SELECT"},
     "study_onboarding": {"SELECT", "INSERT"},
+    "study_membership": set(),  # historial de pertenencia: solo el operador, vía funciones (0008)
     "study_participant": {"SELECT"},
 }
 # UPDATE solo por columna, nunca sobre la tabla completa.
 UPDATE_POR_COLUMNA = {
+    "wall_post": {"status"},
+    "simulator_practice": {"state", "turn_count", "finished", "scores", "expires_at"},
+    "research_export": {"revoked_at"},
+    "safety_signal": {"assigned_to", "assigned_at", "acknowledged_at", "closed_at"},
+    "study_attendance": {"attended", "marked_by", "marked_at"},
+    "content_version": {
+        "blocks",
+        "description",
+        "minutes",
+        "published_at",
+        "review_note",
+        "status",
+        "title",
+        "updated_at",
+    },
     "identity_account": {"password_changed_at", "password_hash", "verified_at"},
     "identity_session": {"last_used"},
     "identity_throttle": {"attempts", "blocked_until", "expires_at"},
@@ -215,7 +256,15 @@ UPDATE_POR_COLUMNA = {
     "study_onboarding": {"answers", "schema_version", "updated_at"},
 }
 # Funciones SECURITY DEFINER que la app puede ejecutar; el resto, no.
-FUNCIONES_APP = {"study_own_participant(uuid)", "study_facilitator_consent(uuid,uuid,boolean)"}
+FUNCIONES_APP = {
+    "study_own_participant(uuid)",
+    "study_facilitator_consent(uuid,uuid,boolean)",
+    "dashboard_aggregate_role(uuid,uuid)",
+    "booster_record_click(uuid,boolean)",
+    "wall_service_active(uuid,uuid,boolean)",
+    "dashboard_members(uuid,uuid,boolean)",
+    "dashboard_turns(uuid,uuid,boolean)",
+}
 TODOS = ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER")
 
 

@@ -14,7 +14,8 @@
 {% if url_si_existe('identidad.consentimientos') %}<p>Estas respuestas se usan en la investigación: solo se guardan si aceptaste esa finalidad en <a href="{{ url_si_existe('identidad.consentimientos') }}">Tus consentimientos</a>.</p>{% endif %}
 
 {#- Sin JavaScript se ven todas las preguntas juntas; con JavaScript, una por paso (wireframe 1b). -#}
-<form class="formulario" data-onboarding data-version="{{ esquema.version }}" data-exito="{{ url_si_existe('identidad.inicio') or '/' }}" novalidate>
+<form method="post" class="formulario" data-onboarding data-version="{{ esquema.version }}" data-exito="{{ url_si_existe('identidad.inicio') or '/' }}" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {{ resumen_errores() }}
   <p class="onboarding__progreso" data-progreso aria-live="polite"></p>
   {% for campo in orden %}

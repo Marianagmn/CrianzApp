@@ -16,7 +16,7 @@ import ipaddress
 from collections.abc import Iterable
 from wsgiref.types import StartResponse, WSGIApplication, WSGIEnvironment
 
-from flask import Flask, render_template
+from flask import Flask, Response, g, render_template, request
 from flask.typing import ResponseReturnValue
 from flask_talisman import Talisman
 from flask_wtf.csrf import CSRFError, CSRFProtect
@@ -65,6 +65,17 @@ def registrar(app: Flask, configuracion: Configuracion) -> None:
     csp = dict(CSP)
     if https:
         csp["upgrade-insecure-requests"] = ""
+
+    # Registrado antes que Talisman: Flask ejecuta los after_request en orden inverso, así que
+    # este corre después y solo amplía la CSP de la respuesta que lo pidió (ver permitir_marcos).
+    app.after_request(_ampliar_frame_src)
+
+    @app.after_request
+    def enlace_privado(respuesta: Response) -> Response:
+        if request.path.startswith("/b/"):
+            respuesta.headers["Referrer-Policy"] = "no-referrer"
+            respuesta.headers["Cache-Control"] = "no-store"
+        return respuesta
 
     talisman = Talisman(
         app,
@@ -129,3 +140,28 @@ def _csrf_invalido(_error: CSRFError) -> ResponseReturnValue:
     if es_api():
         return error_api(400, "invalid_csrf")
     return render_template("errores/400.html"), 400
+
+
+# Orígenes que una página puede incrustar, y solo cuando la página lo pide (S5, RC-06).
+# Debe coincidir con domain.content.modelo.DOMINIOS_VIDEO: nunca comodines.
+MARCOS_PERMITIDOS = frozenset({"https://www.youtube-nocookie.com"})
+
+
+def permitir_marcos(*origenes: str) -> None:
+    """La vista declara que su respuesta incrusta estos orígenes (p. ej. un módulo con video)."""
+    desconocidos = set(origenes) - MARCOS_PERMITIDOS
+    if desconocidos:
+        raise ValueError(f"origen de marco no aprobado: {sorted(desconocidos)}")
+    g.crianzapp_marcos = frozenset(origenes)
+
+
+def _ampliar_frame_src(respuesta: Response) -> Response:
+    if g.get("crianzapp_csp_recurso"):
+        # Un archivo subido nunca es una página: sin scripts, sin estilos y en un origen opaco.
+        respuesta.headers["Content-Security-Policy"] = "default-src 'none'; sandbox; frame-ancestors 'none'"
+        return respuesta
+    marcos = g.get("crianzapp_marcos")
+    csp = respuesta.headers.get("Content-Security-Policy")
+    if marcos and csp and "frame-src" not in csp:
+        respuesta.headers["Content-Security-Policy"] = f"{csp}; frame-src {' '.join(sorted(marcos))}"
+    return respuesta

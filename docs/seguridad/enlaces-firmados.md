@@ -4,9 +4,9 @@
 - **Lo citan:** `application/booster.py` (puerto `VerificadorEnlaces`), `presentation/fase4.py` y [boosters](../funcionalidades/boosters.md).
 - **Decisión pendiente:** se acuerda con Mariana en el PR de S13, junto con el opt-in por canal (SUP-09).
 
-## 1. Riesgo verificado: el token queda en los logs de acceso
+## 1. Riesgo de la versión anterior: token en los logs
 
-El aterrizaje redirige con 303 a `/recordatorio?modulo=…`, una URL sin el token. Eso protege el historial, la barra y el `Referer` de la página siguiente, pero **no** la primera petición:
+En la versión inicial, el aterrizaje redirigía con 303 a `/recordatorio?modulo=…`, una URL sin el token. Eso protege el historial, la barra y el `Referer` de la página siguiente, pero **no** la primera petición:
 
 | Dónde | ¿Ve el token? | Evidencia |
 |---|---|---|
@@ -36,4 +36,23 @@ Mientras el token sea de un solo uso, expire pronto y no lleve identidad, que ap
 - La línea de acceso de Gunicorn no contiene el token (con el formateador real, como en §1).
 - La 410 y la 303 llevan `no-store` y `no-referrer`.
 - Sin opt-in de WhatsApp no se programa nada.
-- `PENDIENTES_DE_CONTROLES` deja de listar `booster` en el mismo PR.
+- La guarda de staging y producción sigue vigente mientras se valida SUP-09 y el proxy de despliegue.
+
+
+## 4. Verificación de S13
+
+`EnlacesBooster` aplica HMAC-SHA-256, comparación constante y vencimiento
+por token y por versión retirada. `booster_record_click` cuenta el primer clic
+de un envío vigente y opt-in. El rol web ejecuta la función sin leer las tablas
+de envíos o clics. Retirar WhatsApp o servicio cancela los envíos pendientes.
+
+El formateador de Gunicorn redacta enlaces en átomos de acceso y en los
+mensajes de error. Las respuestas de `/b/` llevan `no-referrer` y
+`no-store`. Los servicios externos de proxy y observabilidad requieren
+verificación propia antes de habilitar enlaces reales.
+
+La simulación se compone con claves locales separadas de la aplicación
+y con `WhatsAppSimulado`. Mantenimiento programa un envío con
+`infrastructure.db.booster.programar`, y `generar_simulacion` vuelve a
+validar el canal antes de generar el texto sin identidad. El adaptador
+sintético guarda el texto en memoria para la prueba.
