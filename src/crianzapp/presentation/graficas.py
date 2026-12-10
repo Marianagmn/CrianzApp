@@ -46,7 +46,12 @@ def lineas(puntos: Sequence[PuntoSemana]) -> dict[str, object]:
         ("serie-2", "Respuesta a check-ins", "respuesta_checkin_pct"),
     ):
         validos = [Punto(x(p.semana), y(v), v, p.semana) for p in puntos if (v := getattr(p, campo)) is not None]
-        ruta = " ".join(f"{'M' if i == 0 else 'L'}{pt.x},{pt.y}" for i, pt in enumerate(validos))
+        # Una semana oculta (supresión k = 5) corta la línea: unirla por encima del hueco
+        # sugeriría un dato que no se publica.
+        ruta = " ".join(
+            f"{'L' if i and pt.semana == validos[i - 1].semana + 1 else 'M'}{pt.x},{pt.y}"
+            for i, pt in enumerate(validos)
+        )
         series.append(
             {
                 "clave": clave,
@@ -65,7 +70,8 @@ def lineas(puntos: Sequence[PuntoSemana]) -> dict[str, object]:
         "base": y(0),
         "x0": MARGEN_IZQ,
         "x1": ANCHO - MARGEN_DER,
-        "suprimido": bool(puntos) and all(p.suprimido for p in puntos),
+        # Oculta si no queda ningún valor publicable (por la regla k o por supresión complementaria).
+        "suprimido": bool(puntos) and not any(s["puntos"] for s in series),
     }
 
 
