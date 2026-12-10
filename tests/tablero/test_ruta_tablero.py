@@ -21,3 +21,23 @@ def test_con_fuente_pide_sesion():
     app = create_app(cargar_configuracion(VARIABLES), tablero=TableroSintetico())
 
     assert app.test_client().get("/equipo/tablero?cohorte=C-01").status_code == 401
+
+
+def test_hoy_es_el_dia_de_la_zona_del_estudio_no_el_del_servidor():
+    from datetime import UTC, date, datetime
+
+    from crianzapp.config import resolver_zona
+    from crianzapp.presentation.tablero import hoy_en
+
+    bogota = resolver_zona("America/Bogota")
+    # 2027-03-08 02:00 UTC es todavía domingo 7 de marzo a las 21:00 en Colombia.
+    noche = datetime(2027, 3, 8, 2, 0, tzinfo=UTC)
+
+    assert hoy_en(UTC, noche) == date(2027, 3, 8)
+    assert hoy_en(bogota, noche) == date(2027, 3, 7)
+
+
+def test_la_app_pasa_la_zona_configurada_al_tablero():
+    app = create_app(cargar_configuracion(VARIABLES | {"CRIANZAPP_ZONA_HORARIA": "UTC"}), tablero=TableroSintetico())
+
+    assert str(app.extensions["crianzapp.configuracion"].zona_horaria) == "UTC"
