@@ -16,6 +16,7 @@ from flask.typing import ResponseReturnValue
 
 from crianzapp.application.dashboard import metricas
 from crianzapp.application.dashboard.metricas import FuenteTablero
+from crianzapp.calendario import dia_local
 from crianzapp.config import ZONA_POR_DEFECTO, resolver_zona
 from crianzapp.presentation import graficas
 from crianzapp.presentation.auth import principal
@@ -23,7 +24,7 @@ from crianzapp.presentation.auth import principal
 
 def hoy_en(zona: tzinfo, ahora: datetime | None = None) -> date:
     """El día de hoy en la zona del estudio. `ahora` debe tener zona; por defecto, el reloj."""
-    return (ahora or datetime.now(UTC)).astimezone(zona).date()
+    return dia_local(ahora or datetime.now(UTC), zona)
 
 
 def registrar(

@@ -1,8 +1,12 @@
 openapi: 3.1.0
 info:
-  title: CrianzApp, identidad y estudio
+  title: CrianzApp, identidad, estudio y práctica
   version: 1.0.0
-  description: Contrato same-origin de S3 y S4 para pruebas sintéticas.
+  description: >-
+    Contrato same-origin de identidad, estudio, contenido, asistente y práctica
+    para pruebas sintéticas. La disponibilidad depende de la configuración,
+    la sesión, los permisos y el consentimiento de cada ruta. El formulario
+    HTML de solicitudes de privacidad RF-20 se documenta en la matriz de permisos.
 servers:
   - url: /api/v1
 paths:
@@ -138,6 +142,424 @@ paths:
       responses:
         '204': {description: Caracterización guardada}
         default: {$ref: '#/components/responses/Error'}
+  /support/requests:
+    get:
+      operationId: misSolicitudesApoyo
+      description: Titular inscrito con sesión y consentimientos de servicio y contacto vigentes.
+      responses:
+        '200':
+          description: Solicitudes del titular dentro de su cohorte actual.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [solicitudes]
+                properties:
+                  solicitudes: {type: array, items: {$ref: '#/components/schemas/SolicitudApoyo'}}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      operationId: solicitarApoyo
+      description: Registra una solicitud no urgente de prueba. No se contacta a nadie ni hay plazo confirmado.
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [categoria, horario, canal]
+              properties:
+                categoria: {enum: [programa, practica, otro]}
+                horario: {enum: [manana, tarde, sin_preferencia]}
+                canal: {enum: [plataforma, llamada]}
+      responses:
+        '200':
+          description: Repetición de la misma solicitud.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SolicitudApoyo'}
+        '201':
+          description: Solicitud registrada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SolicitudApoyo'}
+        '409': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+        default: {$ref: '#/components/responses/Error'}
+  /team/support-requests:
+    get:
+      operationId: solicitudesApoyoEquipo
+      description: Facilitador con asignación individual vigente y titular con consentimientos vigentes.
+      responses:
+        '200':
+          description: Cola de apoyo dentro del alcance del facilitador.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [solicitudes]
+                properties:
+                  solicitudes:
+                    type: array
+                    items:
+                      allOf:
+                        - {$ref: '#/components/schemas/SolicitudApoyo'}
+                        - type: object
+                          required: [participante, propia]
+                          properties:
+                            participante: {type: string, format: uuid}
+                            propia: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /team/support-requests/{ticket}/transition:
+    post:
+      operationId: gestionarSolicitudApoyo
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: ticket, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accion]
+              properties:
+                accion: {enum: [asignar, cerrar]}
+      responses:
+        '204': {description: Transición aplicada o repetida dentro del alcance.}
+        default: {$ref: '#/components/responses/Error'}
+  /team/signals/{senal}/transition:
+    post:
+      operationId: actualizarSenal
+      description: Acción auditada del facilitador asignado sobre una señal del entorno de pruebas.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: senal, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accion]
+              properties:
+                accion: {type: string, enum: [asignar, atender, cerrar]}
+      responses:
+        '204': {description: Acción aplicada o repetida}
+        '404': {description: Señal fuera de alcance}
+        '409': {description: Transición inválida}
+        default: {$ref: '#/components/responses/Error'}
+  /team/attendance:
+    post:
+      operationId: registrarAsistencia
+      description: >-
+        Registra o corrige una marca de asistencia. Solo para un facilitador de la cohorte
+        con sesión realizada y participante elegible. Disponible en el tablero sintético.
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sesion, participante, estado]
+              properties:
+                sesion: {type: string, format: uuid}
+                participante: {type: string, format: uuid}
+                estado: {type: string, enum: [presente, ausente]}
+      responses:
+        '204': {description: Asistencia registrada}
+        '404': {description: Sesión o participante fuera del alcance}
+        '409': {description: Corte de publicación cerrado}
+        default: {$ref: '#/components/responses/Error'}
+  /muro/publicaciones:
+    post:
+      operationId: publicarEnMuro
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tipo, texto, anonima]
+              properties: {tipo: {type: string, enum: [historia, victoria, respuesta]}, texto: {type: string, maxLength: 500}, anonima: {type: boolean}}
+      responses:
+        '201': {description: Operación autorizada y aplicada}
+        default: {$ref: '#/components/responses/Error'}
+  /muro/publicaciones/{id_}/reacciones:
+    post:
+      operationId: reaccionarEnMuro
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tipo]
+              properties: {tipo: {type: string, enum: [apoyo, identifica, gracias]}}
+      responses:
+        '200': {description: Operación autorizada y aplicada}
+        default: {$ref: '#/components/responses/Error'}
+  /muro/publicaciones/{id_}/reportes:
+    post:
+      operationId: reportarEnMuro
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: []
+              properties: {}
+      responses:
+        '204': {description: Operación autorizada y aplicada}
+        default: {$ref: '#/components/responses/Error'}
+  /muro/publicaciones/{id_}/moderacion:
+    post:
+      operationId: moderarPublicacion
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accion]
+              properties: {accion: {type: string, enum: [aprobar, rechazar, ocultar, bloquear]}}
+      responses:
+        '204': {description: Operación autorizada y aplicada}
+        default: {$ref: '#/components/responses/Error'}
+  /muro/cohortes/{id_}/preguntas:
+    post:
+      operationId: programarPreguntaSemanal
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [texto]
+              properties: {texto: {type: string, maxLength: 500}}
+      responses:
+        '201': {description: Operación autorizada y aplicada}
+        default: {$ref: '#/components/responses/Error'}
+  /gimnasio/respuestas:
+    post:
+      operationId: responderReto
+      description: Corrige el reto del día y registra el intento propio del participante.
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [item, respuesta]
+              properties:
+                item: {type: string}
+                respuesta: {type: [string, boolean]}
+      responses:
+        '200': {description: Corrección del servidor y, si corresponde, insignias nuevas}
+        '409': {description: Falta la oferta del día, cambió el reto o la respuesta ya fue registrada}
+        default: {$ref: '#/components/responses/Error'}
+  /simulador/{id_}/turnos:
+    post:
+      operationId: avanzarPractica
+      description: Turno guionizado de una práctica asociada a la sesión web y a la versión del guion.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string}}
+        - {name: X-Practice-ID, in: header, required: true, schema: {type: string, format: uuid}}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [respuesta]
+              properties:
+                respuesta: {type: string, minLength: 1, maxLength: 500}
+      responses:
+        '200': {description: Turno actual o repetición idempotente del resultado}
+        '404': {description: Práctica ajena, vencida o inexistente}
+        '409': {description: Práctica terminada o clave reutilizada con otro cuerpo}
+        '429': {description: Límite de peticiones alcanzado}
+        default: {$ref: '#/components/responses/Error'}
+  /simulador/{id_}/pista:
+    post:
+      operationId: pedirPista
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: id_, in: path, required: true, schema: {type: string}}
+        - {name: X-Practice-ID, in: header, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Pista del guion}
+        '404': {description: Práctica ajena, vencida o terminada}
+        default: {$ref: '#/components/responses/Error'}
+  /instrumentos/{codigo}/respuestas:
+    post:
+      operationId: guardarInstrumento
+      description: Cuestionario programado. Requiere consentimiento de investigación y de servicio.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: codigo, in: path, required: true, schema: {type: string}}
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version, respuestas]
+              properties:
+                version: {type: string}
+                respuestas: {type: object, additionalProperties: {type: integer}}
+      responses:
+        '200': {description: Reintento idempotente}
+        '201': {description: Respuestas guardadas y puntuadas}
+        '409': {description: Fuera de ventana, versión distinta o respuesta previa}
+        default: {$ref: '#/components/responses/Error'}
+  /research/exports:
+    post:
+      operationId: crearExportacionInstrumentos
+      description: Crea un permiso de descarga de 15 minutos para la investigadora del estudio sintético.
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [estudio]
+              properties:
+                estudio: {type: string, format: uuid}
+      responses:
+        '201': {description: Permiso creado con su enlace y expiración}
+        default: {$ref: '#/components/responses/Error'}
+  /research/exports/{permiso}:
+    get:
+      operationId: descargarInstrumentos
+      security: [{Session: []}]
+      parameters:
+        - {name: permiso, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: CSV seudonimizado para el estudio
+          content:
+            text/csv: {schema: {type: string}}
+        '404': {description: Permiso ausente, fuera de alcance, vencido o revocado}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: revocarExportacionInstrumentos
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: permiso, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: Permiso revocado}
+        default: {$ref: '#/components/responses/Error'}
+  /checkins:
+    post:
+      operationId: crearCheckin
+      description: >-
+        Responde u omite una oferta generada por el servidor. Requiere inscripción y
+        consentimiento de servicio vigentes. El comentario opcional requiere consentimiento
+        de investigación. La repetición del mismo cuerpo y clave devuelve 200.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tipo, momento]
+              properties:
+                tipo: {type: string, enum: [estres, modulo, practica]}
+                momento: {type: string, enum: [inicio_sesion, fin_modulo, semana]}
+                modulo: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}
+                valor: {type: integer, minimum: 0, maximum: 5}
+                omitido: {const: true}
+                comentario: {type: string, minLength: 1, maxLength: 280}
+              oneOf:
+                - properties:
+                    tipo: {const: estres}
+                    momento: {const: inicio_sesion}
+                    valor: {minimum: 1, maximum: 5}
+                  not: {anyOf: [{required: [modulo]}, {required: [comentario]}]}
+                - required: [modulo]
+                  properties:
+                    tipo: {const: modulo}
+                    momento: {const: fin_modulo}
+                    valor: {minimum: 1, maximum: 3}
+                - required: [modulo]
+                  properties:
+                    tipo: {const: practica}
+                    momento: {const: semana}
+                    valor: {minimum: 0, maximum: 4}
+                  not: {required: [comentario]}
+              allOf:
+                - oneOf:
+                    - required: [valor]
+                      not: {required: [omitido]}
+                    - required: [omitido]
+                      not: {anyOf: [{required: [valor]}, {required: [comentario]}]}
+      responses:
+        '200': {description: Reintento idempotente de la respuesta original}
+        '201': {description: Respuesta u omisión guardada}
+        '400': {description: Verificación CSRF, clave o datos inválidos}
+        '401': {description: Sesión ausente o revocada}
+        '403': {description: Inscripción o consentimiento insuficientes}
+        '404': {description: Módulo no publicado o inexistente}
+        '409': {description: Oferta ausente, vencida o ya respondida, o clave reutilizada para otro cuerpo}
+        default: {$ref: '#/components/responses/Error'}
   /assistant/messages:
     post:
       operationId: conversarConAsistente
@@ -182,6 +604,11 @@ paths:
                         seccion: {type: string}
                         titulo: {type: string}
                         url: {type: string}
+        '401': {description: Sesión ausente, vencida o revocada durante el turno}
+        '403': {description: Consentimiento de servicio ausente o retirado}
+        '409': {description: La conversación cambió durante el turno}
+        '429': {description: Cuota agotada o un turno de la cuenta ya está en curso}
+        '503': {description: Asistente no disponible}
         default: {$ref: '#/components/responses/Error'}
   /assistant/conversation:
     delete:
@@ -204,6 +631,129 @@ paths:
         - {name: slug, in: path, required: true, schema: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}}
       responses:
         '204': {description: Módulo marcado como completado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/items:
+    post:
+      operationId: crearModulo
+      description: >-
+        Crea un ítem y su primer borrador (S5, RF-17). Exige rol content_editor; el contenido es
+        texto plano y bloques validados por el modelo (sin HTML). 400 si el contenido es inválido.
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slug, principio, titulo, descripcion, minutos, bloques]
+              additionalProperties: false
+              properties:
+                slug: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}
+                principio: {type: string, enum: [conexion, empoderamiento, correccion]}
+                titulo: {type: string, maxLength: 120}
+                descripcion: {type: string, maxLength: 300}
+                minutos: {type: integer, minimum: 1, maximum: 60}
+                bloques: {type: array, maxItems: 40, items: {type: object}}
+      responses:
+        '201': {description: Borrador creado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/items/{item}/versions:
+    post:
+      operationId: nuevaVersion
+      description: Copia la última versión en un borrador nuevo (content_editor).
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: item, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Borrador creado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/versions/{version}:
+    put:
+      operationId: editarBorrador
+      description: Reemplaza el contenido de un borrador (content_editor). 409 si no es borrador.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: version, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [titulo, descripcion, minutos, bloques]}}}
+      responses:
+        '204': {description: Borrador guardado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/versions/{version}/transitions:
+    post:
+      operationId: transicionEditorial
+      description: >-
+        enviar (content_editor), solicitar_cambios y aprobar (content_reviewer, nunca el autor),
+        publicar y retirar (content_publisher). 403 sin rol, 409 estado inválido o not_publishable
+        con la lista problems.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: version, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accion]
+              additionalProperties: false
+              properties:
+                accion: {type: string, enum: [enviar, solicitar_cambios, aprobar, publicar, retirar]}
+                nota: {type: string, maxLength: 500}
+      responses:
+        '200': {description: Nuevo estado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/versions/{version}/blocks/{indice}/alt-text:
+    post:
+      operationId: revisarAltText
+      description: Una persona aprueba (mismo texto) o corrige el alt-text de una infografía de un borrador.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: version, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: indice, in: path, required: true, schema: {type: integer, minimum: 0}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [texto], properties: {texto: {type: string, maxLength: 250}}}}}
+      responses:
+        '204': {description: Alt-text revisado}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/versions/{version}/blocks/{indice}/alt-text/proposal:
+    post:
+      operationId: proponerAltText
+      description: >-
+        Pide la propuesta al modelo de visión (solo si está inyectado; bloqueado en staging y producción
+        hasta los controles de S6). Queda en estado propuesto: nunca se publica sola. 503 sin modelo.
+      security: [{Session: []}]
+      parameters:
+        - {$ref: '#/components/parameters/Csrf'}
+        - {name: version, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: indice, in: path, required: true, schema: {type: integer, minimum: 0}}
+      responses:
+        '200': {description: Propuesta guardada como «propuesto»}
+        default: {$ref: '#/components/responses/Error'}
+  /editorial/assets:
+    post:
+      operationId: subirRecurso
+      description: >-
+        Sube un PNG, JPEG, WebP (hasta 5 MB) o PDF sin acciones activas (hasta 10 MB). El tipo se
+        detecta por el contenido y debe coincidir con el declarado y la extensión. 422 con el motivo
+        (tipo_no_admitido, tipo_no_coincide, extension_no_coincide, demasiado_grande, pdf_activo, vacio).
+        503 sin almacén configurado (CRIANZAPP_ARCHIVOS_DIR).
+      security: [{Session: []}]
+      parameters: [{$ref: '#/components/parameters/Csrf'}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {type: object, required: [archivo], properties: {archivo: {type: string, format: binary}}}
+      responses:
+        '201': {description: 'Recurso guardado: id, recurso (archivos/<id>.<ext>), tipo, bytes y sha256'}
         default: {$ref: '#/components/responses/Error'}
   /participants/{participant_id}:
     get:
@@ -302,6 +852,20 @@ components:
             properties:
               received: {const: true}
   schemas:
+    SolicitudApoyo:
+      type: object
+      required: [id, categoria, horario, canal, estado, creada, asignada, cerrada, cancelada, plazo_confirmado]
+      properties:
+        id: {type: string, format: uuid}
+        categoria: {enum: [programa, practica, otro]}
+        horario: {enum: [manana, tarde, sin_preferencia]}
+        canal: {enum: [plataforma, llamada]}
+        estado: {enum: [recibida, asignada, cerrada, cancelada]}
+        creada: {type: string, format: date-time}
+        asignada: {type: [string, 'null'], format: date-time}
+        cerrada: {type: [string, 'null'], format: date-time}
+        cancelada: {type: [string, 'null'], format: date-time}
+        plazo_confirmado: {const: false}
     Email: {type: string, format: email, maxLength: 254}
     Password: {type: string, minLength: 15, maxLength: 128, writeOnly: true}
     Token: {type: string, pattern: '^[A-Za-z0-9_-]{43}$', writeOnly: true}

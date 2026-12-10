@@ -23,13 +23,16 @@ RUN python -m pip install --require-hashes -r requirements.txt
 COPY gunicorn.conf.py alembic.ini ./
 COPY migrations/ ./migrations/
 COPY src/ ./src/
+# Almacén de recursos subidos (S5): fuera de la raíz web; en compose lo cubre un volumen propio,
+# porque el resto del sistema de archivos del contenedor es de solo lectura.
+RUN install -d -m 0700 -o crianzapp -g crianzapp /var/lib/crianzapp/archivos
 
 USER crianzapp:crianzapp
 EXPOSE 8000
 
-# Sin curl en la imagen: la comprobación usa Python. /health/live no toca la base.
+# Comprobar también conexión y esquema en /health/ready.
 # Envía como Host el primer host permitido: la app rechaza (400) cualquier otro.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["python", "-c", "import os, sys, urllib.request as u; h = (os.environ.get('CRIANZAPP_HOSTS_PERMITIDOS') or 'localhost').split(',')[0].strip(); sys.exit(0 if u.urlopen(u.Request('http://127.0.0.1:8000/health/live', headers={'Host': h}), timeout=3).status == 200 else 1)"]
+  CMD ["python", "-c", "import os, sys, urllib.request as u; h = (os.environ.get('CRIANZAPP_HOSTS_PERMITIDOS') or 'localhost').split(',')[0].strip(); sys.exit(0 if u.urlopen(u.Request('http://127.0.0.1:'+os.environ.get('PORT', '8000')+'/health/ready', headers={'Host': h}), timeout=3).status == 200 else 1)"]
 
 CMD ["gunicorn", "--config", "gunicorn.conf.py", "crianzapp:create_app()"]

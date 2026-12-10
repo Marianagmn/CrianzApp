@@ -1,4 +1,6 @@
 // Simulador de role-play (RC-16). Todo el texto se pinta con textContent.
+import { clave } from "./idempotencia.js";
+
 const raiz = document.querySelector("[data-simulador]");
 
 function tokenCsrf() {
@@ -29,18 +31,26 @@ if (raiz) {
   const form = raiz.querySelector("[data-formulario]");
   const entrada = form.elements.namedItem("respuesta");
   const error = raiz.querySelector("#error-respuesta");
+  const boton = form.querySelector("button[type=submit]");
+  let procesando = false;
+  let ultimoTexto = "";
+  let idempotencia = "";
 
-  async function llamar(ruta, cuerpo) {
+  async function llamar(ruta, cuerpo, repeticion) {
     return fetch(api + ruta, {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json", "X-CSRFToken": tokenCsrf() },
+      headers: {
+        "Content-Type": "application/json", "X-CSRFToken": tokenCsrf(), "X-Practice-ID": raiz.dataset.practica,
+        ...(repeticion ? { "Idempotency-Key": repeticion } : {}),
+      },
       body: JSON.stringify(cuerpo ?? {}),
     });
   }
 
   form.addEventListener("submit", async (evento) => {
     evento.preventDefault();
+    if (procesando) return;
     const texto = entrada.value.trim();
     error.hidden = true;
     if (!texto) {
@@ -49,14 +59,21 @@ if (raiz) {
       entrada.focus();
       return;
     }
+    if (texto !== ultimoTexto) {
+      idempotencia = clave();
+      ultimoTexto = texto;
+    }
+    procesando = true;
+    boton.disabled = true;
     const propio = nodo("li", "chat__mensaje chat__mensaje--persona");
     propio.append(nodo("p", "chat__autor", "Tú"), nodo("p", "chat__texto", texto));
     mensajes.append(propio);
     entrada.value = "";
     try {
-      const respuesta = await llamar("/turnos", { respuesta: texto });
+      const respuesta = await llamar("/turnos", { respuesta: texto }, idempotencia);
       if (!respuesta.ok) throw new Error(String(respuesta.status));
       const datos = await respuesta.json();
+      ultimoTexto = "";
       if (datos.seguridad) {
         const alerta = nodo("li", "chat__mensaje chat__mensaje--asistente");
         alerta.append(nodo("p", "chat__autor", "Salimos de la práctica"), nodo("p", "chat__texto", datos.seguridad));
@@ -82,6 +99,9 @@ if (raiz) {
       entrada.value = texto;
       error.textContent = "No se pudo enviar. Inténtalo de nuevo.";
       error.hidden = false;
+    } finally {
+      procesando = false;
+      boton.disabled = false;
     }
   });
 

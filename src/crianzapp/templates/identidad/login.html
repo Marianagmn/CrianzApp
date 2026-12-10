@@ -4,9 +4,10 @@
 {% block contenido %}
 <div class="formulario">
   <h1>Ingresar</h1>
-  <form data-api="/api/v1/auth/login" novalidate
+  <form method="post" data-api="/api/v1/auth/login" novalidate
         data-exito="{{ url_si_existe('identidad.inicio') or url_si_existe('publico.inicio') or '/' }}"
         data-error401="El correo o la contraseña no coinciden, o tu cuenta todavía no está confirmada.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     {{ campo("email", "Correo electrónico", tipo="email", autocomplete="username", maximo=254) }}
     {{ campo("password", "Contraseña", tipo="password", autocomplete="current-password", maximo=128) }}

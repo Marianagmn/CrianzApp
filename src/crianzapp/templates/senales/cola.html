@@ -1,0 +1,36 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import resumen_errores %}
+{% block titulo %}Cola de señales{% endblock %}
+{% block contenido %}
+<h1>Cola de señales</h1>
+<p><a href="{{ url_for('apoyo.cola') }}">Ver solicitudes voluntarias de apoyo</a></p>
+<p>Entorno de prueba. La cola simula el protocolo de revisión.</p>
+{% if filas %}
+{% set categorias = {'autolesion': 'Autolesión', 'riesgo_adulto': 'Riesgo de daño', 'abuso': 'Riesgo de abuso', 'estres': 'Estrés elevado', 'inactividad': 'Seguimiento por inactividad'} %}
+<table>
+  <caption>Señales pendientes de participantes asignados</caption>
+  <thead><tr><th scope="col">Participante</th><th scope="col">Motivo</th><th scope="col">Fecha de registro</th><th scope="col">Acción</th></tr></thead>
+  <tbody>
+  {% for senal in filas %}
+    {% set accion = 'asignar' if senal.libre else ('cerrar' if senal.atendida else 'atender') %}
+    <tr>
+      <th scope="row">{{ (senal.participante|string)[:8] }}</th>
+      <td>{{ categorias[senal.categoria] }}</td>
+      <td><time datetime="{{ senal.creada.isoformat() }}">{{ senal.creada.strftime('%d/%m/%Y %H:%M %Z') }}</time></td>
+      <td>
+        <form method="post" data-api="{{ url_for('senales_api.transicion', senal=senal.id) }}" data-recargar>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {{ resumen_errores() }}
+          <input type="hidden" name="accion" data-json value="{{ accion }}">
+          <button class="boton boton--secundario" type="submit">{{ {'asignar': 'Asignarme', 'atender': 'Marcar revisada', 'cerrar': 'Cerrar'}[accion] }}</button>
+        </form>
+        {% if senal.segundos_atencion is not none %}<small>Revisión en {{ senal.segundos_atencion // 60 }} min</small>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No hay señales pendientes en tus asignaciones.</p>
+{% endif %}
+{% endblock %}

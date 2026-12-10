@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Engine, text
+from sqlalchemy import Connection, Engine, text
 
+from crianzapp.application.content.biblioteca import Completitud
+from crianzapp.application.privacy.consentimiento import Finalidad
 from crianzapp.domain.content.modelo import (
     ContentItem,
     ContentVersion,
@@ -16,6 +18,9 @@ from crianzapp.domain.content.modelo import (
     Principio,
     bloque_desde_dict,
 )
+from crianzapp.domain.identity.modelo import SesionAutorizada
+from crianzapp.infrastructure.db.consentimiento import bloquear_catalogo, elecciones
+from crianzapp.infrastructure.db.identidad import sesion_vigente
 
 _PUBLICADOS = """
     SELECT i.id AS item_id, i.slug, i.principle, i.position,
@@ -42,8 +47,11 @@ def _modulo(fila: Any) -> Modulo:
 
 
 class ContenidoPostgres:
-    def __init__(self, engine: Engine) -> None:
+    def __init__(
+        self, engine: Engine, registrar_completado: Callable[[Connection, UUID, UUID, UUID, int], None] | None = None
+    ) -> None:
         self.engine = engine
+        self.registrar_completado = registrar_completado
 
     def publicados(self, principio: Principio | None = None) -> Sequence[Modulo]:
         filtro = "WHERE i.principle = :principio" if principio is not None else ""
@@ -76,3 +84,50 @@ class ContenidoPostgres:
                 """),
                 {"account": account, "item": item, "version": version},
             )
+
+    def completar_vigente(self, session: SesionAutorizada, slug: str, synthetic: bool) -> Completitud:
+        """Revalida sesión, consentimiento y publicación en la misma transacción que escribe (patrón S4).
+
+        La cuenta se bloquea FOR SHARE: retirar el consentimiento la bloquea FOR UPDATE, así que
+        una retirada concurrente espera o hace esperar a esta escritura; nunca se cruzan.
+        """
+        with self.engine.begin() as conn:
+            cuenta = conn.execute(
+                text("""
+                SELECT id FROM identity_account
+                WHERE id = :account AND active AND verified_at IS NOT NULL FOR SHARE
+                """),
+                {"account": session.account_id},
+            ).scalar_one_or_none()
+            if cuenta is None or not sesion_vigente(conn, session):
+                return Completitud.SIN_SESION
+            bloquear_catalogo(conn)
+            vigentes = {
+                e.purpose
+                for e in elecciones(conn, session.account_id, synthetic)
+                if e.accepted and (synthetic or not e.draft)
+            }
+            if Finalidad.SERVICE not in vigentes:
+                return Completitud.SIN_CONSENTIMIENTO
+            fila = conn.execute(
+                text("""
+                SELECT v.id, v.item_id, v.minutes FROM content_item i
+                JOIN content_version v ON v.item_id = i.id AND v.status = 'publicada'
+                WHERE i.slug = :slug FOR SHARE OF v
+                """),
+                {"slug": slug},
+            ).one_or_none()
+            if fila is None:
+                return Completitud.NO_DISPONIBLE
+            marca = conn.execute(
+                text("""
+                INSERT INTO content_completion (account_id, item_id, version_id)
+                VALUES (:account, :item, :version)
+                ON CONFLICT (account_id, item_id) DO NOTHING
+                RETURNING item_id
+                """),
+                {"account": session.account_id, "item": fila.item_id, "version": fila.id},
+            ).scalar_one_or_none()
+            if marca is not None and self.registrar_completado is not None:
+                self.registrar_completado(conn, session.account_id, fila.item_id, fila.id, fila.minutes)
+            return Completitud.HECHA

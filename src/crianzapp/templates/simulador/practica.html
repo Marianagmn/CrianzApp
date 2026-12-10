@@ -11,13 +11,14 @@
 {% include "simulador/_aviso.html" %}
 <p>{{ etiqueta_principio(escenario.principio) }} · {{ escenario.edad }}</p>
 <p class="simulador__contexto">{{ escenario.contexto }}</p>
-<section class="simulador" aria-labelledby="titulo-practica" data-simulador data-escenario="{{ escenario.id }}">
+<section class="simulador" aria-labelledby="titulo-practica" data-simulador data-practica="{{ practica }}" data-escenario="{{ escenario.id }}">
   <h2 id="titulo-practica" class="visualmente-oculto">Práctica</h2>
   <ol class="chat__mensajes" data-mensajes aria-live="polite">
     <li class="chat__mensaje chat__mensaje--asistente"><p class="chat__autor">Personaje (ficción)</p><p class="chat__texto">{{ escenario.apertura }}</p></li>
   </ol>
   <p class="chat__estado" role="status" data-estado></p>
-  <form class="formulario" data-formulario novalidate>
+  <form method="post" class="formulario" data-formulario novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="campo">
       <label class="campo__etiqueta" for="campo-respuesta">¿Qué le dices o haces?</label>
       <p class="campo__error" id="error-respuesta" hidden></p>

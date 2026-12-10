@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta
 from typing import Protocol
 
 K_MINIMO = 5
-ACTIVOS = frozenset({"inicio_sesion", "modulo_completado", "checkin_respondido", "practica_hogar"})
+ACTIVOS = frozenset({"inicio_sesion", "modulo_abierto", "modulo_completado", "checkin_respondido", "practica_hogar"})
 
 
 @dataclass(frozen=True)

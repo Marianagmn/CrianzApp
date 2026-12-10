@@ -15,14 +15,20 @@ from crianzapp.infrastructure.db.auditoria import insertar
 
 
 class IdentidadPostgres:
-    def __init__(self, engine: Engine, correlation: Callable[[], UUID] = uuid4) -> None:
+    def __init__(
+        self,
+        engine: Engine,
+        correlation: Callable[[], UUID] = uuid4,
+        registrar_inicio: Callable[[Connection, UUID], None] | None = None,
+    ) -> None:
         self.engine = engine
         self.correlation = correlation
+        self.registrar_inicio = registrar_inicio
 
     @contextmanager
     def transaction(self) -> Iterator[CuentasTx]:
         with self.engine.begin() as connection:
-            yield TransaccionCuentas(connection, self.correlation)
+            yield TransaccionCuentas(connection, self.correlation, self.registrar_inicio)
 
     def invitacion_sintetica(self, email: str) -> str:
         if not email.endswith("@example.com"):
@@ -120,9 +126,15 @@ def sesion_vigente(conn: Connection, session: SesionAutorizada) -> bool:
 
 
 class TransaccionCuentas:
-    def __init__(self, connection: Connection, correlation: Callable[[], UUID]) -> None:
+    def __init__(
+        self,
+        connection: Connection,
+        correlation: Callable[[], UUID],
+        registrar_inicio: Callable[[Connection, UUID], None] | None = None,
+    ) -> None:
         self.connection = connection
         self.correlation = correlation
+        self.registrar_inicio = registrar_inicio
 
     def account(self, *, email: str | None = None, id: UUID | None = None, lock: bool = False) -> Cuenta | None:
         query = (
@@ -237,6 +249,8 @@ class TransaccionCuentas:
             """),
             {"id": id, "digest": token_digest, "csrf": csrf_secret, "lifetime": lifetime},
         )
+        if self.registrar_inicio is not None:
+            self.registrar_inicio(self.connection, id)
 
     def end_session(self, token_digest: str) -> UUID | None:
         account: UUID | None = self.connection.execute(

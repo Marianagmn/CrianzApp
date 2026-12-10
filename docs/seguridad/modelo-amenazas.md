@@ -397,3 +397,39 @@ Estas propuestas de Julián quedan aceptadas solo cuando Mariana y Julián las a
   Una intrusión con permisos elevados sobre la base sigue siendo un riesgo.
 - Auditoría y consentimiento son de solo inserción para el rol operativo.
   Quedan pendientes la custodia del enlace, la retención y el rol lector.
+
+## Controles y riesgo residual al cierre de S16
+
+| Superficie | Cambio verificado | Riesgo o condición pendiente |
+|---|---|---|
+| Cuenta, vínculo y alcance | Inscripción transaccional, grants acotados, revocación y pruebas sobre PostgreSQL 16 | Decisiones D1–D8, custodia del enlace y aval del protocolo |
+| Biblioteca y formularios | Publicación independiente, archivos privados y validación. ZAP motivó correcciones de POST y CSRF que se reprueban en CI | Revisión humana del contenido, del alt-text y de los orígenes permitidos |
+| Asistente y herramientas | Cuotas compartidas, redacción, presupuesto, salida y simulación de inyección directa e indirecta | Corpus autorizado, proveedores y escalamiento con cobertura efectiva |
+| Tablero y export | Supresión de complementos con corte congelado, revalidación, alcance y seudónimo de investigación | Inferencia por conocimiento auxiliar y custodios de los informes |
+| Comunidad y observabilidad | Premoderación, seudónimo, HMAC, expiración y redacción local de tokens | Texto sensible en cola, custodia de claves y sanitización de registros del proxy |
+| Dependencias y disponibilidad | SBOM CycloneDX, verificaciones estáticas, restauración firmada y health checks | Custodia y frecuencia de copias, alertas y pruebas del borde de Railway |
+
+El hallazgo de formularios corregido se reproduce en la
+[primera revisión](pentest-1.md). La [segunda revisión](pentest-2.md)
+reúne controles y resultados pasivos. La aceptación de riesgos residuales
+y la autorización de uso real corresponden a los responsables del estudio
+y de operación.
+
+## Revisión de integración
+
+- La búsqueda operativa de cuentas se limita al estudio y deja un resultado
+  correlacionado sin correo. La firma de mantenimiento tiene acceso separado.
+- La página RF-20 exige sesión vigente y CSRF al escribir. El titular consulta
+  sus propios tickets. El registro se limita a tipos y estados sin narrativa.
+- El manifiesto firmado vincula volúmenes y datos PostgreSQL. La custodia de
+  llaves y el aislamiento del destino siguen bajo gestión operativa.
+- El plazo de Gunicorn con hilos vigila el proceso. La cancelación total de
+  E/S y políticas de proxy requieren pruebas antes de usar proveedores reales.
+
+### Apoyo voluntario
+
+RF-13 limita cada participante a una solicitud abierta y tres registros por
+24 horas. PostgreSQL serializa los reintentos y las asignaciones. La cola
+omite solicitudes canceladas o ajenas al grant individual. Se registran
+solo preferencias acotadas, identificador y tiempos. El alcance sintético
+mantiene pendientes canal, horario de atención y plazo institucional.

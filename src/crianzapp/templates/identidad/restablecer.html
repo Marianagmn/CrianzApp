@@ -4,10 +4,11 @@
 {% block contenido %}
 <div class="formulario">
   <h1>Crear una contraseña nueva</h1>
-  <form data-api="/api/v1/auth/recovery/confirm" data-token novalidate
+  <form method="post" data-api="/api/v1/auth/recovery/confirm" data-token novalidate
         data-exito="{{ url_si_existe('identidad.login') or '/' }}"
         data-token-invalido="El enlace no es válido o ya se usó. Pide uno nuevo desde «¿Olvidaste tu contraseña?»."
         data-error400="El enlace venció o ya se usó. Pide uno nuevo desde «¿Olvidaste tu contraseña?».">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     <p>Al guardarla se cierran todas tus sesiones abiertas, también en otros dispositivos.</p>
     {{ campo("password", "Contraseña nueva", tipo="password", autocomplete="new-password", minimo=15, maximo=128,

@@ -19,7 +19,7 @@
 </section>
 {%- endmacro %}
 
-{% macro modulo(api, slug) -%}
+{% macro modulo(api, slug, puede_comentar=true) -%}
 <section class="checkin" aria-labelledby="titulo-checkin-modulo" data-checkin data-api="{{ api }}" data-tipo="modulo" data-momento="fin_modulo" data-modulo="{{ slug }}">
   <h2 id="titulo-checkin-modulo">¿Te sirvió este módulo?</h2>
   <div class="checkin__opciones" role="group" aria-labelledby="titulo-checkin-modulo">
@@ -27,11 +27,13 @@
     <button class="boton boton--secundario checkin__opcion" type="button" data-valor="2">Algo</button>
     <button class="boton boton--secundario checkin__opcion" type="button" data-valor="1">Poco</button>
   </div>
+  {% if puede_comentar %}
   <div class="campo">
     <label class="campo__etiqueta" for="comentario-{{ slug }}">¿Quieres contarnos algo más? <span class="campo__opcional">(opcional)</span></label>
-    <p class="campo__ayuda" id="ayuda-comentario-{{ slug }}">Sin nombres ni datos personales. Solo lo leemos en conjunto, nunca uno por uno.</p>
+    <p class="campo__ayuda" id="ayuda-comentario-{{ slug }}">Sin nombres ni datos personales. Con el consentimiento de investigación, el sistema guarda una categoría para análisis agregado.</p>
     <textarea class="campo__entrada" id="comentario-{{ slug }}" data-comentario maxlength="280" rows="2" aria-describedby="ayuda-comentario-{{ slug }}"></textarea>
   </div>
+  {% endif %}
   <p><button class="boton boton--enlace" type="button" data-omitir>Omitir</button></p>
   <p class="checkin__resultado" role="status" data-resultado></p>
 </section>
@@ -46,6 +48,7 @@
     <button class="boton boton--secundario checkin__opcion" type="button" data-valor="{{ valor }}">{{ texto }}</button>
     {% endfor %}
   </div>
+  <p><button class="boton boton--enlace" type="button" data-omitir>Omitir</button></p>
   <p class="checkin__resultado" role="status" data-resultado></p>
 </section>
 {%- endmacro %}

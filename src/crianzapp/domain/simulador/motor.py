@@ -95,6 +95,7 @@ class Turno:
     a_evitar: tuple[str, ...]
     terminado: bool
     seguridad: str | None = None  # mensaje de seguridad si se salió de la simulación
+    categoria_riesgo: str | None = None
 
 
 @dataclass(frozen=True)
@@ -116,7 +117,7 @@ def responder(sesion: Sesion, respuesta: str) -> tuple[Sesion, Turno]:
     if riesgo is not None:
         # Un riesgo real interrumpe la ficción: se sale al flujo de seguridad.
         fin = replace(sesion, terminada=True)
-        return fin, Turno("", sesion.estado, (), (), (), True, mensaje_de_seguridad(riesgo))
+        return fin, Turno("", sesion.estado, (), (), (), True, mensaje_de_seguridad(riesgo), riesgo)
     evaluacion = evaluar(sesion.escenario, texto)
     indice = _ORDEN.index(sesion.estado)
     if evaluacion.evitar:

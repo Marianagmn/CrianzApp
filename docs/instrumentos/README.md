@@ -49,3 +49,36 @@ La interfaz (`cuestionario.html` con `data-guardar`) ya envía ese cuerpo y mues
 - **UES-SF:** inversión de la usabilidad percibida.
 - **Escala del chatbot:** % del máximo.
 - **Rechazos:** fuera de rango, booleanos, texto y campos extra.
+
+## Programación y guardado en S10
+
+En el entorno de pruebas el rol de mantenimiento programa una ventana que
+fija la definición exacta del instrumento. El CLI rechaza etapas repetidas
+con distinta configuración, ventanas solapadas y cambios de definición
+sin un nuevo número de versión. Los cuestionarios con textos pendientes
+conservan la etiqueta de borrador.
+
+```sh
+flask --app crianzapp estudio programar-instrumento nps --cohorte C-01 --etapa pre \
+  --desde 2026-12-07T08:00:00-0500 --hasta 2026-12-14T08:00:00-0500
+```
+
+El cuidador inscrito consulta `/instrumentos`. Cada etapa requiere servicio
+e investigación vigentes y permite una respuesta. El navegador aporta
+`Idempotency-Key` (UUID), versión y respuestas, y el motor puntúa en el
+servidor. Un reintento del mismo cuerpo devuelve 200; una clave reutilizada
+con otros datos devuelve 409.
+
+## RF-16, exportación de investigación
+
+La investigadora con un grant del estudio solicita un permiso con
+`POST /api/v1/research/exports`, cuerpo `{"estudio":"UUID"}` y CSRF.
+La solicitud exige autenticación en los últimos quince minutos.
+El permiso dura quince minutos, requiere la sesión de la misma investigadora
+y admite revocación con `DELETE` y CSRF. Cada descarga revalida el grant,
+la pertenencia al enviar y el consentimiento actual. CSV incluye un
+seudónimo derivado para el estudio, código de cohorte, instrumento, versión,
+etapa, puntajes y respuestas numéricas. Mantener las exportaciones
+custodiadas y validar el tratamiento de las copias antes del piloto.
+Una rotación de la clave de aplicación cambia los seudónimos de futuras
+descargas. La custodia de una clave estable de investigación queda pendiente.

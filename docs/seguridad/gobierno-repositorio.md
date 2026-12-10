@@ -125,3 +125,14 @@ curl -s $A/codeowners/errors                                # {"errors": []}
 Con permisos de administración (Mariana): `gh api repos/Marianagmn/CrianzApp --jq '{squash: .allow_squash_merge, merge: .allow_merge_commit, rebase: .allow_rebase_merge, seguridad: .security_and_analysis}'`.
 
 **Prueba funcional:** desde la fase 1, un `git push` directo a `main` debe ser rechazado y un PR sin aprobación no se puede fusionar; desde la fase 2, tampoco uno con un check en rojo.
+
+### Controles obligatorios después de la integración
+
+La API de reglas efectivas de `main` confirmó cinco controles el 10 de diciembre
+de 2026. El ruleset exige squash, una aprobación independiente del último push
+y conversaciones resueltas. Un nuevo push invalida las revisiones antiguas. Cuando también existan con el nombre exacto y hayan pasado sobre
+`main`, la propietaria debe añadir `mypy`, `e2e`, `docker` y `zap-baseline`
+en **Settings → Rules → Rulesets → main → Require status checks**. Seleccionar
+GitHub Actions como fuente y verificar que el ruleset activo conserva
+`ruff`, `pytest`, `bandit`, `pip-audit` y `gitleaks`. Registrar una captura
+o la consulta de la API efectiva tras guardar.

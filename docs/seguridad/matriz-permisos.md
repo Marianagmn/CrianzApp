@@ -1,4 +1,4 @@
-# Matriz de permisos y rutas de S3–S4
+# Matriz de permisos y rutas de identidad, estudio y práctica
 
 RF-01, RF-02, RF-03, RF-04 y RF-21. La matriz conceptual está en
 [Datos, privacidad y seguridad §2](../arquitectura/04-datos-privacidad-ia-seguridad.md).
@@ -35,12 +35,100 @@ con OpenAPI y exige una política declarada a cada ruta del estudio. Los filtros
 por titular o grant de participante. Los grants de mantenimiento se serializan
 por cuenta y revocan sus sesiones al cambiar privilegios.
 
-## Funciones futuras
+## Alcances de grant (0008, propuesta D3/D6)
 
-| Función | Política prevista | Estado |
+| Grant | Alcance | Puede | No puede |
+|---|---|---|---|
+| `caregiver` | Participante propio | Sus recursos del estudio, con consentimiento vigente | Ver a otros participantes |
+| `facilitator` de cohorte (`participant_id` nulo) | Cohorte | Agregados de la cohorte y registrar asistencia (S8) | Ver datos individuales: `/api/v1/participants/<id>` responde 404 |
+| `facilitator` de participante | Participante asignado | Datos individuales con consentimiento del titular; señales de seguridad (S9) | Ver participantes no asignados |
+| `study_operator` | Estudio | Inscribir, retirar, trasladar y asignar con las funciones de 0008 | Leer respuestas, consentimientos o el enlace de identidad |
+| `researcher` | Estudio | Agregados y, en S10, export seudonimizado autorizado | Identidad y respuestas individuales en la app |
+| `technical_admin` | Sin estudio | Operación técnica y agregados permitidos | Datos individuales (T-AGG): no recibe acceso automático |
+| `content_editor`, `content_reviewer`, `content_publisher` | Sin participante | Flujo editorial (S5) | Datos del estudio |
+| `moderator` | Estudio | Cola de moderación del muro (S13) | Identidad de quien publica o reporta |
+
+Una cuenta con cualquier grant distinto de `caregiver` no se puede inscribir como
+participante, y una cuenta inscrita no puede recibir un grant de facilitador.
+
+## Check-ins (S7)
+
+| Ruta | Cuidador | Equipo | Alcance y consentimiento |
+|---|---|---|---|
+| POST /api/v1/checkins | C propio | N | Participación activa, grant de cuidador vigente, oferta del servidor, CSRF, clave idempotente y consentimiento de servicio. El comentario requiere consentimiento de investigación |
+
+## Tablero PostgreSQL (S8)
+
+| Ruta | Cuidador | Facilitador | Investigadora | Admin técnico |
+|---|---|---|---|---|
+| GET /equipo/tablero | N | A cohorte; C individual asignado | A estudio | A alcance autorizado |
+| GET /equipo/tablero/exportar | N | A cohorte | A estudio | A alcance autorizado |
+| POST /api/v1/team/attendance | N | C cohorte y sesión realizada | N | N |
+
+Los agregados requieren el corte de publicación. Se revalidan el
+consentimiento y la pertenencia para cada persona incluida.
+
+## Señales (S9)
+
+`/equipo/senales` y `POST /api/v1/team/signals/{id}/transition` requieren
+facilitador asignado al participante, cohorte, consentimiento y sesión
+vigentes. La asignación y las transiciones se auditan. El tablero de
+cohorte, el rol técnico y el operador carecen de acceso a señales
+individuales. La tarea sintética de inactividad exige al operador un
+grant de estudio.
+
+## Instrumentos y exportación de investigación (S10)
+
+| Recurso | Cuidador | Investigación | Otros |
+|---|---|---|---|
+| `/instrumentos`, `/api/v1/instrumentos/{codigo}/respuestas` | C propio, ventana y consentimientos vigentes | N | N |
+| `/api/v1/research/exports` y descarga/revocación por UUID | N | C estudio, sesión propia y permiso vigente para descargar | N |
+
+Los controles se prueban con datos sintéticos y guardas por entorno.
+
+## Flujo editorial (S5)
+
+| Acción | Grant vigente | Restricción |
 |---|---|---|
-| Exportaciones e informes del investigador | A/C con protocolo aprobado y variables codificadas | Pendiente de protocolo y funcionalidad |
-| Operación técnica | A para métricas y configuración técnica | Rutas futuras |
-| Edición y validación | C con separación de responsabilidades | Rutas futuras |
-| Moderación | Función futura del facilitador según SUP-16, con permiso específico | Pendiente de protocolo de moderación |
-| Notificaciones y WhatsApp | Autorización de canal por finalidad y activación aprobada | Canal inactivo |
+| Crear, editar, enviar | `content_editor` | Borrador editable, envío a revisión. |
+| Solicitar cambios, aprobar | `content_reviewer` | Otra cuenta revisa la versión. Se deniega la revisión de su propio contenido. |
+| Publicar, retirar | `content_publisher` | Puede publicar aunque también sea autora, una vez que otra cuenta aprobó la versión y se cumplen las comprobaciones de publicación. Retiro solo sobre contenido publicado. |
+| Consultar y descargar la versión publicada | Cuenta con acceso de biblioteca | Sesión y consentimiento de servicio vigentes. Los recursos inéditos requieren autorización editorial. |
+
+## Práctica y comunidad (S11–S13)
+
+| Recurso | Actor | Requisitos |
+|---|---|---|
+| `/practicar` y turnos/pista de `/api/v1/simulador` | Cuidador | Participación y sesión vigentes, consentimiento, alcance de la práctica y límites. |
+| `/gimnasio`, progreso y `/api/v1/gimnasio/respuestas` | Cuidador | Participación propia y consentimiento. Corrección e insignias controladas por el servidor. |
+| `/muro` y publicación, reacciones o reportes | Cuidador | Cohorte propia, finalidad vigente y reglas de moderación. El feed muestra lo aprobado. |
+| `/equipo/muro` y moderación o preguntas semanales | `moderator` | Estudio con grant vigente. La cola presenta contenido y estado con seudónimo. |
+| `/b/{token}` | Titular de un enlace vigente | Firma y vencimiento verificados, canal consentido y envío vigente. Un clic por envío. La biblioteca conserva sus propios controles de acceso. |
+
+El uso real del muro, simulador y boosters requiere las revisiones
+enumeradas en el [estado del plan](../plan/estado.md#funcionalidades-deshabilitadas-o-sintéticas).
+
+## Solicitudes de privacidad (RF-20)
+
+| Recurso | Actor | Alcance |
+|---|---|---|
+| GET y POST `/mi-cuenta/privacidad` | Titular con sesión vigente | Solo tickets de la cuenta. POST con CSRF y tipo de solicitud acotado. |
+| `flask estudio remitir-solicitud-privacidad` | Mantenimiento sintético | Remite un ticket a una cuenta activa y verificada. Registra la remisión y conserva el origen de datos. |
+
+Un ticket remitido queda a la espera de decisión institucional. El procedimiento
+de acceso, rectificación, retiro, supresión y tratamiento de copias se aprueba
+antes del uso real.
+
+## Solicitudes voluntarias de apoyo (RF-13)
+
+| Recurso | Actor | Alcance |
+|---|---|---|
+| `/mi-cuenta/apoyo`, `GET/POST /api/v1/support/requests` | Titular | Inscripción, sesión y consentimientos de servicio y contacto vigentes. Solo la cohorte actual. POST con CSRF y clave idempotente. |
+| `/equipo/apoyo`, `GET /api/v1/team/support-requests` | Facilitador | Grant individual en la cohorte actual del titular y los mismos consentimientos. Visualiza sus tickets y los que están disponibles para asumir. |
+| `POST /api/v1/team/support-requests/{ticket}/transition` | Facilitador con alcance individual | Toma un ticket disponible o cierra uno propio. Registra la transición y aplica CSRF. |
+
+La asignación automática elige un facilitador individual vigente. Si el
+grant deja de estar vigente, otro facilitador individual puede asumir un
+ticket abierto dentro del alcance. Retiro del consentimiento de servicio o
+contacto, retiro de inscripción y traslado cancelan las solicitudes abiertas.
+La solicitud registra preferencias y estado sin enviar comunicaciones.

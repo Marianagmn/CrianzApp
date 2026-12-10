@@ -4,12 +4,27 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ## [Sin publicar]
 
+### Integración S4–S16 en revisión
+
+- S4 transversal (#55). Inscripción, retiro, traslado, asignaciones, historial de pertenencia, revocación y rol operador (0008).
+- S5–S6 (#56). Flujo editorial con revisión independiente, publicación inmutable y archivos privados (0009), más límites compartidos, salida acotada e historial redactado del asistente.
+- S7–S8 (#57). Check-ins y telemetría generada por el servidor (0010), alcance del equipo, asistencia y publicación agregada con supresión complementaria (0011).
+- S9–S10 (#58). Cola y seguimiento de señales (0012), instrumentos versionados y exportación seudonimizada revocable (0013), revisión interna y ZAP Baseline pasivo en CI.
+- S11–S15 (#64). Simulador atómico (0014), gimnasio (0015), boosters firmados en canal simulado (0016) y muro con premoderación (0017). Segunda revisión interna, SBOM CycloneDX, respaldo cifrado verificado y preparación local de Railway.
+- S16 (#64). Capítulo de seguridad y privacidad, documentación de arquitectura y operación, permisos, diccionario, manuales y condiciones de publicación.
+- Alcance. Uso sintético y guardas vigentes. Las cifras y dependencias de cada borrador están en el [estado del plan](docs/plan/estado.md).
+
+- RF-13. Solicitudes voluntarias de apoyo con datos mínimos, consentimiento, idempotencia, asignación individual, auditoría y seguimiento en la demostración sintética. Alembic 0022.
+
+- 0018 acota y audita la resolución de cuentas y cambios de alcance. 0019 alinea la ventana de inactividad. 0020 registra y permite remitir solicitudes RF-20. 0021 guarda la programación del booster sintético.
+- Copia conjunta y restauración verificable de PostgreSQL y archivos. Demo integral sin proveedores externos. [Evidencia](docs/cierre/integracion-final.md).
+
 - Línea base tras #53 y propuesta de inscripción de participantes (#54).
 - Auditoría de trazabilidad de requisitos frente a `main` ([04-trazabilidad-v1](docs/requisitos/04-trazabilidad-v1.md)).
 
 ## [0.9.0] — 2026-12-02 — versión preliminar
 
-**Primera versión etiquetada. No es la 1.0.0:** congela la base integrada (S1–S16 de Mariana y S1–S4 de Julián), solo con datos sintéticos. El asistente, el tablero, el simulador, el muro y el booster están construidos pero no arrancan en staging ni producción hasta tener sus controles de seguridad. Qué requisito está cumplido, apagado o pendiente: [trazabilidad](docs/requisitos/04-trazabilidad-v1.md). Qué falta para la 1.0.0: [lista de publicación](docs/cierre/publicacion-v1.md).
+**Corte preliminar documentado en #59.** congela la base integrada (S1–S16 de Mariana y S1–S4 de Julián), solo con datos sintéticos. El asistente, el tablero, el simulador, el muro y el booster están construidos pero no arrancan en staging ni producción hasta tener sus controles de seguridad. Qué requisito está cumplido, apagado o pendiente: [trazabilidad](docs/requisitos/04-trazabilidad-v1.md). Qué falta para la 1.0.0: [lista de publicación](docs/cierre/publicacion-v1.md).
 
 Recoge las semanas 1 a 16 del [plan](docs/plan/plan-de-trabajo.md). El estado de cada pieza está en [docs/plan/estado.md](docs/plan/estado.md).
 

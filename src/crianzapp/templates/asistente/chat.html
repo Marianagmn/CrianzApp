@@ -17,7 +17,8 @@
   <h2 id="titulo-conversacion" class="visualmente-oculto">Conversación</h2>
   <ol class="chat__mensajes" data-mensajes aria-live="polite" aria-relevant="additions"></ol>
   <p class="chat__estado" data-estado role="status" aria-live="polite"></p>
-  <form class="formulario chat__formulario" data-formulario novalidate>
+  <form method="post" class="formulario chat__formulario" data-formulario novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="campo">
       <label class="campo__etiqueta" for="campo-mensaje">Tu pregunta</label>
       <p class="campo__ayuda" id="ayuda-mensaje">Hasta {{ maximo }} caracteres. <span data-contador></span></p>

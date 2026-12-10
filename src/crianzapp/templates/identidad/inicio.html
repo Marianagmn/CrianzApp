@@ -10,7 +10,7 @@
 {% endblock %}
 {% block contenido %}
 <h1>Mi cuenta</h1>
-{% if api_checkins %}{{ checkin.estres(api_checkins) }}{% endif %}
+{% if api_checkins and ofrecer_estres %}{{ checkin.estres(api_checkins) }}{% endif %}
 
 {%- set aceptadas = choices | selectattr("accepted") | list %}
 {%- set servicio = choices | selectattr("purpose", "equalto", "service") | selectattr("accepted") | list %}
@@ -22,6 +22,20 @@
   <p>Aceptaste {{ aceptadas | length }} de {{ choices | length }} finalidades. Puedes cambiarlas cuando quieras.</p>
   <p><a class="boton boton--secundario" href="{{ url_for('identidad.consentimientos') }}">Revisar mis consentimientos</a></p>
 </section>
+
+{% if url_si_existe("apoyo.cuidador") and servicio %}
+<p><a href="{{ url_for('apoyo.cuidador') }}">Solicitar apoyo</a></p>
+{% endif %}
+
+{% if url_si_existe("privacidad.solicitudes") %}
+<p><a href="{{ url_for('privacidad.solicitudes') }}">Solicitudes sobre mis datos</a></p>
+{% endif %}
+
+{% if choices | selectattr("purpose", "equalto", "research") | selectattr("accepted") | list and url_si_existe('instrumentos.cuestionario') %}
+<p><a href="{{ url_for('instrumentos.cuestionario') }}">Cuestionarios disponibles</a></p>
+{% endif %}
+
+{% if servicio and url_si_existe('gimnasio.reto') %}<p><a href="{{ url_for('gimnasio.reto') }}">Reto del día</a></p>{% endif %}
 
 {% if url_si_existe('biblioteca.indice') %}
 <section aria-labelledby="titulo-biblioteca">
@@ -41,9 +55,10 @@
 
 <section aria-labelledby="titulo-clave" class="formulario">
   <h2 id="titulo-clave">Cambiar la contraseña</h2>
-  <form data-api="/api/v1/auth/password" novalidate
+  <form method="post" data-api="/api/v1/auth/password" novalidate
         data-exito="{{ url_si_existe('identidad.login') or '/' }}"
         data-error401="La contraseña actual no es correcta.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     <p>Al cambiarla se cierran todas tus sesiones y tendrás que ingresar de nuevo.</p>
     {{ campo("current_password", "Contraseña actual", tipo="password", autocomplete="current-password", maximo=128) }}
@@ -57,7 +72,8 @@
 <section aria-labelledby="titulo-salir">
   <h2 id="titulo-salir">Cerrar sesión</h2>
   <p>Si usas un equipo compartido, cierra la sesión al terminar.</p>
-  <form data-api="/api/v1/auth/logout" data-exito="{{ url_si_existe('publico.inicio') or '/' }}" novalidate>
+  <form method="post" data-api="/api/v1/auth/logout" data-exito="{{ url_si_existe('publico.inicio') or '/' }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     <button class="boton boton--secundario" type="submit">Cerrar sesión</button>
   </form>
