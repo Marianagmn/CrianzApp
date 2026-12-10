@@ -58,8 +58,31 @@ def consentimiento(client, purpose, accepted=True):
     assert post(client, ME + "/consents", data).status_code == 204
 
 
+def asegurar_cohorte(conn, study, cohort):
+    """La cohorte debe existir en el catálogo (FK de 0008); código único con el formato C-01."""
+    for intento in range(2600):
+        codigo = f"{chr(65 + (cohort.int + intento) % 26)}-{(cohort.int // 26 + intento) % 100:02d}"
+        creada = conn.execute(
+            text(
+                "INSERT INTO program_cohort (id, study_id, code, starts_on, weeks) "
+                "VALUES (:id, :study, :code, DATE '2026-01-05', 12) ON CONFLICT DO NOTHING RETURNING id"
+            ),
+            {"id": cohort, "study": study, "code": codigo},
+        ).scalar_one_or_none()
+        existe = conn.execute(text("SELECT study_id FROM program_cohort WHERE id = :id"), {"id": cohort}).scalar()
+        if creada or existe is not None:
+            assert existe == study
+            return
+    raise AssertionError("sin códigos de cohorte libres")
+
+
 def aprovisionar(admin, account, study, cohort, participant):
+    """Inscripción con el rol administrador, solo para pruebas de autorización de S4.
+
+    La inscripción real la hace el operador con las funciones de 0008 (tests/db/test_inscripcion.py).
+    """
     with admin.begin() as conn:
+        asegurar_cohorte(conn, study, cohort)
         conn.execute(
             text("INSERT INTO study_participant (id, study_id, cohort_id) VALUES (:id, :study, :cohort)"),
             {"id": participant, "study": study, "cohort": cohort},

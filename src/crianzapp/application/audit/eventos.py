@@ -23,6 +23,9 @@ class Accion(StrEnum):
     ONBOARDING_READ = "onboarding_read"
     ONBOARDING_WRITE = "onboarding_write"
     PROGRAM_SESSIONS_READ = "program_sessions_read"
+    ENROLL = "enroll"
+    WITHDRAW = "withdraw"
+    TRANSFER = "transfer"
 
 
 class Objeto(StrEnum):
