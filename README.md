@@ -123,6 +123,9 @@ El resto se trabaja en carga compartida y equitativa; las reglas están en el [p
 | Documento | Para qué |
 |---|---|
 | [Plan de trabajo](docs/plan/plan-de-trabajo.md) | Las 16 semanas: quién hace qué, qué se necesita del otro, pruebas y documentación |
+| [Mapa de la documentación](docs/README.md) | Qué leer según tu rol y qué hay en cada carpeta |
+| [Auditoría integral](docs/auditoria/auditoria-integral.md) | Código, requisitos, usabilidad, evidencia de apps similares y estudios propuestos |
+| [Plan de mejora y versiones](docs/plan/plan-de-mejora.md) | Qué hacer ahora, versiones 0.10 → 2.0, líneas de trabajo e indicadores |
 | [Requisitos de la investigadora](docs/requisitos/01-requisitos-cliente.md) | Lo que pidió, trazado a requisitos y semanas |
 | [Supuestos y pendientes](docs/requisitos/02-supuestos-y-pendientes.md) | Lo que no definió y el valor con el que avanzamos |
 | [Migración del chatbot](docs/plan/migracion-chatbot.md) | Cómo entra el agente del Avance 3 |
