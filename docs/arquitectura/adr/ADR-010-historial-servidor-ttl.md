@@ -62,6 +62,10 @@ Además:
 - `tests/chat/test_chat.py`: TTL, tope, aislamiento por sesión y riesgo no reinyectado.
 - `tests/db/test_chat.py`: ni la BD ni los logs contienen el texto; el rol de la app solo puede hacer `INSERT` en `assistant_turn`.
 
+## Despliegue
+
+Desde 2026-12-02 Gunicorn arranca con **1 proceso y 4 hilos** (`gunicorn.conf.py`; `WEB_CONCURRENCY` y `GUNICORN_THREADS`). Los hilos comparten el historial, que está protegido con un candado. Subir el número de procesos exige antes un historial compartido (auditoría, A2).
+
 ## Revisión
 
 Se reabre si:

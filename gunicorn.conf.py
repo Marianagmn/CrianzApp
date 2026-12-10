@@ -5,7 +5,12 @@ import os
 # El paquete vive en src/ (layout src).
 pythonpath = "src"
 bind = "0.0.0.0:8000"
-workers = int(os.environ.get("WEB_CONCURRENCY", "2"))
+# Un proceso con varios hilos: el historial del chat (HistorialTTL, ADR-010) vive en la memoria
+# del proceso. Con dos o más, un turno que cae en otro proceso pierde el contexto de la
+# conversación. Subir WEB_CONCURRENCY solo cuando el historial sea compartido (auditoría, A2).
+workers = int(os.environ.get("WEB_CONCURRENCY", "1"))
+# Hilos por proceso (worker gthread): atienden peticiones concurrentes compartiendo la memoria.
+threads = int(os.environ.get("GUNICORN_THREADS", "4"))
 # Si una petición tarda más, el worker se reinicia en lugar de quedar colgado.
 timeout = 30
 graceful_timeout = 20
