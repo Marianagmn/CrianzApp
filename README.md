@@ -4,7 +4,7 @@ Plataforma web de apoyo a un programa de parentalidad basado en **TBRI®** (Inte
 
 Trabajo de grado de **Mariana Alejandra Gordillo Meneses** y **Julián David Cristancho Niño**.
 
-> **Estado:** S1–S4 completas y la parte de Mariana de S5–S16 integrada en `main` (#53, [registro](docs/plan/integracion-s4-s16.md)). Varias piezas siguen sintéticas o deshabilitadas fuera de desarrollo y pruebas, y las responsabilidades de seguridad de S5–S16 están pendientes, empezando por la [inscripción de participantes](docs/seguridad/inscripcion-participantes.md) ([estado](docs/plan/estado.md), [inventario](docs/plan/inventario-julian-s5-s16.md)). No es una versión publicada.
+> **Estado:** S1–S4 completas y la parte de Mariana de S5–S16 integrada en `main` (#53, [registro](docs/plan/integracion-s4-s16.md)). Varias piezas siguen sintéticas o deshabilitadas fuera de desarrollo y pruebas, y las responsabilidades de seguridad de S5–S16 están pendientes, empezando por la [inscripción de participantes](docs/seguridad/inscripcion-participantes.md) ([estado](docs/plan/estado.md), [inventario](docs/plan/inventario-julian-s5-s16.md), [trazabilidad](docs/requisitos/04-trazabilidad-v1.md)). Versión vigente: **0.9.0, preliminar**; la 1.0.0 se etiqueta cuando la [lista de publicación](docs/cierre/publicacion-v1.md) esté completa.
 >
 > **Datos:** solo datos sintéticos hasta contar con el aval de ética institucional. CrianzApp no es un servicio de diagnóstico ni de atención de crisis.
 
@@ -128,6 +128,7 @@ El resto se trabaja en carga compartida y equitativa; las reglas están en el [p
 | [Plan de mejora y versiones](docs/plan/plan-de-mejora.md) | Qué hacer ahora, versiones 0.10 → 2.0, líneas de trabajo e indicadores |
 | [Requisitos de la investigadora](docs/requisitos/01-requisitos-cliente.md) | Lo que pidió, trazado a requisitos y semanas |
 | [Supuestos y pendientes](docs/requisitos/02-supuestos-y-pendientes.md) | Lo que no definió y el valor con el que avanzamos |
+| [Trazabilidad para la v1.0](docs/requisitos/04-trazabilidad-v1.md) | Cada requisito frente a `main`: cumplido, apagado o pendiente, y mejoras |
 | [Migración del chatbot](docs/plan/migracion-chatbot.md) | Cómo entra el agente del Avance 3 |
 | [Arquitectura implementada](docs/arquitectura/08-arquitectura-implementada.md) | **Empieza aquí**: qué existe hoy, cómo se conecta y quién es dueño, con diagramas |
 | [Estado del plan](docs/plan/estado.md) | Lo planeado frente a lo hecho, semana por semana y por persona |

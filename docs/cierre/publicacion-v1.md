@@ -2,6 +2,8 @@
 
 El tag se crea **después** de fusionar todo en `main`. No se etiqueta una rama.
 
+**Versión preliminar:** la [v0.9.0](https://github.com/Marianagmn/CrianzApp/releases/tag/v0.9.0) congela la base integrada mientras esta lista no está completa. Estado de cada requisito: [trazabilidad](../requisitos/04-trazabilidad-v1.md).
+
 ## Antes del tag
 
 - [x] #38 fusionado en `main` (`bae359e`).
@@ -20,7 +22,7 @@ El tag se crea **después** de fusionar todo en `main`. No se etiqueta una rama.
 - [ ] Actas de las demos 1 a 4 completas y firmadas, o con lo pendiente explícito.
 - [ ] Textos BORRADOR reemplazados por los aprobados, o la etiqueta visible si siguen pendientes: consentimientos (SUP-17), caracterización (SUP-05), escenarios (SUP-12), escalas (SUP-01, SUP-10) y muro (SUP-11).
 - [ ] Re-medición con Ragas, o pendiente declarado en la tesis.
-- [ ] CHANGELOG: cambiar «Sin publicar» por `[1.0.0] — AAAA-MM-DD`.
+- [ ] CHANGELOG: mover lo de «Sin publicar» a `[1.0.0] — AAAA-MM-DD`.
 
 ## Tag
 
