@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from playwright.sync_api import expect
 
 API = "**/api/v1/me/onboarding"
 
@@ -86,7 +87,7 @@ def test_marca_las_respuestas_guardadas(pagina, servidor):
     pagina.previas = {"version": "x", "answers": {"rango_edad_cuidador": "r45_54"}}
     _abrir(pagina, servidor)
 
-    assert pagina.is_checked("input[name=rango_edad_cuidador][value=r45_54]")
+    expect(pagina.locator("input[name=rango_edad_cuidador][value=r45_54]")).to_be_checked()
 
 
 def test_version_vieja_pide_recargar(pagina, servidor):

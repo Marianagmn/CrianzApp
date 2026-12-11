@@ -74,6 +74,8 @@ def test_no_pide_datos_identificables_ni_tiene_codigo_en_linea(app):
     html = _html(app)
 
     # Solo opciones cerradas: ningún campo libre donde escribir nombres, fechas o documentos.
-    assert set(re.findall(r'<input[^>]*type="([a-z]+)"', html)) == {"radio"}
+    assert set(re.findall(r'<input[^>]*type="([a-z]+)"', html)) == {"radio", "hidden"}
+    ocultos = re.findall(r'<input type="hidden" name="([^"]+)"', html)
+    assert ocultos == ["csrf_token"]
     assert "No pedimos el nombre del niño" in html
     assert "<script>" not in html and "onclick=" not in html

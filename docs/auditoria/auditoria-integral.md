@@ -165,3 +165,23 @@ En un estudio, el «mercadeo» es **reclutamiento y retención éticos**. Todo m
 - Revisiones sobre gamificación en mHealth y actividad física: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8855282/>, <https://pubmed.ncbi.nlm.nih.gov/34893387/>, <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11806271/>
 
 > **Pendiente de verificar antes de citar en la tesis:** las cifras de Semillas de Apego (vienen de un informe del programa) y la autoría completa de la revisión de JMIR 2024. Se leyeron los resúmenes, no los textos completos.
+
+## 10. Revisión de A1–A10 en el ensayo
+
+El corte de las secciones anteriores conserva la evidencia de Mariana.
+La clasificación siguiente corresponde a la integración local con Alembic 0021.
+
+| Hallazgo | Estado | Evidencia o condición |
+|---|---|---|
+| A1 | Resuelto en el ensayo | `CRIANZAPP_ZONA_HORARIA` compone tablero, check-ins, instrumentos, retos, inactividad y agenda de recordatorios. `test_calendario_estudio.py` verifica medianoche, semana y horario de verano. |
+| A2 | Parcial | #63 y `test_gunicorn_conf.py` verifican el valor predeterminado de un proceso y cuatro hilos. Cuotas compartidas y contexto con candado. Compartir historial entre réplicas y verificar cancelación del transporte bajo carga siguen pendientes. |
+| A3 | Parcial | Los flujos incorporados se organizan en blueprints por recurso. Los puntos de complejidad del corte de Mariana permanecen en los módulos históricos. |
+| A4 | Pendiente | `infrastructure/knowledge/base_local.py` conserva las responsabilidades de ingestión e índice. |
+| A5 | Pendiente | El catálogo visto se arma en la composición del asistente. La consulta directa queda para el cambio de rendimiento. |
+| A6 | Pendiente | El sistema carece de URL con hash y política de caché larga para todos los estáticos. |
+| A7 | Resuelto en el alcance configurado | El comando `mypy` desde la raíz y la configuración de `pyproject.toml` coinciden con CI. La exclusión existente del asistente sigue documentada. |
+| A8 | Pendiente | El alcance académico conserva la aplicación web. Manifiesto/instalación sigue en el plan opcional. |
+| A9 | Parcial | Gunicorn redacta tokens e IDs y registra correlación y latencia. La sonda emite JSON. Faltan métricas agregadas, envío de logs y validación del borde en Railway. |
+| A10 | Pendiente | Sigue abierta la revisión de excepciones de tipo de módulos históricos. |
+
+[Plan de mejora](../plan/plan-de-mejora.md) · [Evidencia de integración](../cierre/integracion-final.md)

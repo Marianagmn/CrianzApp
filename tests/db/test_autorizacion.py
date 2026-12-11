@@ -10,7 +10,9 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, ProgrammingError
 
+from crianzapp import create_app
 from crianzapp.application.authorization.acceso import SesionPrograma
+from crianzapp.config import cargar_configuracion
 from crianzapp.domain.authorization.modelo import Rol
 from crianzapp.infrastructure.db import base_de_datos
 from crianzapp.infrastructure.db.estudio import OperadorGrants, TransaccionEstudio
@@ -58,8 +60,31 @@ def consentimiento(client, purpose, accepted=True):
     assert post(client, ME + "/consents", data).status_code == 204
 
 
+def asegurar_cohorte(conn, study, cohort):
+    """La cohorte debe existir en el catálogo (FK de 0008); código único con el formato C-01."""
+    for intento in range(2600):
+        codigo = f"{chr(65 + (cohort.int + intento) % 26)}-{(cohort.int // 26 + intento) % 100:02d}"
+        creada = conn.execute(
+            text(
+                "INSERT INTO program_cohort (id, study_id, code, starts_on, weeks) "
+                "VALUES (:id, :study, :code, DATE '2026-01-05', 12) ON CONFLICT DO NOTHING RETURNING id"
+            ),
+            {"id": cohort, "study": study, "code": codigo},
+        ).scalar_one_or_none()
+        existe = conn.execute(text("SELECT study_id FROM program_cohort WHERE id = :id"), {"id": cohort}).scalar()
+        if creada or existe is not None:
+            assert existe == study
+            return
+    raise AssertionError("sin códigos de cohorte libres")
+
+
 def aprovisionar(admin, account, study, cohort, participant):
+    """Inscripción con el rol administrador, solo para pruebas de autorización de S4.
+
+    La inscripción real la hace el operador con las funciones de 0008 (tests/db/test_inscripcion.py).
+    """
     with admin.begin() as conn:
+        asegurar_cohorte(conn, study, cohort)
         conn.execute(
             text("INSERT INTO study_participant (id, study_id, cohort_id) VALUES (:id, :study, :cohort)"),
             {"id": participant, "study": study, "cohort": cohort},
@@ -186,7 +211,8 @@ def test_roles_sin_acceso_a_identidad_ni_respuestas_individuales(estudio, role):
     assert staff.get(PARTICIPANTS + str(participant)).status_code == 404
     assert staff.get(ONBOARDING).status_code == 404
     assert put(staff, payload()).status_code == 404
-    assert staff.get("/api/v1/research/exports").status_code == 404
+    assert staff.get("/api/v1/research/exports").status_code == 405
+    assert staff.get(f"/api/v1/research/exports/{uuid4()}").status_code == 404
 
 
 def test_rechaza_mass_assignment_campos_sensibles_y_version(estudio):
@@ -392,14 +418,20 @@ def test_nueva_version_invalida_consulta_individual(estudio):
     assert owner.get(ONBOARDING).status_code == 404
 
 
-def test_matriz_api_exige_politica_a_todas_las_rutas_de_estudio(identidad_app):
+def test_matriz_api_exige_politica_a_todas_las_rutas_de_estudio(variables, esquema_onboarding, catalogo_programa):
     from pathlib import Path
 
     import yaml
 
     from crianzapp.domain.authorization.modelo import Permiso
 
-    web, _ = identidad_app
+    web = create_app(
+        cargar_configuracion(variables | {"CRIANZAPP_TABLERO_POSTGRES": "true"}),
+        esquema=esquema_onboarding,
+        catalogo_programa=catalogo_programa,
+        simulador=True,
+        muro_postgres=True,
+    )
     contrato = Path(__file__).resolve().parents[2] / "docs/arquitectura/openapi-s3-s4.yaml"
     paths = yaml.safe_load(contrato.read_text())["paths"]
     methods = {}

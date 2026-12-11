@@ -12,6 +12,10 @@ class Rol(StrEnum):
     RESEARCHER = "researcher"
     TECHNICAL_ADMIN = "technical_admin"
     CONTENT_EDITOR = "content_editor"
+    CONTENT_REVIEWER = "content_reviewer"
+    CONTENT_PUBLISHER = "content_publisher"
+    STUDY_OPERATOR = "study_operator"
+    MODERATOR = "moderator"
 
 
 class Permiso(StrEnum):

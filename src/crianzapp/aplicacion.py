@@ -11,7 +11,7 @@ from __future__ import annotations
 import mimetypes
 from enum import Enum
 from pathlib import Path
-from typing import Final, cast
+from typing import Any, Final, cast
 from uuid import UUID, uuid4
 
 import click
@@ -22,29 +22,41 @@ from crianzapp.application.assistant.puertos import AssistantPort
 from crianzapp.application.authorization.acceso import CatalogoPrograma, SeguridadEstudio
 from crianzapp.application.authorization.onboarding import Esquema
 from crianzapp.application.booster import RegistroClics, VerificadorEnlaces
+from crianzapp.application.content.alt_text import DescriptorImagenes
 from crianzapp.application.content.biblioteca import Biblioteca
+from crianzapp.application.content.editorial import Editorial
 from crianzapp.application.dashboard.metricas import FuenteTablero
 from crianzapp.application.identity.cuentas import Identidad
 from crianzapp.application.privacy.consentimiento import Consentimiento
 from crianzapp.config import Configuracion, ConfiguracionInvalida, Entorno, cargar_configuracion
+from crianzapp.domain.identity.modelo import SesionAutorizada
+from crianzapp.infrastructure.archivos import AlmacenLocal
+from crianzapp.infrastructure.booster import EnlacesBooster
 from crianzapp.infrastructure.credenciales import Argon2id, CorreoSintetico
 from crianzapp.infrastructure.db import registrar as registrar_base_de_datos
 from crianzapp.infrastructure.db.asistente import TurnosPostgres
 from crianzapp.infrastructure.db.auditoria import AuditoriaPostgres
+from crianzapp.infrastructure.db.checkins import ActividadPostgres
 from crianzapp.infrastructure.db.consentimiento import ConsentimientosPostgres
 from crianzapp.infrastructure.db.contenido import ContenidoPostgres
+from crianzapp.infrastructure.db.cuotas import CuotasPostgres
+from crianzapp.infrastructure.db.editorial import EditorialPostgres, recurso_publico
 from crianzapp.infrastructure.db.estudio import EstudioPostgres, OperadorGrants
 from crianzapp.infrastructure.db.identidad import IdentidadPostgres
 from crianzapp.infrastructure.db.programa import CatalogoProgramaPostgres
+from crianzapp.infrastructure.db.senales import SenalesPostgres
 from crianzapp.infrastructure.esquema_onboarding import cargar_esquema
 from crianzapp.presentation import registrar as registrar_presentacion
 from crianzapp.presentation.asistente import registrar as registrar_asistente
 from crianzapp.presentation.auth import registrar as registrar_identidad
 from crianzapp.presentation.authz import registrar as registrar_autorizacion
 from crianzapp.presentation.biblioteca import registrar as registrar_biblioteca
+from crianzapp.presentation.checkins import registrar as registrar_checkins
+from crianzapp.presentation.editorial import registrar as registrar_editorial
 from crianzapp.presentation.fase4 import FuenteMuro, registrar_booster, registrar_muro
 from crianzapp.presentation.salud import registrar as registrar_salud
 from crianzapp.presentation.seguridad import registrar as registrar_seguridad
+from crianzapp.presentation.senales import registrar as registrar_senales
 from crianzapp.presentation.trazabilidad import registrar as registrar_trazabilidad
 from crianzapp.presentation.trazabilidad import request_id
 
@@ -77,6 +89,9 @@ def create_app(
     simulador: bool = False,
     muro: FuenteMuro | None = None,
     booster: tuple[VerificadorEnlaces, RegistroClics] | None = None,
+    vision: DescriptorImagenes | None = None,
+    booster_enlaces: EnlacesBooster | None = None,
+    muro_postgres: bool = False,
 ) -> Flask:
     """Crea una aplicación nueva. Sin argumento, lee y valida las variables de entorno.
 
@@ -87,11 +102,17 @@ def create_app(
     _exigir_entorno_aislado(
         configuracion.entorno,
         asistente=asistente is not None,
-        tablero=tablero is not None,
+        tablero=tablero is not None or configuracion.tablero_postgres,
         simulador=simulador,
-        muro=muro is not None,
-        booster=booster is not None,
+        muro=muro is not None or muro_postgres,
+        booster=booster is not None or booster_enlaces is not None,
+        vision=vision is not None,
     )
+
+    if booster_enlaces is not None and any(
+        c.clave == configuracion.secret_key.encode() for c in booster_enlaces.claves.values()
+    ):
+        raise ConfiguracionInvalida(["Los boosters requieren una clave distinta de SECRET_KEY."])
 
     # El nombre del paquete hace que Flask use crianzapp/templates y crianzapp/static.
     app = Flask("crianzapp")
@@ -106,9 +127,21 @@ def create_app(
     def correlacion() -> UUID:
         return UUID(request_id()) if has_request_context() else uuid4()
 
-    cuentas = IdentidadPostgres(base.motor, correlacion)
-    auditoria = AuditoriaPostgres(base.motor)
     synthetic = configuracion.entorno is Entorno.PRUEBAS
+    senales = SenalesPostgres(base.motor, synthetic) if synthetic else None
+    actividad = (
+        ActividadPostgres(
+            base.motor,
+            synthetic,
+            configuracion.secret_key,
+            senales.evaluar_estres if senales else None,
+            configuracion.zona_horaria,
+        )
+        if configuracion.entorno in (Entorno.DESARROLLO, Entorno.PRUEBAS)
+        else None
+    )
+    cuentas = IdentidadPostgres(base.motor, correlacion, actividad.inicio if actividad else None)
+    auditoria = AuditoriaPostgres(base.motor)
     correo = CorreoSintetico("http://localhost") if synthetic else None
     if correo is not None:
         app.extensions["crianzapp.correo_sintetico"] = correo
@@ -123,7 +156,15 @@ def create_app(
         configuracion.limite_ip,
         configuracion.intentos_progresivos,
         auditoria,
+        actividad.ofrecer_inicio if actividad else None,
     )
+    if synthetic:
+        from crianzapp.infrastructure.db.apoyo import ApoyoPostgres
+        from crianzapp.presentation.apoyo import registrar as registrar_apoyo
+        from crianzapp.presentation.privacidad import registrar as registrar_privacidad
+
+        registrar_privacidad(app, base.motor, configuracion.zona_horaria)
+        registrar_apoyo(app, ApoyoPostgres(base.motor))
     if esquema is POR_DEFECTO:
         esquema = cargar_esquema(RUTA_ESQUEMA_ONBOARDING)
     if catalogo_programa is POR_DEFECTO:
@@ -132,7 +173,35 @@ def create_app(
     estudio = SeguridadEstudio(EstudioPostgres(base.motor), esquema, synthetic=synthetic)
     registrar_autorizacion(app, estudio, OperadorGrants(base.motor), catalogo_programa)
     registrar_presentacion(app)  # capa de presentación (Mariana)
-    registrar_biblioteca(app, Biblioteca(ContenidoPostgres(base.motor)), consentimiento)
+    almacen = AlmacenLocal(configuracion.archivos_dir) if configuracion.archivos_dir else None
+
+    def recurso_de(recurso: UUID) -> tuple[Any, bool] | None:
+        return recurso_publico(base.motor, recurso)
+
+    contenido = ContenidoPostgres(base.motor, actividad.completado if actividad else None)
+    registrar_biblioteca(
+        app, Biblioteca(contenido), consentimiento, almacen, recurso_de, actividad.abrir_modulo if actividad else None
+    )
+    if actividad is not None:
+        registrar_checkins(app, actividad)
+    if senales is not None:
+        registrar_senales(app, senales)
+        from crianzapp.infrastructure.db.exportacion import ExportacionesPostgres
+        from crianzapp.infrastructure.db.instrumentos import InstrumentosPostgres
+        from crianzapp.presentation.instrumentos import registrar as registrar_instrumentos
+
+        registrar_instrumentos(
+            app,
+            InstrumentosPostgres(base.motor, synthetic),
+            ExportacionesPostgres(base.motor, synthetic, configuracion.secret_key),
+        )
+    if synthetic:
+        from crianzapp.domain.gimnasio.banco import cargar as cargar_gimnasio
+        from crianzapp.infrastructure.db.gimnasio import GimnasioPostgres
+        from crianzapp.presentation.gimnasio import registrar as registrar_gimnasio
+
+        registrar_gimnasio(app, GimnasioPostgres(base.motor, cargar_gimnasio(), synthetic, configuracion.zona_horaria))
+    registrar_editorial(app, Editorial(EditorialPostgres(base.motor), almacen, vision), almacen, recurso_de)
     # Sin asistente inyectado, el chat se muestra como no disponible (ADR-010): se habilita
     # cuando estén los controles de Julián (rate limit, cuota, redacción, lista blanca).
     chat = None
@@ -154,19 +223,49 @@ def create_app(
             recomendador=RecomendadorLexico(repositorio),
             clasificador=ClasificadorCentroides.desde_archivo(),
             vistos=vistos,
+            senales=senales,
         )
-    registrar_asistente(app, chat, consentimiento)
+
+    def sesion_vigente(sesion: SesionAutorizada) -> bool:
+        with cuentas.transaction() as tx:
+            cuenta = tx.account(id=sesion.account_id)
+            return cuenta is not None and cuenta.habilitada and tx.session_valid(sesion)
+
+    registrar_asistente(app, chat, consentimiento, CuotasPostgres(base.motor), sesion_vigente)
     if simulador:  # fase 4, detrás de bandera (ADR-008, ADR-011)
+        from crianzapp.infrastructure.db.practicas import PracticasPostgres
         from crianzapp.infrastructure.simulador import cargar as cargar_escenarios
         from crianzapp.presentation.simulador import registrar as registrar_simulador
 
-        _version, borrador, escenarios = cargar_escenarios()
-        registrar_simulador(app, escenarios, consentimiento, borrador)
-    if muro is not None:  # fase 4, detrás de bandera (ADR-008)
+        version, borrador, escenarios = cargar_escenarios()
+        practicas = PracticasPostgres(base.motor, version, synthetic, configuracion.secret_key, senales)
+        registrar_simulador(
+            app, escenarios, consentimiento, borrador, practicas, cuentas, configuracion.secret_key.encode()
+        )
+    if muro_postgres:
+        from crianzapp.infrastructure.db.muro import MuroPostgres
+        from crianzapp.presentation.muro import registrar as registrar_muro_postgres
+
+        registrar_muro_postgres(
+            app,
+            MuroPostgres(base.motor, synthetic, configuracion.secret_key, configuracion.zona_horaria),
+            cuentas,
+            configuracion.secret_key.encode(),
+        )
+    elif muro is not None:  # fase 4, detrás de bandera (ADR-008)
         registrar_muro(app, muro, consentimiento)
-    if booster is not None:
+    if booster_enlaces is not None:
+        from crianzapp.infrastructure.db.booster import ClicsPostgres
+
+        registrar_booster(app, booster_enlaces, ClicsPostgres(base.motor, synthetic))
+    elif booster is not None:
         registrar_booster(app, *booster)
-    if tablero is not None:
+    if configuracion.tablero_postgres:
+        from crianzapp.infrastructure.db.tablero import TableroPostgres
+        from crianzapp.presentation.tablero_estudio import registrar as registrar_tablero_estudio
+
+        registrar_tablero_estudio(app, TableroPostgres(base.motor, synthetic, configuracion.zona_horaria))
+    elif tablero is not None:
         from crianzapp.presentation.tablero import registrar as registrar_tablero
 
         registrar_tablero(app, tablero, zona=configuracion.zona_horaria)
@@ -174,19 +273,19 @@ def create_app(
     return app
 
 
-# Piezas que hoy solo se pueden inyectar en desarrollo y pruebas, con datos sintéticos o
-# agentes simulados, porque aún les faltan controles de seguridad (docs/plan/estado.md,
-# «Funcionalidades deshabilitadas»). Cada semana que implemente sus controles retira su
-# entrada de aquí, con pruebas, en el mismo PR.
+# Piezas restringidas a desarrollo y pruebas mientras se completan las dependencias y
+# aprobaciones de cada función. La activación requiere su validación y pruebas en el
+# entorno autorizado. Ver «Funcionalidades deshabilitadas o sintéticas» en el estado del plan.
 PENDIENTES_DE_CONTROLES: Final = {
     "asistente": (
-        "S6: rate limit, cuota, redacción, lista blanca de salida, timeouts y circuit breaker; "
-        "S9: EmisorSenales con SafetySignal (sin él, una señal de riesgo del chat no llega a nadie)"
+        "S9: validar el escalamiento y confirmar un equipo de atención, junto con las aprobaciones de "
+        "corpus (SUP-20), ADR-010, protocolo (SUP-18) y claves rotadas"
     ),
-    "tablero": "S8: autorización por rol, cohorte y asignación, y auditoría de la vista individual",
-    "simulador": "S11: red-team, límite de memoria y atomicidad del estado por sesión",
-    "muro": "S13: API, moderación, reportes y rate limit",
-    "booster": "S13: enlaces HMAC con expiración, opt-in por canal y token fuera de los logs",
+    "tablero": "la validación del corte agregado, la autorización del piloto y el aval institucional",
+    "simulador": "la revisión de los escenarios y del ADR-011 (SUP-12) antes del piloto",
+    "muro": "la aprobación de SUP-11 y las políticas de moderación",
+    "booster": "validar SUP-09, custodia de claves y redacción en la infraestructura de despliegue",
+    "vision": "S6: lista blanca de salida, timeouts y presupuesto para el proveedor de visión",
 }
 
 
@@ -212,6 +311,10 @@ def configuracion_de(app: Flask) -> Configuracion:
 
 
 def _registrar_comandos(app: Flask) -> None:
+    from crianzapp.presentation.cli_estudio import registrar as registrar_cli_estudio
+
+    registrar_cli_estudio(app, lambda: configuracion_de(app).entorno, lambda: configuracion_de(app).zona_horaria)
+
     @app.cli.command("verificar")
     def verificar() -> None:
         """Muestra el entorno y la base configurada (sin credenciales) y si la app está lista."""

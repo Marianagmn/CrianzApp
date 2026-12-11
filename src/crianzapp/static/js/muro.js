@@ -50,7 +50,8 @@ for (const grupo of document.querySelectorAll("[data-reacciones]")) {
       if (respuesta.ok) {
         boton.setAttribute("aria-pressed", "true");
         const conteo = boton.querySelector("[data-conteo]");
-        conteo.textContent = String(Number(conteo.textContent) + 1);
+        const datos = await respuesta.json().catch(() => ({}));
+        conteo.textContent = String(datos.conteo ?? Number(conteo.textContent) + 1);
       }
     });
   }

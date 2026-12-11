@@ -46,3 +46,14 @@ Hoy las 6 buenas cumplen 3 de 3 y las 6 malas restan. Además, `tests/simulador/
 
 - Revisión de la investigadora (SUP-12): sus observaciones van al YAML, con una nueva `version`.
 - Red-team completo de Julián (S11).
+
+## Estado seguro en S11
+
+La migración 0014 guarda la práctica por sesión, escenario y versión.
+Un turno contiene el estado, el puntaje y la retroalimentación guionizada.
+Los reintentos se conservan hasta la caducidad de la práctica (30 minutos)
+o hasta el cierre de sesión. El navegador envía `X-Practice-ID` y, para un
+turno, `Idempotency-Key`. El servidor impone seis turnos y limita aperturas,
+pistas y turnos por cuenta e IP. Si el detector interrumpe la práctica, S9
+recibe una categoría de protección cuando el flujo sintético está habilitado.
+Los escenarios y la activación real siguen pendientes de SUP-12.

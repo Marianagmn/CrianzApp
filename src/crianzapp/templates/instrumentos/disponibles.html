@@ -1,0 +1,14 @@
+{% extends "identidad/_base.html" %}
+{% block titulo %}Cuestionarios{% endblock %}
+{% block contenido %}
+<h1>Cuestionarios</h1>
+{% if disponibles %}
+<ul>
+  {% for ventana in disponibles %}
+  <li><a href="{{ url_for('instrumentos.cuestionario', codigo=ventana.instrumento.codigo) }}">{{ ventana.instrumento.nombre }}</a> · {{ ventana.fase }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No tienes cuestionarios disponibles en este momento.</p>
+{% endif %}
+{% endblock %}

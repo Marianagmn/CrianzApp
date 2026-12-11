@@ -6,8 +6,9 @@
   <h1>Crear tu cuenta</h1>
   <p>Para entrar al programa necesitas el <strong>código de invitación</strong> que te entregó tu facilitador.</p>
   {{ mensaje_resultado() }}
-  <form data-api="/api/v1/auth/register" novalidate
+  <form method="post" data-api="/api/v1/auth/register" novalidate
         data-mensaje-exito="Si tu invitación es válida, te enviamos un correo para confirmar la cuenta. Revisa tu bandeja de entrada (y la de correo no deseado).">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ resumen_errores() }}
     {{ campo("invitation", "Código de invitación", autocomplete="off", ayuda="Está en el mensaje de tu facilitador. Cópialo tal cual.") }}
     {{ campo("email", "Correo electrónico", tipo="email", autocomplete="email", maximo=254) }}

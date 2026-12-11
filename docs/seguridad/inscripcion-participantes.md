@@ -1,8 +1,22 @@
 # Inscripción de participantes: cuenta, participante, vínculo, grants y cohorte
 
-- **Estado:** PROPUESTA de Julián (2026-12-02). No hay implementación. Es la **primera prioridad** antes de S5–S16 porque la caracterización, el catálogo, los check-ins (S7), el tablero real (S8), `SafetySignal` (S9) y los instrumentos (S10) dependen de que una cuenta esté inscrita.
+- **Estado:** **implementada para datos sintéticos** (migración 0008, `infrastructure/db/inscripcion.py`, `flask estudio …` y consola de operador de la demo). Mariana y Julián acordaron técnicamente D1–D6 en la revisión de #55. D7 (retención) y D8 (custodia, ver [custodia de la identidad](custodia-identidad.md)) siguen abiertas.
+- **Uso real bloqueado:** los comandos del operador solo funcionan en desarrollo y pruebas, y las operaciones del estudio en la app solo autorizan en modo sintético (`SeguridadEstudio`). Pasar a datos reales exige el protocolo aprobado, SUP-05, SUP-17 y D7–D8.
 - **Decide con:** Mariana (catálogo de cohortes, pantallas y tablero). Las decisiones marcadas como **institucionales** dependen de la investigadora (SUP-05, SUP-17) y no se dan por tomadas.
-- **Datos:** solo sintéticos hasta el aval de ética. Ninguna inscripción real.
+
+## 0. Qué quedó implementado
+
+| Pieza | Implementación | Pruebas |
+|---|---|---|
+| Operación atómica | `study_enroll`: bloquea la cuenta, exige activa y verificada, cohorte existente, operador con `study_operator`; crea participante (UUID aleatorio), vínculo, pertenencia y grant `caregiver`; revoca sesiones; audita. Idempotente | `tests/db/test_inscripcion.py` (6 hilos concurrentes, rechazos sin rastro) |
+| Retiro | `study_withdraw`: `active = false`, `withdrawn_at`, cierra la pertenencia, revoca grants del participante y sesiones del titular y de sus facilitadores; no borra respuestas | ídem |
+| Traslado (D4) | `study_transfer`: misma cohorte de estudio, conserva el seudónimo, historial en `study_membership`, revoca accesos anteriores y crea el nuevo grant de cuidador | ídem |
+| Asignaciones (D3) | `study_assign_facilitator` con alcance de cohorte o de participante; `study_revoke_grant` | ídem |
+| Integridad (D5) | FK compuesta a `program_cohort`; disparador que exige la cohorte vigente en grants de participante | ídem y `test_migraciones.py` |
+| Privilegios (D6) | Rol `crianzapp_operador` solo con EXECUTE; la app no puede ejecutar ni escribir | ídem; ver [permisos en BD](permisos-bd.md#operador-del-estudio-0008) |
+| Demo | `scripts/demo/servir_demo.py` con base desechable marcada y consola de operador | `tests/db/test_demo_operador.py` (recorrido completo sin inserciones directas) |
+
+*El resto del documento conserva la propuesta original (2026-12-02) como registro de la decisión.*
 
 ## 1. Situación actual (verificada en `main` `123398e`)
 
@@ -55,3 +69,12 @@
 - Retirar: `active = false`, grants revocados, el cuidador recibe 404 en sus recursos del estudio.
 - `crianzapp_app` no puede insertar en `study_participant`, `identity_study_link` ni `role_grant` (matriz de privilegios).
 - El comando sintético falla en staging y producción.
+
+
+## Observaciones de #55
+
+- Una inscripción retirada conserva el vínculo y el historial. Reintentar la inscripción devuelve `ya_inscrita` y conserva la cuenta retirada. Cualquier nueva participación requiere la decisión de retención D7 y el procedimiento institucional.
+- El rol del operador llama `study_account_id(uuid, uuid, text, uuid)` con la cuenta operadora, el estudio y la correlación. La función exige un grant activo, filtra cuentas vinculadas a otros estudios y devuelve el identificador solo si la cuenta es elegible dentro del alcance. Las cuentas verificadas todavía sin estudio entran por el flujo de inscripción o asignación. La auditoría registra resultado y correlación sin correo ni identidad de la cuenta consultada. La firma anterior queda reservada al dueño de esquema para el ingreso inicial de operadores.
+- El trigger de alcance comprueba inserciones y cambios de `study_id`, `cohort_id` y `participant_id`. Los grants históricos siguen pudiéndose revocar.
+- `cuenta_del_equipo` aplica separación conservadora. Un grant de equipo vencido pero sin revocación explícita sigue excluyendo la inscripción como cuidador. Mantenimiento revisa el historial antes de revocarlo.
+- La CLI recibe el UUID de la cuenta en `--operador`. La concesión inicial del operador sigue reservada a mantenimiento.

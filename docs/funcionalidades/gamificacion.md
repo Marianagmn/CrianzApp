@@ -53,3 +53,19 @@ El motor de reglas decide `insignias_nuevas`: sin otorgar dos veces y sin que el
   - verdadero o falso se envía como booleano;
   - el estado de la insignia va en texto.
 - axe en tema claro y oscuro sobre el reto y la vista de progreso.
+
+## Integración de S12
+
+El entorno de pruebas registra `/gimnasio` y `/gimnasio/progreso`. La
+migración 0015 guarda la oferta del día con la versión y el ítem exactos,
+un intento por persona y día de Bogotá y una sola adjudicación por
+insignia. Las respuestas repetidas devuelven la misma corrección sin
+anunciar un nuevo premio. Responder cuenta como práctica, con independencia
+del acierto. Un intento de otro día u otro ítem no avanza el progreso.
+
+El Guardián cuenta siete actividades de Conexión. Maestro de la
+Regulación exige completar los módulos publicados de Empoderamiento
+y responder cinco check-ins. Primer paso exige un intento.
+El avance se calcula en servidor y solo lo consulta la persona titular
+con sesión, participación y consentimiento vigentes. Se conserva el
+banco en borrador y la gamificación sin ranking.

@@ -1,55 +1,30 @@
-"""Simulador de role-play en la web (S11, RC-16), detrás de bandera (ADR-008, ADR-011).
+"""Simulador guionizado del cuidador con estado de sesión compartido."""
 
-Solo se registra si `create_app(simulador=...)` recibe los escenarios. El estado de
-cada práctica vive en memoria, por sesión y con expiración, como el chat (ADR-010):
-no se guarda el texto que escribe el cuidador, solo puntajes de la rúbrica.
-"""
-
-from __future__ import annotations
-
-import threading
-import time
-from typing import Any
+from uuid import UUID
 
 from flask import Blueprint, Flask, abort, jsonify, make_response, render_template, request
 from flask.typing import ResponseReturnValue
+from sqlalchemy.exc import SQLAlchemyError
 
 from crianzapp.application.privacy.consentimiento import Consentimiento, Finalidad
-from crianzapp.domain.simulador.motor import MAX_CARACTERES, Escenario, Sesion, TurnoInvalido, pista, responder
+from crianzapp.domain.simulador.motor import MAX_CARACTERES, Escenario
+from crianzapp.infrastructure.db.identidad import IdentidadPostgres
+from crianzapp.infrastructure.db.practicas import PracticasPostgres
 from crianzapp.presentation.auth import principal, principal_sesion
 from crianzapp.presentation.biblioteca import NOMBRES
-from crianzapp.presentation.trazabilidad import error_api
-
-TTL = 30 * 60
+from crianzapp.presentation.trazabilidad import error_api, request_id
 
 
-class Practicas:
-    """Sesiones de práctica en memoria del proceso, con expiración por inactividad."""
-
-    def __init__(self, ttl: float = TTL) -> None:
-        self.ttl = ttl
-        self._datos: dict[tuple[str, str], tuple[float, Sesion]] = {}
-        self._candado = threading.Lock()
-
-    def obtener(self, clave: tuple[str, str], escenario: Escenario) -> Sesion:
-        with self._candado:
-            ahora = time.monotonic()
-            for k in [k for k, (t, _) in self._datos.items() if ahora - t > self.ttl]:
-                del self._datos[k]
-            return self._datos.get(clave, (ahora, Sesion(escenario)))[1]
-
-    def guardar(self, clave: tuple[str, str], sesion: Sesion) -> None:
-        with self._candado:
-            self._datos[clave] = (time.monotonic(), sesion)
-
-    def borrar(self, clave: tuple[str, str]) -> None:
-        with self._candado:
-            self._datos.pop(clave, None)
-
-
-def registrar(app: Flask, escenarios: tuple[Escenario, ...], consentimiento: Consentimiento, borrador: bool) -> None:
+def registrar(
+    app: Flask,
+    escenarios: tuple[Escenario, ...],
+    consentimiento: Consentimiento,
+    borrador: bool,
+    practicas: PracticasPostgres,
+    identidad: IdentidadPostgres,
+    clave: bytes,
+) -> None:
     por_id = {e.id: e for e in escenarios}
-    practicas = Practicas()
     html = Blueprint("simulador", __name__)
     api = Blueprint("simulador_api", __name__, url_prefix="/api/v1/simulador")
 
@@ -61,6 +36,23 @@ def registrar(app: Flask, escenarios: tuple[Escenario, ...], consentimiento: Con
         if id_ not in por_id:
             abort(404)
         return por_id[id_]
+
+    def limite(accion: str, cuenta: UUID) -> None:
+        if not identidad.limit(clave, f"simulador|{accion}|ip|{request.remote_addr}", 90, 60):
+            abort(429)
+        maximo = {"abrir": 8, "turno": 24, "pista": 20}[accion]
+        if not identidad.limit(clave, f"simulador|{accion}|cuenta|{cuenta}", maximo, 60):
+            abort(429)
+
+    @api.errorhandler(SQLAlchemyError)
+    def error_bd(error: SQLAlchemyError) -> ResponseReturnValue:
+        app.logger.error("simulador_bd request_id=%s error=%s", request_id(), type(error).__name__)
+        return error_api(503)
+
+    @html.errorhandler(SQLAlchemyError)
+    def error_html(error: SQLAlchemyError) -> ResponseReturnValue:
+        app.logger.error("simulador_bd request_id=%s error=%s", request_id(), type(error).__name__)
+        abort(503)
 
     @html.get("/practicar")
     def indice() -> ResponseReturnValue:
@@ -75,51 +67,57 @@ def registrar(app: Flask, escenarios: tuple[Escenario, ...], consentimiento: Con
     def practica(id_: str) -> ResponseReturnValue:
         con_servicio()
         escenario = escenario_o_404(id_)
-        practicas.borrar((principal_sesion().digest, id_))  # abrir la página empieza de cero
+        if request.method == "HEAD":
+            return "", 200, {"Cache-Control": "no-store"}
+        sesion = principal_sesion()
+        limite("abrir", sesion.account_id)
+        estado, identificador = practicas.abrir(sesion, id_)
+        if identificador is None:
+            abort(estado)
         respuesta = make_response(
-            render_template("simulador/practica.html", escenario=escenario, maximo=MAX_CARACTERES, borrador=borrador)
+            render_template(
+                "simulador/practica.html",
+                escenario=escenario,
+                practica=identificador,
+                maximo=MAX_CARACTERES,
+                borrador=borrador,
+            )
         )
         respuesta.headers["Cache-Control"] = "no-store"
         return respuesta
 
-    def _turno_json(turno: Any, sesion: Sesion) -> dict[str, Any]:
-        return {
-            "reaccion": turno.reaccion,
-            "estado": turno.estado.value,
-            "lo_hiciste": list(turno.lo_hiciste),
-            "prueba": list(turno.prueba),
-            "evitar": list(turno.a_evitar),
-            "terminado": turno.terminado,
-            "seguridad": turno.seguridad,
-            "turno": sesion.turnos,
-        }
-
     @api.post("/<id_>/turnos")
     def turno(id_: str) -> ResponseReturnValue:
-        if not consentimiento.vigente(principal(), Finalidad.SERVICE):
-            return error_api(403)
-        if id_ not in por_id:
-            return error_api(404)
+        sesion = principal_sesion()
+        escenario = escenario_o_404(id_)
+        limite("turno", sesion.account_id)
         request.max_content_length = 4096
         datos = request.get_json(silent=True)
         if not isinstance(datos, dict) or set(datos) != {"respuesta"} or not isinstance(datos["respuesta"], str):
             return error_api(400)
-        clave = (principal_sesion().digest, id_)
-        sesion = practicas.obtener(clave, por_id[id_])
         try:
-            nueva, resultado = responder(sesion, datos["respuesta"])
-        except TurnoInvalido:
-            return error_api(400, "invalid_turn")
-        practicas.guardar(clave, nueva)
-        return jsonify(_turno_json(resultado, nueva))
+            practica = UUID(request.headers.get("X-Practice-ID", ""))
+            clave = UUID(request.headers.get("Idempotency-Key", ""))
+        except ValueError:
+            return error_api(400)
+        estado, resultado = practicas.turno(sesion, practica, escenario, clave, datos["respuesta"])
+        if resultado is None:
+            return error_api(estado, "invalid_turn" if estado == 400 else None)
+        return jsonify(resultado)
 
     @api.post("/<id_>/pista")
     def dar_pista(id_: str) -> ResponseReturnValue:
-        if not consentimiento.vigente(principal(), Finalidad.SERVICE):
-            return error_api(403)
-        if id_ not in por_id:
-            return error_api(404)
-        return jsonify(pista=pista(practicas.obtener((principal_sesion().digest, id_), por_id[id_])))
+        sesion = principal_sesion()
+        escenario = escenario_o_404(id_)
+        limite("pista", sesion.account_id)
+        try:
+            practica = UUID(request.headers.get("X-Practice-ID", ""))
+        except ValueError:
+            return error_api(400)
+        estado, contenido = practicas.pista(sesion, practica, escenario)
+        if contenido is None:
+            return error_api(estado)
+        return jsonify(pista=contenido)
 
     app.register_blueprint(html)
     app.register_blueprint(api)

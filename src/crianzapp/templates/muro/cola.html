@@ -1,0 +1,25 @@
+{% extends "identidad/_base.html" %}
+{% from "componentes/formularios.html" import resumen_errores %}
+{% block titulo %}Moderación del muro{% endblock %}
+{% block contenido %}
+<h1>Moderación del muro</h1>
+<p>Entorno de prueba. SUP-11 sigue en borrador.</p>
+{% for post in publicaciones %}
+<article class="tarjeta" aria-label="Publicación {{ loop.index }}">
+  <p>{{ post.texto }}</p>
+  <p>Estado: {{ post.estado.value }}</p>
+  {% for accion in ('aprobar', 'rechazar', 'ocultar', 'bloquear') %}
+  {% if (accion != 'ocultar' or post.estado.value == 'aprobada') and (accion != 'aprobar' or post.estado.value != 'aprobada') %}
+  <form method="post" data-api="{{ url_for('muro_api.moderar', id_=post.id) }}" data-recargar>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="accion" data-json value="{{ accion }}">
+    {{ resumen_errores() }}
+    <button class="boton boton--secundario" type="submit">{{ accion | capitalize }}</button>
+  </form>
+  {% endif %}
+  {% endfor %}
+</article>
+{% else %}
+<p>No hay publicaciones para revisar.</p>
+{% endfor %}
+{% endblock %}

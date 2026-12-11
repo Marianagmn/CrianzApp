@@ -35,6 +35,7 @@ from crianzapp.application.assistant.puertos import BuscadorWeb, ClienteLLM, Eve
 from crianzapp.domain.safety.riesgo import clasificar_riesgo, mensaje_de_seguridad
 
 LOGGER = logging.getLogger(__name__)
+NOMBRES_TOOLS = frozenset(tool["function"]["name"] for tool in TOOLS_SCHEMA)
 
 MAX_ITERACIONES = 4
 MAX_TURNOS_HISTORIAL = 4
@@ -145,7 +146,7 @@ class AgenteCrianza:
             try:
                 completion = self._llamar_llm(mensajes, forzar_json=modo_correccion)
             except Exception:
-                LOGGER.exception("Falló la llamada a Groq con tools")
+                LOGGER.warning("Falló la llamada al modelo")
                 break
             uso = completion.usage
             tokens_totales += getattr(uso, "total_tokens", 0) or 0
@@ -215,7 +216,7 @@ class AgenteCrianza:
                 resultado_final = self._componer_respuesta(contenido, exigir_cita=not se_uso_apa, total=len(fuentes))
                 break
             except (ValueError, KeyError, TypeError) as error:
-                LOGGER.warning("Respuesta final fuera del contrato: %s", error)
+                LOGGER.warning("Respuesta final fuera del contrato")
                 if not registro_tools:
                     # Sin tools de por medio no hay nada que corregir con
                     # otra llamada (no hay evidencia ni citas que pedir):
@@ -285,7 +286,7 @@ class AgenteCrianza:
                 )
             return {"error": f"Tool desconocida: {nombre}"}
         except Exception:
-            LOGGER.exception("Falló la ejecución de la tool %s", nombre)
+            LOGGER.warning("Falló la ejecución de una herramienta del asistente")
             return {"error": "La tool falló al ejecutarse."}
 
     # --------------------------------------------------------------- respuesta
@@ -423,7 +424,7 @@ def _registrar_en_log(evento: EventoTurno) -> None:
         "turno asistente modo=%s tools=%s llamadas_llm=%d tokens=%d latencia_ms=%.1f "
         "principio=%s abstencion=%s escalado=%s",
         evento.modo,
-        ",".join(evento.tools) or "-",
+        ",".join(nombre for nombre in evento.tools if nombre in NOMBRES_TOOLS) or "-",
         evento.llamadas_llm,
         evento.tokens,
         evento.latencia_ms,

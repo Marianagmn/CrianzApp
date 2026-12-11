@@ -11,8 +11,10 @@
 {% block contenido %}
 {% if instrumento.borrador %}<p><span class="borrador">Borrador: versión pendiente de la investigadora</span></p>{% endif %}
 <h1>{{ instrumento.nombre }}</h1>
+{% if fase %}<p>Etapa: {{ fase }}</p>{% endif %}
 {{ mensaje("info", "Toma unos minutos. No hay respuestas buenas ni malas. Debes responder todas las preguntas.", titulo="Tu opinión") }}
-<form class="formulario cuestionario" data-cuestionario data-guardar="{{ api }}" data-version="{{ instrumento.version }}" novalidate>
+<form method="post" class="formulario cuestionario" data-cuestionario data-guardar="{{ api }}" data-version="{{ instrumento.version }}" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {{ resumen_errores() }}
   {% set n = instrumento.maximo - instrumento.minimo + 1 %}
   {% for item in instrumento.items %}

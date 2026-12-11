@@ -1,6 +1,8 @@
 // Cuestionarios (RC-21). Valida que todo esté respondido, envía enteros y muestra un
 // resumen de errores con enlaces a cada pregunta sin responder (WCAG 3.3.1).
 
+import { clave } from "./idempotencia.js";
+
 const form = document.querySelector("form[data-cuestionario]");
 
 function tokenCsrf() {
@@ -11,6 +13,8 @@ if (form) {
   const items = [...form.querySelectorAll("[data-item]")];
   const resumen = form.querySelector("[data-resumen-errores]");
   const resultado = form.querySelector("[data-resultado]");
+  let ultimoCuerpo = "";
+  let idempotencia = "";
 
   function mostrarFaltantes(faltantes) {
     const lista = resumen.querySelector("ul");
@@ -45,6 +49,11 @@ if (form) {
     const respuestas = Object.fromEntries(
       items.map((item) => [item.dataset.item, Number(item.querySelector("input:checked").value)]),
     );
+    const cuerpo = JSON.stringify({ version: form.dataset.version, respuestas });
+    if (cuerpo !== ultimoCuerpo) {
+      idempotencia = clave();
+      ultimoCuerpo = cuerpo;
+    }
     const boton = form.querySelector("button[type=submit]");
     boton.disabled = true;
     resultado.textContent = "Enviando…";
@@ -52,8 +61,8 @@ if (form) {
       const respuesta = await fetch(form.dataset.guardar, {
         method: "POST",
         credentials: "same-origin",
-        headers: { "Content-Type": "application/json", "X-CSRFToken": tokenCsrf() },
-        body: JSON.stringify({ version: form.dataset.version, respuestas }),
+        headers: { "Content-Type": "application/json", "X-CSRFToken": tokenCsrf(), "Idempotency-Key": idempotencia },
+        body: cuerpo,
       });
       resultado.textContent = respuesta.ok
         ? "¡Gracias! Tus respuestas quedaron guardadas."
